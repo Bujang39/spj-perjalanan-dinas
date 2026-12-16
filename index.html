@@ -5197,7 +5197,6 @@
   </script>
 
 <script>
-
     // =====================================================================
     // FITUR DOWNLOAD TEMPLATE CSV & IMPORT DATA MASTER KE D1
     // =====================================================================
@@ -5236,21 +5235,23 @@
           '"LOK-002","ANC SATELIT","Poskesdes Mensiku","di Desa Mensiku","AKTIF"'
         ];
       }
-      const blob = new Blob(['﻿' + csvLines.join('
-')], { type: 'text/csv;charset=utf-8;' });
+      const csvContent = '\uFEFF' + csvLines.join('\r\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
+      a.href = url;
       a.download = filename;
       document.body.appendChild(a);
       a.click();
-      document.body.removeChild(a);
+      setTimeout(() => {
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }, 200);
     }
 
     function parseCsvText(rawText) {
-      const clean = String(rawText || '').replace(/^﻿/, '');
-      const lines = clean.split(/
-?
-/).filter(l => l.trim() !== '');
+      const clean = String(rawText || '').replace(/^\uFEFF/, '');
+      const lines = clean.split(/\r?\n/).filter(l => l.trim() !== '');
       if (lines.length < 2) return { headers: [], rows: [] };
       const firstLine = lines[0];
       const delimiter = (firstLine.split(';').length > firstLine.split(',').length) ? ';' : ',';
@@ -5350,7 +5351,6 @@
         if (btn) btn.disabled = false;
       }
     }
-
   </script>
 
   <!-- Footer Brand BYOH TM (Tidak ikut tercetak) -->
