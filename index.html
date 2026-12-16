@@ -1272,7 +1272,7 @@
         <h2 class="font-bold text-slate-800 text-base sm:text-lg flex items-center">
           <i class="fa-solid fa-route text-emerald-600 mr-2"></i> Rekap Tugas SPJ Perjalanan Dinas
         </h2>
-        <p class="text-xs text-slate-500 mt-0.5">Kelola SPT, SPPD, tanggal berangkat/kembali, tujuan, maksud tugas, pelaksana, dan biaya perjalanan dinas ke Cloudflare D1.</p>
+        <p class="text-xs text-slate-500 mt-0.5">Kelola No. SPT, tanggal SPT/berangkat/kembali, kegiatan, tempat, desa, sumber dana, dan petugas ke Cloudflare D1.</p>
       </div>
       <div class="flex flex-wrap items-center gap-2">
         <button onclick="loadMasterAndRekapFromServer()" class="px-3 py-2 border border-slate-300 hover:bg-slate-100 text-slate-700 rounded-lg text-xs font-semibold transition">
@@ -1296,7 +1296,7 @@
         </select>
       </div>
       <div class="sm:col-span-2">
-        <label class="block text-xs font-bold text-slate-700 mb-1">Cari No. SPT / SPPD / Tujuan / Maksud Tugas</label>
+        <label class="block text-xs font-bold text-slate-700 mb-1">Cari No. SPT / Kegiatan / Tempat / Desa / Petugas</label>
         <input type="text" id="filterSearchRekap" oninput="renderRekapTugasTable()" placeholder="Ketik kata kunci..." class="w-full text-sm border border-slate-300 rounded-lg p-2">
       </div>
     </div>
@@ -1308,13 +1308,13 @@
         <thead class="bg-slate-900 text-white uppercase font-bold sticky top-0 z-10 text-[11px]">
           <tr>
             <th class="px-2.5 py-2 border border-slate-600 text-center">NO</th>
-            <th class="px-3 py-2 border border-slate-600">NO. SPT & SPPD</th>
+            <th class="px-3 py-2 border border-slate-600">NO. SPT & TGL SPT</th>
             <th class="px-3 py-2 border border-slate-600 text-center">BERANGKAT</th>
             <th class="px-3 py-2 border border-slate-600 text-center">KEMBALI</th>
-            <th class="px-3 py-2 border border-slate-600">TUJUAN</th>
-            <th class="px-3 py-2 border border-slate-600 min-w-[220px]">MAKSUD TUGAS</th>
-            <th class="px-3 py-2 border border-slate-600">PELAKSANA</th>
-            <th class="px-3 py-2 border border-slate-600 text-right">TOTAL BIAYA</th>
+            <th class="px-3 py-2 border border-slate-600 min-w-[220px]">KEGIATAN</th>
+            <th class="px-3 py-2 border border-slate-600">TEMPAT / DESA</th>
+            <th class="px-3 py-2 border border-slate-600">SUMBER DANA</th>
+            <th class="px-3 py-2 border border-slate-600 min-w-[180px]">PETUGAS</th>
             <th class="px-2.5 py-2 border border-slate-600 text-center">AKSI</th>
           </tr>
         </thead>
@@ -1340,16 +1340,16 @@
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Nomor SPT</label>
-          <input type="text" id="rekapNoSpt" placeholder="Contoh: 094/SPT/..." class="w-full text-sm border border-slate-300 rounded-lg p-2">
+          <label class="block text-xs font-bold text-slate-700 mb-1">Nomor SPT <span class="text-red-500">*</span></label>
+          <input type="text" id="rekapNoSpt" required placeholder="Contoh: 800.1.11.1/1/SPT-BOK/PKM-MSK/XI/2026" class="w-full text-sm border border-slate-300 rounded-lg p-2">
         </div>
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Nomor SPPD</label>
-          <input type="text" id="rekapNoSppd" placeholder="Contoh: 094/SPPD/..." class="w-full text-sm border border-slate-300 rounded-lg p-2">
+          <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal SPT</label>
+          <input type="date" id="rekapTglSpt" class="w-full text-sm border border-slate-300 rounded-lg p-2">
         </div>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal Berangkat <span class="text-red-500">*</span></label>
           <input type="date" id="rekapTglBerangkat" required class="w-full text-sm border border-slate-300 rounded-lg p-2">
@@ -1358,11 +1358,15 @@
           <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal Kembali</label>
           <input type="date" id="rekapTglKembali" class="w-full text-sm border border-slate-300 rounded-lg p-2">
         </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Sumber Dana</label>
+          <input type="text" id="rekapSumberDana" placeholder="Contoh: BOK / BLUD" class="w-full text-sm border border-slate-300 rounded-lg p-2">
+        </div>
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Pilih Master Kegiatan / Lokasi (Opsional)</label>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Pilih Master Kegiatan (Opsional)</label>
           <select id="rekapMasterKegiatanSelect" onchange="onMasterKegiatanChange()" class="w-full text-xs border border-emerald-300 rounded-lg p-2 bg-emerald-50/40 font-semibold">
             <option value="">-- Pilih dari Master Kegiatan --</option>
           </select>
@@ -1376,23 +1380,29 @@
       </div>
 
       <div>
-        <label class="block text-xs font-bold text-slate-700 mb-1">Tujuan Perjalanan Dinas <span class="text-red-500">*</span></label>
-        <input type="text" id="rekapTujuan" required placeholder="Contoh: Desa Kayu Dujung / Sintang" class="w-full text-sm border border-slate-300 rounded-lg p-2">
-      </div>
-
-      <div>
-        <label class="block text-xs font-bold text-slate-700 mb-1">Maksud Tugas <span class="text-red-500">*</span></label>
-        <textarea id="rekapMaksudTugas" rows="2" required placeholder="Uraian tugas perjalanan dinas..." class="w-full text-sm border border-slate-300 rounded-lg p-2"></textarea>
+        <label class="block text-xs font-bold text-slate-700 mb-1">Kegiatan / Maksud Tugas <span class="text-red-500">*</span></label>
+        <textarea id="rekapKegiatan" rows="2" required placeholder="Uraian kegiatan perjalanan dinas..." class="w-full text-sm border border-slate-300 rounded-lg p-2"></textarea>
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Pelaksana Tugas</label>
-          <input type="text" id="rekapPelaksana" placeholder="Nama pelaksana (pisahkan dengan koma bila lebih dari 1)" class="w-full text-sm border border-slate-300 rounded-lg p-2">
+          <label class="block text-xs font-bold text-slate-700 mb-1">Tempat / Lokasi</label>
+          <input type="text" id="rekapTempat" placeholder="Contoh: Posyandu / Pustu / Desa" class="w-full text-sm border border-slate-300 rounded-lg p-2">
         </div>
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Total Biaya SPJ (Rp)</label>
-          <input type="number" id="rekapTotalBiaya" value="0" min="0" step="any" class="w-full text-sm border border-slate-300 rounded-lg p-2 font-semibold">
+          <label class="block text-xs font-bold text-slate-700 mb-1">Desa</label>
+          <input type="text" id="rekapDesa" placeholder="Contoh: Desa Kayu Dujung" class="w-full text-sm border border-slate-300 rounded-lg p-2">
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Petugas Pelaksana</label>
+          <input type="text" id="rekapPetugas" placeholder="Nama petugas (pisahkan dengan koma bila lebih dari 1)" class="w-full text-sm border border-slate-300 rounded-lg p-2">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Pejabat Kunjungan</label>
+          <input type="text" id="rekapPejabatKunjungan" placeholder="Nama / jabatan pejabat kunjungan" class="w-full text-sm border border-slate-300 rounded-lg p-2">
         </div>
       </div>
 
@@ -1405,10 +1415,10 @@
     </form>
   </div>
 </div>
-
   </main>
 
 <script>
+
 
   let MASTER_DATA = {
     pegawai: [],
@@ -1465,9 +1475,10 @@
       const cur = selKeg.value;
       let opts = '<option value="">-- Pilih dari Master Kegiatan --</option>';
       MASTER_DATA.kegiatan.forEach((k, i) => {
-        const label = k.nama_kegiatan || k.uraian || k.lokasi || k.desa || ('Kegiatan #' + (i + 1));
-        const tujuan = k.lokasi || k.desa || k.tujuan || '';
-        opts += `<option value="${String(i)}" data-tujuan="${String(tujuan).replace(/"/g, '&quot;')}" data-maksud="${String(label).replace(/"/g, '&quot;')}">${label}</option>`;
+        const label = k.nama_kegiatan || k.uraian || k.kegiatan || k.desa || ('Kegiatan #' + (i + 1));
+        const tempat = k.tempat || k.lokasi || '';
+        const desa = k.desa || '';
+        opts += `<option value="${String(i)}" data-kegiatan="${String(label).replace(/"/g, '&quot;')}" data-tempat="${String(tempat).replace(/"/g, '&quot;')}" data-desa="${String(desa).replace(/"/g, '&quot;')}">${label}</option>`;
       });
       selKeg.innerHTML = opts;
       selKeg.value = cur;
@@ -1489,20 +1500,24 @@
     const sel = document.getElementById('rekapMasterKegiatanSelect');
     const opt = sel?.selectedOptions?.[0];
     if (!opt || !sel.value) return;
-    const tujuan = opt.getAttribute('data-tujuan') || '';
-    const maksud = opt.getAttribute('data-maksud') || '';
-    if (tujuan && !document.getElementById('rekapTujuan').value) {
-      document.getElementById('rekapTujuan').value = tujuan;
+    const keg = opt.getAttribute('data-kegiatan') || '';
+    const tempat = opt.getAttribute('data-tempat') || '';
+    const desa = opt.getAttribute('data-desa') || '';
+    if (keg && !document.getElementById('rekapKegiatan').value) {
+      document.getElementById('rekapKegiatan').value = keg;
     }
-    if (maksud && !document.getElementById('rekapMaksudTugas').value) {
-      document.getElementById('rekapMaksudTugas').value = maksud;
+    if (tempat && !document.getElementById('rekapTempat').value) {
+      document.getElementById('rekapTempat').value = tempat;
+    }
+    if (desa && !document.getElementById('rekapDesa').value) {
+      document.getElementById('rekapDesa').value = desa;
     }
   }
 
   function onMasterPegawaiChange() {
     const sel = document.getElementById('rekapMasterPegawaiSelect');
     if (!sel || !sel.value) return;
-    const inp = document.getElementById('rekapPelaksana');
+    const inp = document.getElementById('rekapPetugas');
     const current = inp.value.trim();
     const parts = current ? current.split(',').map(s => s.trim()).filter(Boolean) : [];
     if (!parts.includes(sel.value)) {
@@ -1512,12 +1527,16 @@
     sel.value = '';
   }
 
-  function formatPelaksanaCell(raw) {
+  function formatPetugasCell(raw) {
     if (!raw) return '-';
-    if (Array.isArray(raw)) return raw.join(', ') || '-';
+    if (Array.isArray(raw)) {
+      return raw.map(x => typeof x === 'object' ? (x.nama || x.nama_pegawai || '') : String(x)).filter(Boolean).join(', ') || '-';
+    }
     try {
       const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed)) return parsed.join(', ') || '-';
+      if (Array.isArray(parsed)) {
+        return parsed.map(x => typeof x === 'object' ? (x.nama || x.nama_pegawai || '') : String(x)).filter(Boolean).join(', ') || '-';
+      }
     } catch (_) {}
     return String(raw);
   }
@@ -1538,7 +1557,7 @@
       }
       if (searchVal) {
         const hay = [
-          item.no_spt, item.no_sppd, item.tujuan, item.maksud_tugas, item.pelaksana_json
+          item.no_spt, item.kegiatan, item.tempat, item.desa, item.sumber_dana, item.pejabat_kunjungan, item.petugas_json
         ].map(v => String(v || '').toLowerCase()).join(' ');
         if (!hay.includes(searchVal)) return false;
       }
@@ -1558,26 +1577,31 @@
       return;
     }
 
-    let totalBiayaSum = 0;
     rows.forEach((item, idx) => {
-      const biaya = Number(item.total_biaya) || 0;
-      totalBiayaSum += biaya;
-      const pelaksanaText = formatPelaksanaCell(item.pelaksana_json);
-      const sptSppd = [item.no_spt ? `SPT: ${item.no_spt}` : '', item.no_sppd ? `SPPD: ${item.no_sppd}` : ''].filter(Boolean).join(' / ') || '-';
+      const rowId = item.id || item.no_spt || ('ROW-' + idx);
+      const petugasText = formatPetugasCell(item.petugas_json);
+      const tglSptText = item.tanggal_spt ? `<div class="text-[10px] text-slate-500">Tgl SPT: ${formatTglIndo(item.tanggal_spt)}</div>` : '';
+      const tempatDesa = [item.tempat, item.desa].filter(Boolean).join(' — ') || '-';
+      const badgeDana = item.sumber_dana
+        ? `<span class="px-2 py-0.5 rounded bg-blue-100 text-blue-900 font-bold text-[10px]">${item.sumber_dana}</span>`
+        : '-';
 
       tbody.innerHTML += `
         <tr class="hover:bg-slate-50">
           <td class="px-2.5 py-2 border border-slate-300 text-center font-semibold">${idx + 1}</td>
-          <td class="px-3 py-2 border border-slate-300 text-[11px] font-mono">${sptSppd}</td>
+          <td class="px-3 py-2 border border-slate-300 text-[11px] font-mono">
+            <div class="font-bold text-slate-900">${item.no_spt || '-'}</div>
+            ${tglSptText}
+          </td>
           <td class="px-3 py-2 border border-slate-300 text-center whitespace-nowrap text-[11px]">${item.tanggal_berangkat ? formatTglIndo(item.tanggal_berangkat) : '-'}</td>
           <td class="px-3 py-2 border border-slate-300 text-center whitespace-nowrap text-[11px]">${item.tanggal_kembali ? formatTglIndo(item.tanggal_kembali) : '-'}</td>
-          <td class="px-3 py-2 border border-slate-300 font-semibold text-slate-800">${item.tujuan || '-'}</td>
-          <td class="px-3 py-2 border border-slate-300 text-slate-700">${item.maksud_tugas || '-'}</td>
-          <td class="px-3 py-2 border border-slate-300 text-[11px]">${pelaksanaText}</td>
-          <td class="px-3 py-2 border border-slate-300 text-right font-mono font-bold text-emerald-900">${biaya ? biaya.toLocaleString('id-ID') : '-'}</td>
+          <td class="px-3 py-2 border border-slate-300 font-semibold text-slate-800">${item.kegiatan || '-'}</td>
+          <td class="px-3 py-2 border border-slate-300 text-slate-700 text-[11px]">${tempatDesa}</td>
+          <td class="px-3 py-2 border border-slate-300 text-center">${badgeDana}</td>
+          <td class="px-3 py-2 border border-slate-300 text-[11px]">${petugasText}</td>
           <td class="px-2.5 py-2 border border-slate-300 text-center whitespace-nowrap space-x-1">
-            <button onclick="openRekapModal('${item.id}')" class="px-2 py-1 bg-amber-500 hover:bg-amber-600 text-white rounded text-[11px] font-semibold">Edit</button>
-            <button onclick="hapusRekapTugas('${item.id}')" class="px-2 py-1 bg-red-600 hover:bg-red-700 text-white rounded text-[11px] font-semibold">Hapus</button>
+            <button onclick="openRekapModal('${String(rowId).replace(/'/g, "\'")}')" class="px-2 py-1 bg-amber-500 hover:bg-amber-600 text-white rounded text-[11px] font-semibold">Edit</button>
+            <button onclick="hapusRekapTugas('${String(rowId).replace(/'/g, "\'")}')" class="px-2 py-1 bg-red-600 hover:bg-red-700 text-white rounded text-[11px] font-semibold">Hapus</button>
           </td>
         </tr>
       `;
@@ -1585,9 +1609,9 @@
 
     tfoot.innerHTML = `
       <tr>
-        <td colspan="7" class="px-3 py-2 border border-slate-300 text-right uppercase">TOTAL BIAYA PERJALANAN DINAS :</td>
-        <td class="px-3 py-2 border border-slate-300 text-right font-mono text-emerald-950">${totalBiayaSum.toLocaleString('id-ID')}</td>
-        <td class="border border-slate-300"></td>
+        <td colspan="9" class="px-3 py-2 border border-slate-300 text-right text-[11px] text-slate-700">
+          TOTAL DATA TAMPIL : <span class="font-mono text-slate-950">${rows.length}</span> SPT
+        </td>
       </tr>
     `;
   }
@@ -1596,22 +1620,26 @@
     document.getElementById('formRekapTugas').reset();
     document.getElementById('rekapEditId').value = '';
     const today = new Date().toISOString().split('T')[0];
+    document.getElementById('rekapTglSpt').value = today;
     document.getElementById('rekapTglBerangkat').value = today;
     document.getElementById('rekapTglKembali').value = today;
     document.getElementById('rekapModalTitle').innerHTML = `<i class="fa-solid fa-route text-emerald-600 mr-2"></i> ${editId ? 'Edit Rekap Tugas SPJ' : 'Input Rekap Tugas SPJ Perjalanan Dinas'}`;
 
     if (editId) {
-      const found = (MASTER_DATA.rekapTugas || []).find(x => String(x.id) === String(editId));
+      const found = (MASTER_DATA.rekapTugas || []).find(x => String(x.id || x.no_spt) === String(editId));
       if (found) {
-        document.getElementById('rekapEditId').value = found.id;
+        document.getElementById('rekapEditId').value = found.id || found.no_spt || '';
         document.getElementById('rekapNoSpt').value = found.no_spt || '';
-        document.getElementById('rekapNoSppd').value = found.no_sppd || '';
+        document.getElementById('rekapTglSpt').value = found.tanggal_spt ? String(found.tanggal_spt).substring(0, 10) : today;
         document.getElementById('rekapTglBerangkat').value = found.tanggal_berangkat ? String(found.tanggal_berangkat).substring(0, 10) : today;
         document.getElementById('rekapTglKembali').value = found.tanggal_kembali ? String(found.tanggal_kembali).substring(0, 10) : today;
-        document.getElementById('rekapTujuan').value = found.tujuan || '';
-        document.getElementById('rekapMaksudTugas').value = found.maksud_tugas || '';
-        document.getElementById('rekapPelaksana').value = formatPelaksanaCell(found.pelaksana_json) === '-' ? '' : formatPelaksanaCell(found.pelaksana_json);
-        document.getElementById('rekapTotalBiaya').value = Number(found.total_biaya) || 0;
+        document.getElementById('rekapSumberDana').value = found.sumber_dana || '';
+        document.getElementById('rekapKegiatan').value = found.kegiatan || '';
+        document.getElementById('rekapTempat').value = found.tempat || '';
+        document.getElementById('rekapDesa').value = found.desa || '';
+        const pet = formatPetugasCell(found.petugas_json);
+        document.getElementById('rekapPetugas').value = pet === '-' ? '' : pet;
+        document.getElementById('rekapPejabatKunjungan').value = found.pejabat_kunjungan || '';
       }
     }
 
@@ -1628,19 +1656,21 @@
     const btn = document.getElementById('btnSaveRekap');
     if (btn) btn.disabled = true;
 
-    const pelaksanaRaw = document.getElementById('rekapPelaksana').value.trim();
-    const pelaksanaArr = pelaksanaRaw ? pelaksanaRaw.split(',').map(s => s.trim()).filter(Boolean) : [];
+    const petugasRaw = document.getElementById('rekapPetugas').value.trim();
+    const petugasArr = petugasRaw ? petugasRaw.split(',').map(s => s.trim()).filter(Boolean) : [];
 
     const payload = {
       id: document.getElementById('rekapEditId').value || '',
-      noSpt: document.getElementById('rekapNoSpt').value.trim(),
-      noSppd: document.getElementById('rekapNoSppd').value.trim(),
-      tanggalBerangkat: document.getElementById('rekapTglBerangkat').value,
-      tanggalKembali: document.getElementById('rekapTglKembali').value,
-      tujuan: document.getElementById('rekapTujuan').value.trim(),
-      maksudTugas: document.getElementById('rekapMaksudTugas').value.trim(),
-      pelaksana: pelaksanaArr,
-      totalBiaya: Number(document.getElementById('rekapTotalBiaya').value) || 0
+      no_spt: document.getElementById('rekapNoSpt').value.trim(),
+      tanggal_spt: document.getElementById('rekapTglSpt').value,
+      tanggal_berangkat: document.getElementById('rekapTglBerangkat').value,
+      tanggal_kembali: document.getElementById('rekapTglKembali').value,
+      kegiatan: document.getElementById('rekapKegiatan').value.trim(),
+      tempat: document.getElementById('rekapTempat').value.trim(),
+      desa: document.getElementById('rekapDesa').value.trim(),
+      pejabat_kunjungan: document.getElementById('rekapPejabatKunjungan').value.trim(),
+      sumber_dana: document.getElementById('rekapSumberDana').value.trim(),
+      petugas_json: petugasArr
     };
 
     try {
@@ -1681,7 +1711,6 @@
       alert('Gagal menghapus di Cloudflare Worker: ' + err);
     }
   }
-
 </script>
   <script>
     document.addEventListener('DOMContentLoaded', () => {
