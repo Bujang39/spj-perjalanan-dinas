@@ -1,0 +1,1275 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SPJ Perjalanan Dinas & Monitoring Anggaran — BYOH TM</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    @media print {
+      .no-print, .byoh-app-badge { display: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen">
+  <header class="bg-slate-900 text-white px-4 py-3 shadow flex flex-wrap items-center justify-between gap-2 byoh-app-badge">
+    <div class="flex items-center gap-2.5">
+      <span class="px-2.5 py-1 rounded bg-blue-600 text-xs font-extrabold tracking-wider">BYOH TM</span>
+      <span class="text-sm font-bold">Sistem SPJ Perjalanan Dinas & Monitoring Anggaran</span>
+    </div>
+    <div class="flex items-center gap-2 text-xs">
+      <button onclick="switchTab('monMenuBok')" class="px-3 py-1.5 rounded bg-slate-800 hover:bg-slate-700 font-semibold">Pagu BOK</button>
+      <button onclick="switchTab('monDpaBok')" class="px-3 py-1.5 rounded bg-slate-800 hover:bg-slate-700 font-semibold">DPA BOK</button>
+      <button onclick="switchTab('monBlud')" class="px-3 py-1.5 rounded bg-slate-800 hover:bg-slate-700 font-semibold">RBA BLUD</button>
+    </div>
+  </header>
+
+  <main class="max-w-[1600px] mx-auto p-3 sm:p-5 space-y-5">
+<!-- TAB MONITORING 1: PAGU BOK (PELAPORAN E-RENGGAR) -->
+<div id="tabMonMenuBok" class="space-y-5">
+  <div class="bg-white p-4 sm:p-5 rounded-xl border border-slate-200 shadow-sm space-y-4">
+    <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-3 border-b border-slate-100 pb-3">
+      <div>
+        <h2 class="font-bold text-slate-800 text-base sm:text-lg flex items-center">
+          <i class="fa-solid fa-chart-pie text-blue-600 mr-2"></i> Monitoring Pagu BOK — Pelaporan e-Renggar
+        </h2>
+        <p class="text-xs text-slate-500 mt-0.5">Kontrol Realisasi e-Renggar DAK NF BOK (ATK, Perjadin, Mami, PMT, Internet & ePuskesmas, Insentif UKM, BBM & Realisasi Bulan 1–12).</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="resetMonFilter('MENU_BOK')" class="px-3 py-2 border border-slate-300 hover:bg-slate-100 text-slate-600 rounded-lg text-xs font-semibold transition">
+          <i class="fa-solid fa-rotate-left mr-1"></i> Reset Filter
+        </button>
+        <button onclick="openMonModal('MENU_BOK')" class="px-4 py-2 bg-blue-700 hover:bg-blue-800 text-white rounded-lg text-xs font-bold shadow transition flex items-center">
+          <i class="fa-solid fa-plus mr-1.5"></i> Input Manual Pagu BOK
+        </button>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1">Jenis Dana / Menu</label>
+        <select onchange="handleMonJenisSwitch(this.value)" class="monJenisSelect w-full text-sm border border-slate-300 rounded-lg p-2 bg-white font-semibold">
+          <option value="MENU_BOK" selected>BOK - Pagu Menu BOK (e-Renggar)</option>
+          <option value="DPA_BOK">BOK - DPA BOK (Pengesahan Belanja)</option>
+          <option value="BLUD_RBA">BLUD - Format RBA Dana BLUD</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1">Filter Per Bulan</label>
+        <select id="filterBulan_MENU_BOK" onchange="renderMonTable('MENU_BOK')" class="w-full text-sm border border-slate-300 rounded-lg p-2 bg-white font-semibold">
+          <option value="">Semua Bulan (1 - 12)</option>
+          <option value="1">1 - Januari</option><option value="2">2 - Februari</option><option value="3">3 - Maret</option>
+          <option value="4">4 - April</option><option value="5">5 - Mei</option><option value="6">6 - Juni</option>
+          <option value="7">7 - Juli</option><option value="8">8 - Agustus</option><option value="9">9 - September</option>
+          <option value="10">10 - Oktober</option><option value="11">11 - November</option><option value="12">12 - Desember</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1">Rentang Tanggal</label>
+        <div class="flex items-center space-x-1.5">
+          <input type="date" id="filterTglAwal_MENU_BOK" onchange="renderMonTable('MENU_BOK')" class="w-1/2 text-xs border border-slate-300 rounded-lg p-2">
+          <span class="text-xs text-slate-400">s/d</span>
+          <input type="date" id="filterTglAkhir_MENU_BOK" onchange="renderMonTable('MENU_BOK')" class="w-1/2 text-xs border border-slate-300 rounded-lg p-2">
+        </div>
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1">Cari Menu / Submenu / Komponen</label>
+        <input type="text" id="filterSearch_MENU_BOK" oninput="renderMonTable('MENU_BOK')" placeholder="Ketik kata kunci..." class="w-full text-sm border border-slate-300 rounded-lg p-2">
+      </div>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+    <div class="overflow-x-auto max-h-[72vh]">
+      <table class="w-full text-left text-xs text-slate-700 border-collapse border border-slate-300">
+        <thead class="bg-blue-950 text-white uppercase font-bold sticky top-0 z-20 text-[11px]">
+          <tr>
+            <th rowspan="2" class="px-2 py-2 border border-slate-500 text-center">NO</th>
+            <th rowspan="2" class="px-3 py-2 border border-slate-500 min-w-[230px]">UPAYA KESEHATAN / MENU / SUBMENU / KOMPONEN</th>
+            <th rowspan="2" class="px-2 py-2 border border-slate-500 text-center">JENIS DPA</th>
+            <th colspan="8" class="px-2 py-1.5 border border-slate-500 text-center bg-blue-900">RINCIAN PAGU BOK (Rp)</th>
+            <th colspan="12" class="px-2 py-1.5 border border-slate-500 text-center bg-sky-800">REALISASI BULAN (1 - 12)</th>
+            <th rowspan="2" class="px-2.5 py-2 border border-slate-500 text-right bg-blue-900">TOTAL REALISASI</th>
+            <th rowspan="2" class="px-2.5 py-2 border border-slate-500 text-right bg-blue-900">SISA</th>
+            <th rowspan="2" class="px-2.5 py-2 border border-slate-500 text-center">TGL INPUT</th>
+            <th rowspan="2" class="px-2.5 py-2 border border-slate-500 text-center">AKSI</th>
+          </tr>
+          <tr>
+            <th class="px-2 py-1 border border-slate-500 text-right">ATK</th>
+            <th class="px-2 py-1 border border-slate-500 text-right">PERJADIN</th>
+            <th class="px-2 py-1 border border-slate-500 text-right">MAMI</th>
+            <th class="px-2 py-1 border border-slate-500 text-right">PMT</th>
+            <th class="px-2 py-1 border border-slate-500 text-right">INTERNET & EPUS</th>
+            <th class="px-2 py-1 border border-slate-500 text-right">INSENTIF UKM</th>
+            <th class="px-2 py-1 border border-slate-500 text-right">BBM & LAINNYA</th>
+            <th class="px-2 py-1 border border-slate-500 text-right">TOTAL PAGU</th>
+            <th class="px-2 py-1 border border-slate-500 text-right">1</th><th class="px-2 py-1 border border-slate-500 text-right">2</th>
+            <th class="px-2 py-1 border border-slate-500 text-right">3</th><th class="px-2 py-1 border border-slate-500 text-right">4</th>
+            <th class="px-2 py-1 border border-slate-500 text-right">5</th><th class="px-2 py-1 border border-slate-500 text-right">6</th>
+            <th class="px-2 py-1 border border-slate-500 text-right">7</th><th class="px-2 py-1 border border-slate-500 text-right">8</th>
+            <th class="px-2 py-1 border border-slate-500 text-right">9</th><th class="px-2 py-1 border border-slate-500 text-right">10</th>
+            <th class="px-2 py-1 border border-slate-500 text-right">11</th><th class="px-2 py-1 border border-slate-500 text-right">12</th>
+          </tr>
+        </thead>
+        <tbody id="tbody_MENU_BOK" class="divide-y divide-slate-200"></tbody>
+        <tfoot id="tfoot_MENU_BOK" class="bg-slate-100 font-bold border-t-2 border-slate-400"></tfoot>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- TAB MONITORING 2: DPA BOK (PENGESAHAN BELANJA BOK) -->
+<div id="tabMonDpaBok" class="hidden space-y-5">
+  <div class="bg-white p-4 sm:p-5 rounded-xl border border-slate-200 shadow-sm space-y-4">
+    <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-3 border-b border-slate-100 pb-3">
+      <div>
+        <h2 class="font-bold text-slate-800 text-base sm:text-lg flex items-center">
+          <i class="fa-solid fa-file-invoice-dollar text-blue-600 mr-2"></i> Monitoring DPA BOK — Pengesahan Belanja BOK
+        </h2>
+        <p class="text-xs text-slate-500 mt-0.5">DPA DAK Non Fisik BOK (Kode Rekening, Rincian Belanja, Pagu, Realisasi Bulan 1–12, Total, Sisa & Pajak/BPJS Bulanan).</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="resetMonFilter('DPA_BOK')" class="px-3 py-2 border border-slate-300 hover:bg-slate-100 text-slate-600 rounded-lg text-xs font-semibold transition">
+          <i class="fa-solid fa-rotate-left mr-1"></i> Reset Filter
+        </button>
+        <button onclick="openMonModal('DPA_BOK')" class="px-4 py-2 bg-blue-700 hover:bg-blue-800 text-white rounded-lg text-xs font-bold shadow transition flex items-center">
+          <i class="fa-solid fa-plus mr-1.5"></i> Input Manual DPA BOK
+        </button>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1">Jenis Dana / Menu</label>
+        <select onchange="handleMonJenisSwitch(this.value)" class="monJenisSelect w-full text-sm border border-slate-300 rounded-lg p-2 bg-white font-semibold">
+          <option value="MENU_BOK">BOK - Pagu Menu BOK (e-Renggar)</option>
+          <option value="DPA_BOK" selected>BOK - DPA BOK (Pengesahan Belanja)</option>
+          <option value="BLUD_RBA">BLUD - Format RBA Dana BLUD</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1">Filter Per Bulan</label>
+        <select id="filterBulan_DPA_BOK" onchange="renderMonTable('DPA_BOK')" class="w-full text-sm border border-slate-300 rounded-lg p-2 bg-white font-semibold">
+          <option value="">Semua Bulan (1 - 12)</option>
+          <option value="1">1 - Januari</option><option value="2">2 - Februari</option><option value="3">3 - Maret</option>
+          <option value="4">4 - April</option><option value="5">5 - Mei</option><option value="6">6 - Juni</option>
+          <option value="7">7 - Juli</option><option value="8">8 - Agustus</option><option value="9">9 - September</option>
+          <option value="10">10 - Oktober</option><option value="11">11 - November</option><option value="12">12 - Desember</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1">Rentang Tanggal</label>
+        <div class="flex items-center space-x-1.5">
+          <input type="date" id="filterTglAwal_DPA_BOK" onchange="renderMonTable('DPA_BOK')" class="w-1/2 text-xs border border-slate-300 rounded-lg p-2">
+          <span class="text-xs text-slate-400">s/d</span>
+          <input type="date" id="filterTglAkhir_DPA_BOK" onchange="renderMonTable('DPA_BOK')" class="w-1/2 text-xs border border-slate-300 rounded-lg p-2">
+        </div>
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1">Cari Kode Rekening / Rincian</label>
+        <input type="text" id="filterSearch_DPA_BOK" oninput="renderMonTable('DPA_BOK')" placeholder="Ketik kode / rincian..." class="w-full text-sm border border-slate-300 rounded-lg p-2">
+      </div>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+    <div class="overflow-x-auto max-h-[72vh]">
+      <table class="w-full text-left text-xs text-slate-700 border-collapse border border-slate-300">
+        <thead class="bg-blue-950 text-white uppercase font-bold sticky top-0 z-20 text-[11px]">
+          <tr>
+            <th rowspan="2" class="px-2.5 py-2 border border-slate-500 min-w-[145px]">KODE REKENING</th>
+            <th rowspan="2" class="px-3 py-2 border border-slate-500 min-w-[230px]">RINCIAN KEGIATAN / BELANJA</th>
+            <th rowspan="2" class="px-2 py-2 border border-slate-500 text-center">KATEGORI</th>
+            <th rowspan="2" class="px-2.5 py-2 border border-slate-500 text-right bg-blue-900">PAGU (Rp)</th>
+            <th colspan="12" class="px-2 py-1.5 border border-slate-500 text-center bg-sky-800">BULAN (1 - 12)</th>
+            <th rowspan="2" class="px-2.5 py-2 border border-slate-500 text-right bg-blue-900">TOTAL</th>
+            <th rowspan="2" class="px-2.5 py-2 border border-slate-500 text-right bg-blue-900">SISA</th>
+            <th colspan="6" class="px-2 py-1.5 border border-slate-500 text-center bg-indigo-900">PAJAK & BPJS BULANAN</th>
+            <th rowspan="2" class="px-2.5 py-2 border border-slate-500 text-center">TGL INPUT</th>
+            <th rowspan="2" class="px-2.5 py-2 border border-slate-500 text-center">AKSI</th>
+          </tr>
+          <tr>
+            <th class="px-2 py-1 border border-slate-500 text-right">1</th><th class="px-2 py-1 border border-slate-500 text-right">2</th>
+            <th class="px-2 py-1 border border-slate-500 text-right">3</th><th class="px-2 py-1 border border-slate-500 text-right">4</th>
+            <th class="px-2 py-1 border border-slate-500 text-right">5</th><th class="px-2 py-1 border border-slate-500 text-right">6</th>
+            <th class="px-2 py-1 border border-slate-500 text-right">7</th><th class="px-2 py-1 border border-slate-500 text-right">8</th>
+            <th class="px-2 py-1 border border-slate-500 text-right">9</th><th class="px-2 py-1 border border-slate-500 text-right">10</th>
+            <th class="px-2 py-1 border border-slate-500 text-right">11</th><th class="px-2 py-1 border border-slate-500 text-right">12</th>
+            <th class="px-2 py-1 border border-slate-500 text-right">PPN</th>
+            <th class="px-2 py-1 border border-slate-500 text-right">PPh 21</th>
+            <th class="px-2 py-1 border border-slate-500 text-right">PPh 22</th>
+            <th class="px-2 py-1 border border-slate-500 text-right">PPh 23</th>
+            <th class="px-2 py-1 border border-slate-500 text-right">BPJS 1%</th>
+            <th class="px-2 py-1 border border-slate-500 text-right">BPJS 4%</th>
+          </tr>
+        </thead>
+        <tbody id="tbody_DPA_BOK" class="divide-y divide-slate-200"></tbody>
+        <tfoot id="tfoot_DPA_BOK" class="bg-slate-100 font-bold border-t-2 border-slate-400"></tfoot>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- TAB MONITORING 3: BLUD (FORMAT RBA DANA BLUD) -->
+<div id="tabMonBlud" class="hidden space-y-5">
+  <div class="bg-white p-4 sm:p-5 rounded-xl border border-slate-200 shadow-sm space-y-4">
+    <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-3 border-b border-slate-100 pb-3">
+      <div>
+        <h2 class="font-bold text-slate-800 text-base sm:text-lg flex items-center">
+          <i class="fa-solid fa-hospital text-blue-600 mr-2"></i> Monitoring Belanja & Realisasi BLUD — Format RBA Dana BLUD
+        </h2>
+        <p class="text-xs text-slate-500 mt-0.5">Rekap Belanja dan Realisasi RBA BLUD (Kode Rekening, Uraian, Pagu, Bulan 1–12, Realisasi, Sisa & Pajak/BPJS Bulanan).</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="resetMonFilter('BLUD_RBA')" class="px-3 py-2 border border-slate-300 hover:bg-slate-100 text-slate-600 rounded-lg text-xs font-semibold transition">
+          <i class="fa-solid fa-rotate-left mr-1"></i> Reset Filter
+        </button>
+        <button onclick="openMonModal('BLUD_RBA')" class="px-4 py-2 bg-blue-700 hover:bg-blue-800 text-white rounded-lg text-xs font-bold shadow transition flex items-center">
+          <i class="fa-solid fa-plus mr-1.5"></i> Input Manual RBA BLUD
+        </button>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1">Jenis Dana / Menu</label>
+        <select onchange="handleMonJenisSwitch(this.value)" class="monJenisSelect w-full text-sm border border-slate-300 rounded-lg p-2 bg-white font-semibold">
+          <option value="MENU_BOK">BOK - Pagu Menu BOK (e-Renggar)</option>
+          <option value="DPA_BOK">BOK - DPA BOK (Pengesahan Belanja)</option>
+          <option value="BLUD_RBA" selected>BLUD - Format RBA Dana BLUD</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1">Filter Per Bulan</label>
+        <select id="filterBulan_BLUD_RBA" onchange="renderMonTable('BLUD_RBA')" class="w-full text-sm border border-slate-300 rounded-lg p-2 bg-white font-semibold">
+          <option value="">Semua Bulan (1 - 12)</option>
+          <option value="1">1 - Januari</option><option value="2">2 - Februari</option><option value="3">3 - Maret</option>
+          <option value="4">4 - April</option><option value="5">5 - Mei</option><option value="6">6 - Juni</option>
+          <option value="7">7 - Juli</option><option value="8">8 - Agustus</option><option value="9">9 - September</option>
+          <option value="10">10 - Oktober</option><option value="11">11 - November</option><option value="12">12 - Desember</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1">Rentang Tanggal</label>
+        <div class="flex items-center space-x-1.5">
+          <input type="date" id="filterTglAwal_BLUD_RBA" onchange="renderMonTable('BLUD_RBA')" class="w-1/2 text-xs border border-slate-300 rounded-lg p-2">
+          <span class="text-xs text-slate-400">s/d</span>
+          <input type="date" id="filterTglAkhir_BLUD_RBA" onchange="renderMonTable('BLUD_RBA')" class="w-1/2 text-xs border border-slate-300 rounded-lg p-2">
+        </div>
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1">Cari Kode Rekening / Uraian</label>
+        <input type="text" id="filterSearch_BLUD_RBA" oninput="renderMonTable('BLUD_RBA')" placeholder="Ketik kode / uraian..." class="w-full text-sm border border-slate-300 rounded-lg p-2">
+      </div>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+    <div class="overflow-x-auto max-h-[72vh]">
+      <table class="w-full text-left text-xs text-slate-700 border-collapse border border-slate-300">
+        <thead class="bg-blue-950 text-white uppercase font-bold sticky top-0 z-20 text-[11px]">
+          <tr>
+            <th rowspan="2" class="px-2.5 py-2 border border-slate-500 min-w-[140px]">KODE REKENING</th>
+            <th rowspan="2" class="px-3 py-2 border border-slate-500 min-w-[230px]">URAIAN BELANJA (RBA BLUD)</th>
+            <th rowspan="2" class="px-2.5 py-2 border border-slate-500 text-right bg-blue-900">PAGU (Rp)</th>
+            <th colspan="12" class="px-2 py-1.5 border border-slate-500 text-center bg-sky-800">BULAN (1 - 12)</th>
+            <th rowspan="2" class="px-2.5 py-2 border border-slate-500 text-right bg-blue-900">REALISASI</th>
+            <th rowspan="2" class="px-2.5 py-2 border border-slate-500 text-right bg-blue-900">SISA</th>
+            <th colspan="6" class="px-2 py-1.5 border border-slate-500 text-center bg-indigo-900">PAJAK & BPJS BULANAN</th>
+            <th rowspan="2" class="px-2.5 py-2 border border-slate-500 text-center">TGL INPUT</th>
+            <th rowspan="2" class="px-2.5 py-2 border border-slate-500 text-center">AKSI</th>
+          </tr>
+          <tr>
+            <th class="px-2 py-1 border border-slate-500 text-right">1</th><th class="px-2 py-1 border border-slate-500 text-right">2</th>
+            <th class="px-2 py-1 border border-slate-500 text-right">3</th><th class="px-2 py-1 border border-slate-500 text-right">4</th>
+            <th class="px-2 py-1 border border-slate-500 text-right">5</th><th class="px-2 py-1 border border-slate-500 text-right">6</th>
+            <th class="px-2 py-1 border border-slate-500 text-right">7</th><th class="px-2 py-1 border border-slate-500 text-right">8</th>
+            <th class="px-2 py-1 border border-slate-500 text-right">9</th><th class="px-2 py-1 border border-slate-500 text-right">10</th>
+            <th class="px-2 py-1 border border-slate-500 text-right">11</th><th class="px-2 py-1 border border-slate-500 text-right">12</th>
+            <th class="px-2 py-1 border border-slate-500 text-right">PPN</th>
+            <th class="px-2 py-1 border border-slate-500 text-right">PPh 21</th>
+            <th class="px-2 py-1 border border-slate-500 text-right">PPh 22</th>
+            <th class="px-2 py-1 border border-slate-500 text-right">PPh 23</th>
+            <th class="px-2 py-1 border border-slate-500 text-right">BPJS 1%</th>
+            <th class="px-2 py-1 border border-slate-500 text-right">BPJS 4%</th>
+          </tr>
+        </thead>
+        <tbody id="tbody_BLUD_RBA" class="divide-y divide-slate-200"></tbody>
+        <tfoot id="tfoot_BLUD_RBA" class="bg-slate-100 font-bold border-t-2 border-slate-400"></tfoot>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL INPUT MANUAL & EDIT MONITORING (PAGU BOK / DPA BOK / BLUD RBA) -->
+<div id="modalMonitoring" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-3 sm:p-4 no-print overflow-y-auto">
+  <div class="bg-white rounded-2xl w-full max-w-4xl shadow-2xl p-5 sm:p-6 space-y-4 my-6 max-h-[92vh] overflow-y-auto">
+    <div class="flex justify-between items-center border-b pb-3">
+      <h3 id="monModalTitle" class="font-bold text-slate-800 text-base flex items-center">
+        <i class="fa-solid fa-pen-to-square text-blue-600 mr-2"></i> Input Manual Monitoring Belanja
+      </h3>
+      <button onclick="closeMonModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+    </div>
+
+    <form id="formMonitoring" onsubmit="submitMonitoringForm(event)" class="space-y-4">
+      <input type="hidden" id="monEditId">
+      <input type="hidden" id="monJenisField">
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal Transaksi / Kontrol <span class="text-red-500">*</span></label>
+          <input type="date" id="monTanggal" required onchange="onMonTanggalChange()" class="w-full text-sm border border-slate-300 rounded-lg p-2">
+        </div>
+        <div>
+          <label id="lblMonKode" class="block text-xs font-bold text-slate-700 mb-1">No / Kode Rekening</label>
+          <select id="monKodeSelect" onchange="onMonKodeDropdownChange()" class="hidden w-full text-xs sm:text-sm border border-blue-300 rounded-lg p-2 bg-blue-50/40 font-semibold mb-1.5">
+            <option value="">-- Pilih Kode Rekening Otomatis --</option>
+          </select>
+          <input type="text" id="monKode" placeholder="Contoh: 5.1.02.04.01.0003 atau pilih dari dropdown" class="w-full text-sm border border-slate-300 rounded-lg p-2">
+        </div>
+        <div>
+          <label id="lblMonKategori" class="block text-xs font-bold text-slate-700 mb-1">Jenis DPA / Kategori</label>
+          <input type="text" id="monKategori" placeholder="Contoh: PD / MAMI / PMT / INTERNET / BLUD" class="w-full text-sm border border-slate-300 rounded-lg p-2">
+        </div>
+      </div>
+
+      <div id="wrapMenuBokHierarchy" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Upaya Kesehatan / Menu</label>
+          <input type="text" id="monMenu" placeholder="Contoh: 01 - Peningkatan Layanan Kesehatan Sesuai Siklus Hidup" class="w-full text-sm border border-slate-300 rounded-lg p-2">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Submenu / Komponen</label>
+          <input type="text" id="monSubmenuKomponen" placeholder="Contoh: 01 - Belanja Bahan Makanan PMT / Internet / Insentif UKM" class="w-full text-sm border border-slate-300 rounded-lg p-2">
+        </div>
+      </div>
+
+      <div>
+        <label id="lblMonUraian" class="block text-xs font-bold text-slate-700 mb-1">Uraian / Rincian Kegiatan / Belanja <span class="text-red-500">*</span></label>
+        <input type="text" id="monUraian" required placeholder="Masukkan uraian kegiatan / komponen / rincian belanja..." class="w-full text-sm border border-slate-300 rounded-lg p-2">
+      </div>
+
+      <div id="wrapPaguMenuBok" class="bg-blue-50/70 p-3.5 rounded-xl border border-blue-200 space-y-3">
+        <p class="text-xs font-bold text-blue-900 uppercase">Rincian Pagu Menu BOK (e-Renggar)</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">Pagu ATK (Rp)</label>
+            <input type="number" id="monPaguAtk" value="0" min="0" step="any" oninput="recalcMonModalTotals()" class="w-full text-sm border border-slate-300 rounded-lg p-2 bg-white">
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">Pagu PERJADIN (Rp)</label>
+            <input type="number" id="monPaguPerjadin" value="0" min="0" step="any" oninput="recalcMonModalTotals()" class="w-full text-sm border border-slate-300 rounded-lg p-2 bg-white">
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">Pagu MAMI (Rp)</label>
+            <input type="number" id="monPaguMami" value="0" min="0" step="any" oninput="recalcMonModalTotals()" class="w-full text-sm border border-slate-300 rounded-lg p-2 bg-white">
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">Pagu PMT / Bahan Makanan (Rp)</label>
+            <input type="number" id="monPaguPmt" value="0" min="0" step="any" oninput="recalcMonModalTotals()" class="w-full text-sm border border-slate-300 rounded-lg p-2 bg-white">
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">Pagu Internet & ePuskesmas (Rp)</label>
+            <input type="number" id="monPaguInternetEpus" value="0" min="0" step="any" oninput="recalcMonModalTotals()" class="w-full text-sm border border-slate-300 rounded-lg p-2 bg-white">
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">Pagu Insentif UKM / Jasa Nakes (Rp)</label>
+            <input type="number" id="monPaguInsentifUkm" value="0" min="0" step="any" oninput="recalcMonModalTotals()" class="w-full text-sm border border-slate-300 rounded-lg p-2 bg-white">
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">Pagu BBM & Lainnya (Rp)</label>
+            <input type="number" id="monPaguBbmLainnya" value="0" min="0" step="any" oninput="recalcMonModalTotals()" class="w-full text-sm border border-slate-300 rounded-lg p-2 bg-white">
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-blue-900 mb-1">TOTAL PAGU (Otomatis)</label>
+            <input type="number" id="monTotalPaguMenu" value="0" readonly class="w-full text-sm border border-blue-300 rounded-lg p-2 bg-blue-100 font-bold text-blue-950">
+          </div>
+        </div>
+      </div>
+
+      <div id="wrapPaguTunggal" class="hidden bg-blue-50/70 p-3.5 rounded-xl border border-blue-200 grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">PAGU ANGGARAN (Rp) <span class="text-red-500">*</span></label>
+          <input type="number" id="monPaguTunggal" value="0" min="0" step="any" oninput="recalcMonModalTotals()" class="w-full text-sm border border-slate-300 rounded-lg p-2 bg-white font-semibold">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-indigo-900 mb-1">Bulan Transaksi Pajak & BPJS</label>
+          <select id="monPajakBulanSelect" onchange="onMonPajakBulanChange()" class="w-full text-sm border border-indigo-300 rounded-lg p-2 bg-white font-semibold">
+            <option value="1">Bulan 1 - Januari</option><option value="2">Bulan 2 - Februari</option><option value="3">Bulan 3 - Maret</option>
+            <option value="4">Bulan 4 - April</option><option value="5">Bulan 5 - Mei</option><option value="6">Bulan 6 - Juni</option>
+            <option value="7">Bulan 7 - Juli</option><option value="8">Bulan 8 - Agustus</option><option value="9">Bulan 9 - September</option>
+            <option value="10">Bulan 10 - Oktober</option><option value="11">Bulan 11 - November</option><option value="12">Bulan 12 - Desember</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="wrapPajakBulanan" class="hidden bg-indigo-50/70 p-3.5 rounded-xl border border-indigo-200 space-y-3">
+        <div class="flex flex-wrap justify-between items-center gap-2">
+          <p class="text-xs font-bold text-indigo-950 uppercase">
+            Potongan Pajak & BPJS Transaksi — <span id="lblPajakBulanAktif" class="underline">Bulan 1 (Januari)</span>
+          </p>
+          <span class="text-[11px] text-indigo-800 font-semibold">
+            Riwayat tiap bulan (1–12) tersimpan terpisah & terakumulasi otomatis
+          </span>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+          <div><label class="block text-[11px] font-bold text-slate-700 mb-1">PPN (Rp)</label><input type="number" id="monPpnBln" value="0" min="0" step="any" oninput="syncPajakBulanKeState()" class="w-full text-xs border border-slate-300 rounded-lg p-2 bg-white"></div>
+          <div><label class="block text-[11px] font-bold text-slate-700 mb-1">PPh 21 (Rp)</label><input type="number" id="monPph21Bln" value="0" min="0" step="any" oninput="syncPajakBulanKeState()" class="w-full text-xs border border-slate-300 rounded-lg p-2 bg-white"></div>
+          <div><label class="block text-[11px] font-bold text-slate-700 mb-1">PPh 22 (Rp)</label><input type="number" id="monPph22Bln" value="0" min="0" step="any" oninput="syncPajakBulanKeState()" class="w-full text-xs border border-slate-300 rounded-lg p-2 bg-white"></div>
+          <div><label class="block text-[11px] font-bold text-slate-700 mb-1">PPh 23 (Rp)</label><input type="number" id="monPph23Bln" value="0" min="0" step="any" oninput="syncPajakBulanKeState()" class="w-full text-xs border border-slate-300 rounded-lg p-2 bg-white"></div>
+          <div><label class="block text-[11px] font-bold text-slate-700 mb-1">BPJS 1% (Rp)</label><input type="number" id="monBpjs1Bln" value="0" min="0" step="any" oninput="syncPajakBulanKeState()" class="w-full text-xs border border-slate-300 rounded-lg p-2 bg-white"></div>
+          <div><label class="block text-[11px] font-bold text-slate-700 mb-1">BPJS 4% Jasa (Rp)</label><input type="number" id="monBpjs4Bln" value="0" min="0" step="any" oninput="syncPajakBulanKeState()" class="w-full text-xs border border-slate-300 rounded-lg p-2 bg-white"></div>
+        </div>
+
+        <div class="bg-white/90 border border-indigo-200 rounded-lg p-2.5 text-[11px] grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+          <div><span class="text-slate-500 block">Total PPN:</span><strong id="totKumPpn" class="font-mono text-indigo-950">Rp 0</strong></div>
+          <div><span class="text-slate-500 block">Total PPh 21:</span><strong id="totKumPph21" class="font-mono text-indigo-950">Rp 0</strong></div>
+          <div><span class="text-slate-500 block">Total PPh 22:</span><strong id="totKumPph22" class="font-mono text-indigo-950">Rp 0</strong></div>
+          <div><span class="text-slate-500 block">Total PPh 23:</span><strong id="totKumPph23" class="font-mono text-indigo-950">Rp 0</strong></div>
+          <div><span class="text-slate-500 block">Total BPJS 1%:</span><strong id="totKumBpjs1" class="font-mono text-indigo-950">Rp 0</strong></div>
+          <div><span class="text-slate-500 block">Total BPJS 4%:</span><strong id="totKumBpjs4" class="font-mono text-indigo-950">Rp 0</strong></div>
+        </div>
+      </div>
+
+      <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2">
+        <p class="text-xs font-bold text-slate-700 uppercase">Realisasi Belanja Per Bulan (Bulan 1 s/d 12)</p>
+        <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-2.5">
+          <div><label class="block text-[11px] font-semibold text-slate-600">Bulan 1 (Jan)</label><input type="number" id="monBln1" value="0" min="0" step="any" oninput="recalcMonModalTotals()" class="w-full text-xs border border-slate-300 rounded p-1.5 bg-white"></div>
+          <div><label class="block text-[11px] font-semibold text-slate-600">Bulan 2 (Feb)</label><input type="number" id="monBln2" value="0" min="0" step="any" oninput="recalcMonModalTotals()" class="w-full text-xs border border-slate-300 rounded p-1.5 bg-white"></div>
+          <div><label class="block text-[11px] font-semibold text-slate-600">Bulan 3 (Mar)</label><input type="number" id="monBln3" value="0" min="0" step="any" oninput="recalcMonModalTotals()" class="w-full text-xs border border-slate-300 rounded p-1.5 bg-white"></div>
+          <div><label class="block text-[11px] font-semibold text-slate-600">Bulan 4 (Apr)</label><input type="number" id="monBln4" value="0" min="0" step="any" oninput="recalcMonModalTotals()" class="w-full text-xs border border-slate-300 rounded p-1.5 bg-white"></div>
+          <div><label class="block text-[11px] font-semibold text-slate-600">Bulan 5 (Mei)</label><input type="number" id="monBln5" value="0" min="0" step="any" oninput="recalcMonModalTotals()" class="w-full text-xs border border-slate-300 rounded p-1.5 bg-white"></div>
+          <div><label class="block text-[11px] font-semibold text-slate-600">Bulan 6 (Jun)</label><input type="number" id="monBln6" value="0" min="0" step="any" oninput="recalcMonModalTotals()" class="w-full text-xs border border-slate-300 rounded p-1.5 bg-white"></div>
+          <div><label class="block text-[11px] font-semibold text-slate-600">Bulan 7 (Jul)</label><input type="number" id="monBln7" value="0" min="0" step="any" oninput="recalcMonModalTotals()" class="w-full text-xs border border-slate-300 rounded p-1.5 bg-white"></div>
+          <div><label class="block text-[11px] font-semibold text-slate-600">Bulan 8 (Agu)</label><input type="number" id="monBln8" value="0" min="0" step="any" oninput="recalcMonModalTotals()" class="w-full text-xs border border-slate-300 rounded p-1.5 bg-white"></div>
+          <div><label class="block text-[11px] font-semibold text-slate-600">Bulan 9 (Sep)</label><input type="number" id="monBln9" value="0" min="0" step="any" oninput="recalcMonModalTotals()" class="w-full text-xs border border-slate-300 rounded p-1.5 bg-white"></div>
+          <div><label class="block text-[11px] font-semibold text-slate-600">Bulan 10 (Okt)</label><input type="number" id="monBln10" value="0" min="0" step="any" oninput="recalcMonModalTotals()" class="w-full text-xs border border-slate-300 rounded p-1.5 bg-white"></div>
+          <div><label class="block text-[11px] font-semibold text-slate-600">Bulan 11 (Nov)</label><input type="number" id="monBln11" value="0" min="0" step="any" oninput="recalcMonModalTotals()" class="w-full text-xs border border-slate-300 rounded p-1.5 bg-white"></div>
+          <div><label class="block text-[11px] font-semibold text-slate-600">Bulan 12 (Des)</label><input type="number" id="monBln12" value="0" min="0" step="any" oninput="recalcMonModalTotals()" class="w-full text-xs border border-slate-300 rounded p-1.5 bg-white"></div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-emerald-50/70 p-3 rounded-xl border border-emerald-200">
+        <div>
+          <span class="block text-[11px] font-bold text-slate-600">TOTAL REALISASI (Otomatis)</span>
+          <span id="monPreviewRealisasi" class="text-base font-black text-blue-900">Rp 0</span>
+        </div>
+        <div>
+          <span class="block text-[11px] font-bold text-slate-600">SISA ANGGARAN (Pagu - Realisasi)</span>
+          <span id="monPreviewSisa" class="text-base font-black text-emerald-800">Rp 0</span>
+        </div>
+      </div>
+
+      <div class="flex justify-end space-x-2 pt-2 border-t">
+        <button type="button" onclick="closeMonModal()" class="px-4 py-2 border rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">Batal</button>
+        <button type="submit" id="btnSaveMon" class="px-5 py-2 bg-blue-700 hover:bg-blue-800 text-white rounded-lg text-xs font-bold shadow">
+          <i class="fa-solid fa-floppy-disk mr-1"></i> Simpan Data Monitoring
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+<script>
+  let MON_DATA = {
+    MENU_BOK: [],
+    DPA_BOK: [],
+    BLUD_RBA: []
+  };
+
+  let MON_PAJAK_DRAFT = {
+    ppn: new Array(12).fill(0),
+    pph21: new Array(12).fill(0),
+    pph22: new Array(12).fill(0),
+    pph23: new Array(12).fill(0),
+    bpjs1: new Array(12).fill(0),
+    bpjs4: new Array(12).fill(0)
+  };
+
+  let IS_SAVING_MON = false;
+
+  const REKENING_DPA_BOK = [
+    { kode: '1.02.02.2.02.0001', rincian: 'Pengelolaan Pelayanan Kesehatan Ibu Hamil', kategori: 'SUB-KEGIATAN' },
+    { kode: '1.02.02.2.02.0005', rincian: 'Pengelolaan Pelayanan Kesehatan pada Usia Pendidikan Dasar', kategori: 'SUB-KEGIATAN' },
+    { kode: '1.02.02.2.02.0010', rincian: 'Pengelolaan Pelayanan Kesehatan Orang dengan Gangguan Jiwa Berat', kategori: 'SUB-KEGIATAN' },
+    { kode: '1.02.02.2.02.0011', rincian: 'Pengelolaan Pelayanan Kesehatan Orang Terduga Tuberkulosis', kategori: 'SUB-KEGIATAN' },
+    { kode: '1.02.02.2.02.0015', rincian: 'Pengelolaan Pelayanan Kesehatan Gizi Masyarakat', kategori: 'SUB-KEGIATAN' },
+    { kode: '1.02.02.2.02.0017', rincian: 'Pengelolaan Pelayanan Kesehatan Lingkungan', kategori: 'SUB-KEGIATAN' },
+    { kode: '1.02.02.2.02.0020', rincian: 'Pengelolaan Surveilans Kesehatan', kategori: 'SUB-KEGIATAN' },
+    { kode: '1.02.02.2.02.0021', rincian: 'Pengelolaan Pelayanan Kesehatan Orang dengan Masalah Kesehatan Jiwa (ODMK)', kategori: 'SUB-KEGIATAN' },
+    { kode: '1.02.02.2.02.0025', rincian: 'Pelayanan Kesehatan Penyakit Menular dan Tidak Menular', kategori: 'SUB-KEGIATAN' },
+    { kode: '1.02.02.2.02.0033', rincian: 'Operasional Pelayanan Puskesmas', kategori: 'SUB-KEGIATAN' },
+    { kode: '1.02.02.2.02.0044', rincian: 'Pengelolaan Pelayanan Kesehatan Reproduksi', kategori: 'SUB-KEGIATAN' },
+    { kode: '1.02.02.2.02.0046', rincian: 'Pengelolaan Upaya Kesehatan Ibu dan Anak / Pelayanan Kelanjutusiaan', kategori: 'SUB-KEGIATAN' },
+    { kode: '1.02.02.2.02.0048', rincian: 'Pengelolaan Layanan Imunisasi', kategori: 'SUB-KEGIATAN' },
+    { kode: '1.02.05.2.01.0001', rincian: 'Peningkatan Upaya Promosi Kesehatan, Advokasi, Kemitraan dan Pemberdayaan Masyarakat', kategori: 'SUB-KEGIATAN' },
+    { kode: '1.02.05.2.03.0001', rincian: 'Bimbingan Teknis dan Supervisi Pengembangan dan Pelaksanaan UKBM', kategori: 'SUB-KEGIATAN' },
+    { kode: '5.1.02.01.01.0004', rincian: 'Belanja Bahan-Bahan Bakar dan Pelumas', kategori: 'BBM' },
+    { kode: '5.1.02.01.01.0024', rincian: 'Belanja Alat/Bahan untuk Kegiatan Kantor-Alat Tulis Kantor', kategori: 'ATK' },
+    { kode: '5.1.02.01.01.0026', rincian: 'Belanja Alat/Bahan untuk Kegiatan Kantor-Bahan Cetak', kategori: 'ATK' },
+    { kode: '5.1.02.01.01.0039', rincian: 'Belanja Barang untuk Dijual/Diserahkan kepada Masyarakat', kategori: 'PMT' },
+    { kode: '5.1.02.01.01.0052', rincian: 'Belanja Makanan dan Minuman Rapat', kategori: 'MAMI' },
+    { kode: '5.1.02.01.01.0056', rincian: 'Belanja Makanan dan Minuman pada Fasilitas Pelayanan Urusan Kesehatan', kategori: 'PMT' },
+    { kode: '5.1.02.01.01.0058', rincian: 'Belanja Makanan dan Minuman Aktivitas Lapangan', kategori: 'MAMI' },
+    { kode: '5.1.02.02.01.0014', rincian: 'Belanja Jasa Tenaga Kesehatan', kategori: 'INSENTIF UKM' },
+    { kode: '5.1.02.02.01.0034', rincian: 'Belanja Jasa Tenaga Juru Masak', kategori: 'PMT' },
+    { kode: '5.1.02.02.001.00063', rincian: 'Belanja Kawat/Faksimili/Internet/TV Berlangganan', kategori: 'INTERNET' },
+    { kode: '5.1.02.02.009.00003', rincian: 'Belanja Jasa Konsultansi Berorientasi Bidang-Telematika', kategori: 'EPUSKESMAS' },
+    { kode: '5.1.02.04.01.0003', rincian: 'Belanja Perjalanan Dinas Dalam Kota', kategori: 'PERJADIN' }
+  ];
+
+  const REKENING_BLUD_RBA = [
+    { kode: '1.02', rincian: 'URUSAN PEMERINTAHAN BIDANG KESEHATAN', kategori: 'URUSAN' },
+    { kode: '1.02.01.2.10', rincian: 'PENINGKATAN PELAYANAN BLUD', kategori: 'PROGRAM' },
+    { kode: '1.02.01.2.10.0001', rincian: 'PELAYANAN DAN PENUNJANG PELAYANAN BLUD', kategori: 'KEGIATAN' },
+    { kode: '5.1.01.99.99.9999', rincian: 'BELANJA PEGAWAI BLUD', kategori: 'PEGAWAI' },
+    { kode: '5.1.01.99.99.9999', rincian: 'Honorarium Penanggungjawaban Pengelola Keuangan', kategori: 'PEGAWAI' },
+    { kode: '5.1.01.99.99.9999', rincian: 'Iuran Jaminan Kesehatan ASN (PNS)', kategori: 'PEGAWAI' },
+    { kode: '5.1.01.99.99.9999', rincian: 'Iuran Jaminan Kesehatan ASN (PPPK)', kategori: 'PEGAWAI' },
+    { kode: '5.1.02.99.99.9999', rincian: 'BELANJA BARANG DAN JASA BLUD', kategori: 'BARANG & JASA' },
+    { kode: '5.1.02.99.99.9999', rincian: 'Belanja Persediaan', kategori: 'PERSEDIAAN' },
+    { kode: '5.1.02.99.99.9999', rincian: 'Belanja Bahan-Bahan Kimia', kategori: 'PERSEDIAAN' },
+    { kode: '5.1.02.99.99.9999', rincian: 'Belanja Bahan-Bahan Bakar dan Pelumas', kategori: 'BBM' },
+    { kode: '5.1.02.99.99.9999', rincian: 'Belanja Bahan-Isi Tabung Gas', kategori: 'PERSEDIAAN' },
+    { kode: '5.1.02.99.99.9999', rincian: 'Belanja Bahan-Bahan Lainnya', kategori: 'PERSEDIAAN' },
+    { kode: '5.1.02.99.99.9999', rincian: 'Belanja Suku Cadang-Suku Cadang Alat Angkutan', kategori: 'PERSEDIAAN' },
+    { kode: '5.1.02.99.99.9999', rincian: 'Belanja Alat/Bahan untuk Kegiatan Kantor-Alat Tulis Kantor', kategori: 'ATK' },
+    { kode: '5.1.02.99.99.9999', rincian: 'Belanja Alat/Bahan untuk Kegiatan Kantor-Bahan Cetak', kategori: 'ATK' },
+    { kode: '5.1.02.99.99.9999', rincian: 'Belanja Alat/Bahan untuk Kegiatan Kantor-Benda Pos', kategori: 'ATK' },
+    { kode: '5.1.02.99.99.9999', rincian: 'Belanja Alat/Bahan untuk Kegiatan Kantor-Bahan Komputer', kategori: 'ATK' },
+    { kode: '5.1.02.99.99.9999', rincian: 'Belanja Alat/Bahan untuk Kegiatan Kantor-Alat Listrik', kategori: 'ATK' },
+    { kode: '5.1.02.99.99.9999', rincian: 'Belanja Obat-Obatan-Obat', kategori: 'PERSEDIAAN' },
+    { kode: '5.1.02.99.99.9999', rincian: 'Belanja Obat-Obatan-Obat-Obatan Lainnya (BAKHP)', kategori: 'PERSEDIAAN' },
+    { kode: '5.1.02.99.99.9999', rincian: 'Belanja Barang untuk Dijual/Diserahkan kepada Masyarakat', kategori: 'PMT' },
+    { kode: '5.1.02.99.99.9999', rincian: 'Belanja Makanan dan Minuman Rapat', kategori: 'MAMI' },
+    { kode: '5.1.02.99.99.9999', rincian: 'Belanja Makanan dan Minuman Aktivitas Lapangan', kategori: 'MAMI' },
+    { kode: '5.1.02.99.99.9999', rincian: 'Belanja Jasa Kantor', kategori: 'JASA KANTOR' },
+    { kode: '5.1.02.99.99.9999', rincian: 'Honorarium Narasumber atau Pembahas, Moderator, Pembawa Acara, dan Panitia', kategori: 'JASA KANTOR' },
+    { kode: '5.1.02.99.99.9999', rincian: 'Belanja Jasa Pelayanan', kategori: 'JASA KANTOR' },
+    { kode: '5.1.02.99.99.9999', rincian: 'Belanja Jasa Tenaga Kesehatan', kategori: 'JASA KANTOR' },
+    { kode: '5.1.02.99.99.9999', rincian: 'Belanja Jasa Tenaga Ahli', kategori: 'JASA KANTOR' },
+    { kode: '5.1.02.99.99.9999', rincian: 'Belanja Jasa Audit', kategori: 'JASA KANTOR' },
+    { kode: '5.1.02.99.99.9999', rincian: 'Belanja Jasa Pengolahan Sampah', kategori: 'JASA KANTOR' },
+    { kode: '5.1.02.99.99.9999', rincian: 'Belanja Jasa Supir', kategori: 'JASA KANTOR' },
+    { kode: '5.1.02.99.99.9999', rincian: 'Belanja Tagihan Air', kategori: 'JASA KANTOR' },
+    { kode: '5.1.02.99.99.9999', rincian: 'Belanja Tagihan Listrik', kategori: 'JASA KANTOR' },
+    { kode: '5.1.02.99.99.9999', rincian: 'Belanja Kawat/Faksimili/Internet/TV Berlangganan', kategori: 'INTERNET' },
+    { kode: '5.1.02.99.99.9999', rincian: 'Belanja Penambahan Daya Listrik', kategori: 'JASA KANTOR' },
+    { kode: '5.1.02.99.99.9999', rincian: 'Belanja Pembayaran Pajak, Bea, dan Perizinan', kategori: 'JASA KANTOR' },
+    { kode: '5.1.02.99.99.9999', rincian: 'Belanja Jasa Pendamping Rujukan', kategori: 'JASA KANTOR' },
+    { kode: '5.1.02.99.99.9999', rincian: 'Belanja Iuran Jaminan/Asuransi', kategori: 'ASURANSI' },
+    { kode: '5.1.02.99.99.9999', rincian: 'Belanja Iuran Jaminan Kesehatan bagi Non ASN', kategori: 'ASURANSI' },
+    { kode: '5.1.02.99.99.9999', rincian: 'Belanja Sewa', kategori: 'SEWA' },
+    { kode: '5.1.02.99.99.9999', rincian: 'Belanja Sewa Bangunan Gedung Tempat Pertemuan', kategori: 'SEWA' },
+    { kode: '5.1.02.99.99.9999', rincian: 'Belanja Sewa Bangunan Gedung Tempat Tinggal', kategori: 'SEWA' },
+    { kode: '5.1.02.99.99.9999', rincian: 'Belanja Sewa Aset Tidak Berwujud-Software', kategori: 'EPUSKESMAS' },
+    { kode: '5.1.02.99.99.9999', rincian: 'Belanja Kursus/Pelatihan, Sosialisasi, Bimbingan Teknis serta Pendidikan dan Pelatihan', kategori: 'DIKLAT' },
+    { kode: '5.1.02.99.99.9999', rincian: 'Belanja Kursus Singkat/Pelatihan', kategori: 'DIKLAT' },
+    { kode: '5.1.02.99.99.9999', rincian: 'Belanja Bimbingan Teknis', kategori: 'DIKLAT' },
+    { kode: '5.1.02.99.99.9999', rincian: 'Belanja Pemeliharaan', kategori: 'PEMELIHARAAN' },
+    { kode: '5.1.02.99.99.9999', rincian: 'Belanja Pemeliharaan Alat Angkutan-Kendaraan Pusling', kategori: 'PEMELIHARAAN' },
+    { kode: '5.1.02.99.99.9999', rincian: 'Belanja Pemeliharaan Komputer-Peralatan Komputer-Peralatan Mini Computer', kategori: 'PEMELIHARAAN' },
+    { kode: '5.1.02.99.99.9999', rincian: 'Belanja Pemeliharaan Komputer-Peralatan Komputer-Peralatan Komputer Lainnya', kategori: 'PEMELIHARAAN' },
+    { kode: '5.1.02.99.99.9999', rincian: 'Belanja Pemeliharaan Peralatan Pendingin', kategori: 'PEMELIHARAAN' },
+    { kode: '5.1.02.99.99.9999', rincian: 'Belanja Perjalanan Dinas', kategori: 'PERJADIN' },
+    { kode: '5.1.02.99.99.9999', rincian: 'Belanja Perjalanan Dinas Biasa', kategori: 'PERJADIN' },
+    { kode: '5.1.02.99.99.9999', rincian: 'Belanja Perjalanan Dinas Dalam Kota', kategori: 'PERJADIN' },
+    { kode: '5.1.02.99.99.9999', rincian: 'Belanja Perjalanan Dinas Paket Meeting Luar Kota', kategori: 'PERJADIN' },
+    { kode: '5.2.02.99.99.9999', rincian: 'BELANJA MODAL PERALATAN DAN MESIN BLUD', kategori: 'MODAL' },
+    { kode: '5.2.02.99.99.9999', rincian: 'Belanja Modal Personal Mini Computer', kategori: 'MODAL' },
+    { kode: '5.2.02.99.99.9999', rincian: 'Belanja Modal Peralatan Personal Computer', kategori: 'MODAL' },
+    { kode: '5.2.02.99.99.9999', rincian: 'Belanja Pengadaan Starlink', kategori: 'MODAL' },
+    { kode: '5.2.02.99.99.9999', rincian: 'Belanja Modal Mebel', kategori: 'MODAL' },
+    { kode: '5.2.02.99.99.9999', rincian: 'Belanja Modal Alat Pendingin', kategori: 'MODAL' },
+    { kode: '5.2.03.99.99.9999', rincian: 'BELANJA MODAL GEDUNG DAN BANGUNAN BLUD', kategori: 'MODAL' },
+    { kode: '5.2.03.99.99.9999', rincian: 'Belanja Pemeliharaan Bangunan Gedung-Bangunan Gedung Tempat Kerja-Bangunan Gedung Kantor', kategori: 'MODAL' }
+  ];
+
+  function syncMonJenisDropdowns(jenis) {
+    document.querySelectorAll('.monJenisSelect').forEach(sel => {
+      sel.value = jenis;
+    });
+  }
+
+  function handleMonJenisSwitch(jenis) {
+    if (jenis === 'MENU_BOK') switchTab('monMenuBok');
+    else if (jenis === 'DPA_BOK') switchTab('monDpaBok');
+    else if (jenis === 'BLUD_RBA') switchTab('monBlud');
+  }
+
+  function populateMonKodeDropdown(jenis, currentKode = '') {
+    const selKode = document.getElementById('monKodeSelect');
+    if (!selKode) return;
+
+    if (jenis !== 'DPA_BOK' && jenis !== 'BLUD_RBA') {
+      selKode.classList.add('hidden');
+      selKode.innerHTML = '<option value="">-- Pilih Kode Rekening Otomatis --</option>';
+      return;
+    }
+
+    const sourceList = jenis === 'DPA_BOK' ? REKENING_DPA_BOK : REKENING_BLUD_RBA;
+    let opts = '<option value="">-- Pilih Kode Rekening & Rincian Otomatis --</option>';
+    sourceList.forEach((acc, idx) => {
+      const val = `${acc.kode}|||${acc.rincian}|||${acc.kategori}`;
+      const label = `${acc.kode} — ${acc.rincian}`;
+      opts += `<option value="${val.replace(/"/g, '&quot;')}" data-idx="${idx}">${label}</option>`;
+    });
+
+    selKode.innerHTML = opts;
+    selKode.classList.remove('hidden');
+
+    if (currentKode) {
+      const match = Array.from(selKode.options).find(o => o.value.startsWith(currentKode + '|||'));
+      if (match) selKode.value = match.value;
+    }
+  }
+
+  function onMonKodeDropdownChange() {
+    const selKode = document.getElementById('monKodeSelect');
+    if (!selKode || !selKode.value) return;
+    const parts = selKode.value.split('|||');
+    const kodeVal = parts[0] || '';
+    const rincianVal = parts[1] || '';
+    const katVal = parts[2] || '';
+
+    document.getElementById('monKode').value = kodeVal;
+    if (rincianVal) document.getElementById('monUraian').value = rincianVal;
+    if (katVal) document.getElementById('monKategori').value = katVal;
+  }
+
+  function onMonTanggalChange() {
+    const tgl = document.getElementById('monTanggal')?.value || '';
+    if (tgl && tgl.length >= 7) {
+      const mNum = String(Number(tgl.substring(5, 7)));
+      const selBln = document.getElementById('monPajakBulanSelect');
+      if (selBln && Array.from(selBln.options).some(o => o.value === mNum)) {
+        selBln.value = mNum;
+        onMonPajakBulanChange();
+      }
+    }
+  }
+
+  function onMonPajakBulanChange() {
+    const blnNum = Number(document.getElementById('monPajakBulanSelect')?.value || 1);
+    const idx = Math.max(0, Math.min(11, blnNum - 1));
+    const lbl = document.getElementById('lblPajakBulanAktif');
+    if (lbl) {
+      lbl.innerText = `Bulan ${blnNum} (${BULAN_INDO[idx] || ''})`;
+    }
+    document.getElementById('monPpnBln').value = Number(MON_PAJAK_DRAFT.ppn[idx]) || 0;
+    document.getElementById('monPph21Bln').value = Number(MON_PAJAK_DRAFT.pph21[idx]) || 0;
+    document.getElementById('monPph22Bln').value = Number(MON_PAJAK_DRAFT.pph22[idx]) || 0;
+    document.getElementById('monPph23Bln').value = Number(MON_PAJAK_DRAFT.pph23[idx]) || 0;
+    document.getElementById('monBpjs1Bln').value = Number(MON_PAJAK_DRAFT.bpjs1[idx]) || 0;
+    document.getElementById('monBpjs4Bln').value = Number(MON_PAJAK_DRAFT.bpjs4[idx]) || 0;
+    updatePajakAkumulasiSummary();
+  }
+
+  function syncPajakBulanKeState() {
+    const blnNum = Number(document.getElementById('monPajakBulanSelect')?.value || 1);
+    const idx = Math.max(0, Math.min(11, blnNum - 1));
+    MON_PAJAK_DRAFT.ppn[idx] = Number(document.getElementById('monPpnBln').value) || 0;
+    MON_PAJAK_DRAFT.pph21[idx] = Number(document.getElementById('monPph21Bln').value) || 0;
+    MON_PAJAK_DRAFT.pph22[idx] = Number(document.getElementById('monPph22Bln').value) || 0;
+    MON_PAJAK_DRAFT.pph23[idx] = Number(document.getElementById('monPph23Bln').value) || 0;
+    MON_PAJAK_DRAFT.bpjs1[idx] = Number(document.getElementById('monBpjs1Bln').value) || 0;
+    MON_PAJAK_DRAFT.bpjs4[idx] = Number(document.getElementById('monBpjs4Bln').value) || 0;
+    updatePajakAkumulasiSummary();
+  }
+
+  function getPajakTotalsFromItem(item) {
+    const keys = ['ppn', 'pph21', 'pph22', 'pph23', 'bpjs1', 'bpjs4'];
+    const res = {};
+    keys.forEach(k => {
+      let sum = 0;
+      let hasMonthly = false;
+      for (let m = 1; m <= 12; m++) {
+        const val = Number(item[`${k}_bln${m}`]);
+        if (!isNaN(val) && item[`${k}_bln${m}`] !== undefined && item[`${k}_bln${m}`] !== '') {
+          hasMonthly = true;
+          sum += val;
+        }
+      }
+      if (!hasMonthly && item[k] !== undefined) {
+        sum = Number(item[k]) || 0;
+      }
+      res[k] = sum;
+    });
+    return res;
+  }
+
+  function updatePajakAkumulasiSummary() {
+    const keys = ['ppn', 'pph21', 'pph22', 'pph23', 'bpjs1', 'bpjs4'];
+    const elMap = {
+      ppn: 'totKumPpn',
+      pph21: 'totKumPph21',
+      pph22: 'totKumPph22',
+      pph23: 'totKumPph23',
+      bpjs1: 'totKumBpjs1',
+      bpjs4: 'totKumBpjs4'
+    };
+    keys.forEach(k => {
+      const tot = (MON_PAJAK_DRAFT[k] || []).reduce((a, b) => a + (Number(b) || 0), 0);
+      const el = document.getElementById(elMap[k]);
+      if (el) el.innerText = 'Rp ' + tot.toLocaleString('id-ID');
+    });
+  }
+
+  const API_BASE_URL = "https://api-spj-perjadin.bujangyoha.workers.dev";
+
+  if (typeof window.BULAN_INDO === 'undefined') {
+    window.BULAN_INDO = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+  }
+  if (typeof window.formatTglIndo === 'undefined') {
+    window.formatTglIndo = function(tglStr) {
+      if (!tglStr) return '-';
+      const s = String(tglStr).substring(0, 10);
+      const parts = s.split('-');
+      if (parts.length !== 3) return s;
+      return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    };
+  }
+  if (typeof window.switchTab === 'undefined') {
+    window.switchTab = function(tabName) {
+      const map = {
+        monMenuBok: 'tabMonMenuBok',
+        monDpaBok: 'tabMonDpaBok',
+        monBlud: 'tabMonBlud'
+      };
+      Object.values(map).forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+      });
+      const targetId = map[tabName];
+      if (targetId) {
+        const targetEl = document.getElementById(targetId);
+        if (targetEl) targetEl.classList.remove('hidden');
+      }
+      const jenis = tabName === 'monDpaBok' ? 'DPA_BOK' : (tabName === 'monBlud' ? 'BLUD_RBA' : 'MENU_BOK');
+      if (typeof syncMonJenisDropdowns === 'function') syncMonJenisDropdowns(jenis);
+      if (typeof renderMonTable === 'function') renderMonTable(jenis);
+    };
+  }
+
+  async function loadMonitoringDataFromServer() {
+    try {
+      const resp = await fetch(`${API_BASE_URL}/api/monitoring`);
+      const res = await resp.json();
+      if (res && res.success) {
+        MON_DATA.MENU_BOK = Array.isArray(res.menuBok) ? res.menuBok : [];
+        MON_DATA.DPA_BOK = Array.isArray(res.dpaBok) ? res.dpaBok : [];
+        MON_DATA.BLUD_RBA = Array.isArray(res.bludRba) ? res.bludRba : [];
+        renderMonTable('MENU_BOK');
+        renderMonTable('DPA_BOK');
+        renderMonTable('BLUD_RBA');
+      }
+    } catch (err) {
+      console.error('Gagal memuat monitoring belanja dari Worker:', err);
+    }
+  }
+
+  function resetMonFilter(jenis) {
+    const blnEl = document.getElementById(`filterBulan_${jenis}`);
+    const awalEl = document.getElementById(`filterTglAwal_${jenis}`);
+    const akhirEl = document.getElementById(`filterTglAkhir_${jenis}`);
+    const searchEl = document.getElementById(`filterSearch_${jenis}`);
+    if (blnEl) blnEl.value = '';
+    if (awalEl) awalEl.value = '';
+    if (akhirEl) akhirEl.value = '';
+    if (searchEl) searchEl.value = '';
+    renderMonTable(jenis);
+  }
+
+  function getMonBulanArray(item) {
+    const arr = [];
+    for (let m = 1; m <= 12; m++) {
+      arr.push(Number(item['bln' + m]) || 0);
+    }
+    return arr;
+  }
+
+  function getMonPaguItem(jenis, item) {
+    if (jenis === 'MENU_BOK') {
+      const atk = Number(item.paguAtk) || 0;
+      const pd = Number(item.paguPerjadin) || 0;
+      const mami = Number(item.paguMami) || 0;
+      const pmt = Number(item.paguPmt) || 0;
+      const internetEpus = Number(item.paguInternetEpus) || 0;
+      const insentifUkm = Number(item.paguInsentifUkm) || 0;
+      const bbmLainnya = Number(item.paguBbmLainnya) || 0;
+      const sumKomponen = atk + pd + mami + pmt + internetEpus + insentifUkm + bbmLainnya;
+      const totalPagu = sumKomponen > 0 ? sumKomponen : (Number(item.totalPagu) || 0);
+      return { atk, pd, mami, pmt, internetEpus, insentifUkm, bbmLainnya, totalPagu };
+    }
+    const pagu = Number(item.pagu) || 0;
+    return { pagu };
+  }
+
+  function getMonFilteredRows(jenis) {
+    const list = MON_DATA[jenis] || [];
+    const blnFilter = document.getElementById(`filterBulan_${jenis}`)?.value || '';
+    const tglAwal = document.getElementById(`filterTglAwal_${jenis}`)?.value || '';
+    const tglAkhir = document.getElementById(`filterTglAkhir_${jenis}`)?.value || '';
+    const searchVal = (document.getElementById(`filterSearch_${jenis}`)?.value || '').trim().toLowerCase();
+
+    return list.filter(item => {
+      const tglItem = String(item.tanggal || '').substring(0, 10);
+
+      if (tglAwal && tglItem && tglItem < tglAwal) return false;
+      if (tglAkhir && tglItem && tglItem > tglAkhir) return false;
+
+      if (blnFilter) {
+        const mIdx = Number(blnFilter) - 1;
+        const blnVal = getMonBulanArray(item)[mIdx] || 0;
+        const itemMonth = tglItem && tglItem.length >= 7 ? String(Number(tglItem.substring(5, 7))) : '';
+        if (blnVal === 0 && itemMonth !== blnFilter) return false;
+      }
+
+      if (searchVal) {
+        const hay = [
+          item.id, item.noUrut, item.kode, item.menu, item.submenuKomponen, item.uraian, item.kategori, item.tanggal
+        ].map(v => String(v || '').toLowerCase()).join(' ');
+        if (!hay.includes(searchVal)) return false;
+      }
+      return true;
+    });
+  }
+
+  function formatRpMon(num) {
+    const n = Number(num) || 0;
+    if (n === 0) return '-';
+    return n.toLocaleString('id-ID');
+  }
+
+  function renderMonTable(jenis) {
+    const tbody = document.getElementById(`tbody_${jenis}`);
+    const tfoot = document.getElementById(`tfoot_${jenis}`);
+    if (!tbody || !tfoot) return;
+
+    const blnFilter = document.getElementById(`filterBulan_${jenis}`)?.value || '';
+    const rows = getMonFilteredRows(jenis);
+    const colSpanEmpty = jenis === 'MENU_BOK' ? 27 : 26;
+
+    tbody.innerHTML = '';
+    if (rows.length === 0) {
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="${colSpanEmpty}" class="px-4 py-8 text-center text-slate-400">
+            Belum ada data monitoring pada kategori ini. Klik <b>Input Manual</b> untuk menambahkan data pagu & realisasi.
+          </td>
+        </tr>
+      `;
+      tfoot.innerHTML = '';
+      return;
+    }
+
+    let sumAtk = 0, sumPd = 0, sumMami = 0, sumPmt = 0, sumInternetEpus = 0, sumInsentifUkm = 0, sumBbmLainnya = 0, sumTotalPagu = 0, sumPaguTunggal = 0;
+    let sumBulan = new Array(12).fill(0);
+    let sumRealisasi = 0, sumSisa = 0;
+    let sumPpn = 0, sumPph21 = 0, sumPph22 = 0, sumPph23 = 0, sumBpjs1 = 0, sumBpjs4 = 0;
+
+    rows.forEach((item, idx) => {
+      const blnArr = getMonBulanArray(item);
+      const realisasiRow = blnFilter
+        ? (blnArr[Number(blnFilter) - 1] || 0)
+        : blnArr.reduce((a, b) => a + b, 0);
+
+      for (let m = 0; m < 12; m++) sumBulan[m] += blnArr[m];
+      sumRealisasi += realisasiRow;
+
+      const blnCellsHtml = blnArr.map((val, mIdx) => {
+        const isHighlight = blnFilter && String(mIdx + 1) === blnFilter;
+        const cls = isHighlight ? 'bg-sky-100 font-bold text-blue-950' : '';
+        return `<td class="px-2 py-1.5 border border-slate-300 text-right font-mono ${cls}">${formatRpMon(val)}</td>`;
+      }).join('');
+
+      const aksiHtml = `
+        <td class="px-2 py-1.5 border border-slate-300 text-center whitespace-nowrap space-x-1">
+          <button onclick="openMonModal('${jenis}', '${item.id}')" class="px-2 py-1 bg-amber-500 hover:bg-amber-600 text-white rounded text-[11px] font-semibold" title="Edit Data">
+            <i class="fa-solid fa-pen-to-square"></i> Edit
+          </button>
+          <button onclick="hapusMonItem('${jenis}', '${item.id}')" class="px-2 py-1 bg-red-600 hover:bg-red-700 text-white rounded text-[11px] font-semibold" title="Hapus Data">
+            <i class="fa-solid fa-trash-can"></i> Hapus
+          </button>
+        </td>
+      `;
+
+      if (jenis === 'MENU_BOK') {
+        const p = getMonPaguItem('MENU_BOK', item);
+        const sisaRow = p.totalPagu - realisasiRow;
+        sumAtk += p.atk;
+        sumPd += p.pd;
+        sumMami += p.mami;
+        sumPmt += p.pmt;
+        sumInternetEpus += p.internetEpus;
+        sumInsentifUkm += p.insentifUkm;
+        sumBbmLainnya += p.bbmLainnya;
+        sumTotalPagu += p.totalPagu;
+        sumSisa += sisaRow;
+
+        const subLine = item.submenuKomponen
+          ? `<div class="text-[10.5px] font-semibold text-sky-800">${item.submenuKomponen}</div>`
+          : '';
+        const judulGabung = `
+          ${item.menu ? `<div class="text-[10px] font-bold text-blue-800 uppercase">${item.menu}</div>` : ''}
+          ${subLine}
+          <div class="font-semibold text-slate-800">${item.uraian || '-'}</div>
+        `;
+
+        tbody.innerHTML += `
+          <tr class="hover:bg-slate-50">
+            <td class="px-2 py-1.5 border border-slate-300 text-center font-semibold">${item.noUrut || (idx + 1)}</td>
+            <td class="px-3 py-1.5 border border-slate-300">${judulGabung}</td>
+            <td class="px-2 py-1.5 border border-slate-300 text-center text-[11px] font-semibold">${item.kategori || '-'}</td>
+            <td class="px-2 py-1.5 border border-slate-300 text-right font-mono">${formatRpMon(p.atk)}</td>
+            <td class="px-2 py-1.5 border border-slate-300 text-right font-mono">${formatRpMon(p.pd)}</td>
+            <td class="px-2 py-1.5 border border-slate-300 text-right font-mono">${formatRpMon(p.mami)}</td>
+            <td class="px-2 py-1.5 border border-slate-300 text-right font-mono">${formatRpMon(p.pmt)}</td>
+            <td class="px-2 py-1.5 border border-slate-300 text-right font-mono">${formatRpMon(p.internetEpus)}</td>
+            <td class="px-2 py-1.5 border border-slate-300 text-right font-mono">${formatRpMon(p.insentifUkm)}</td>
+            <td class="px-2 py-1.5 border border-slate-300 text-right font-mono">${formatRpMon(p.bbmLainnya)}</td>
+            <td class="px-2 py-1.5 border border-slate-300 text-right font-mono font-bold bg-blue-50/40">${formatRpMon(p.totalPagu)}</td>
+            ${blnCellsHtml}
+            <td class="px-2.5 py-1.5 border border-slate-300 text-right font-mono font-bold text-blue-900">${formatRpMon(realisasiRow)}</td>
+            <td class="px-2.5 py-1.5 border border-slate-300 text-right font-mono font-bold ${sisaRow < 0 ? 'text-red-700' : 'text-emerald-800'}">${formatRpMon(sisaRow)}</td>
+            <td class="px-2 py-1.5 border border-slate-300 text-center whitespace-nowrap text-[11px]">${item.tanggal ? formatTglIndo(item.tanggal) : '-'}</td>
+            ${aksiHtml}
+          </tr>
+        `;
+      } else {
+        const p = getMonPaguItem(jenis, item);
+        const sisaRow = p.pagu - realisasiRow;
+        const tax = getPajakTotalsFromItem(item);
+
+        sumPaguTunggal += p.pagu;
+        sumSisa += sisaRow;
+        sumPpn += tax.ppn;
+        sumPph21 += tax.pph21;
+        sumPph22 += tax.pph22;
+        sumPph23 += tax.pph23;
+        sumBpjs1 += tax.bpjs1;
+        sumBpjs4 += tax.bpjs4;
+
+        tbody.innerHTML += `
+          <tr class="hover:bg-slate-50">
+            <td class="px-2.5 py-1.5 border border-slate-300 font-mono text-[11px] font-semibold">${item.kode || '-'}</td>
+            <td class="px-3 py-1.5 border border-slate-300 font-semibold text-slate-800">${item.uraian || '-'}</td>
+            <td class="px-2 py-1.5 border border-slate-300 text-center text-[11px]">${item.kategori || '-'}</td>
+            <td class="px-2.5 py-1.5 border border-slate-300 text-right font-mono font-bold bg-blue-50/40">${formatRpMon(p.pagu)}</td>
+            ${blnCellsHtml}
+            <td class="px-2.5 py-1.5 border border-slate-300 text-right font-mono font-bold text-blue-900">${formatRpMon(realisasiRow)}</td>
+            <td class="px-2.5 py-1.5 border border-slate-300 text-right font-mono font-bold ${sisaRow < 0 ? 'text-red-700' : 'text-emerald-800'}">${formatRpMon(sisaRow)}</td>
+            <td class="px-2 py-1.5 border border-slate-300 text-right font-mono">${formatRpMon(tax.ppn)}</td>
+            <td class="px-2 py-1.5 border border-slate-300 text-right font-mono">${formatRpMon(tax.pph21)}</td>
+            <td class="px-2 py-1.5 border border-slate-300 text-right font-mono">${formatRpMon(tax.pph22)}</td>
+            <td class="px-2 py-1.5 border border-slate-300 text-right font-mono">${formatRpMon(tax.pph23)}</td>
+            <td class="px-2 py-1.5 border border-slate-300 text-right font-mono">${formatRpMon(tax.bpjs1)}</td>
+            <td class="px-2 py-1.5 border border-slate-300 text-right font-mono">${formatRpMon(tax.bpjs4)}</td>
+            <td class="px-2 py-1.5 border border-slate-300 text-center whitespace-nowrap text-[11px]">${item.tanggal ? formatTglIndo(item.tanggal) : '-'}</td>
+            ${aksiHtml}
+          </tr>
+        `;
+      }
+    });
+
+    const sumBlnHtml = sumBulan.map(v => `<td class="px-2 py-2 border border-slate-300 text-right font-mono">${formatRpMon(v)}</td>`).join('');
+
+    if (jenis === 'MENU_BOK') {
+      tfoot.innerHTML = `
+        <tr>
+          <td colspan="3" class="px-3 py-2 border border-slate-300 text-right uppercase">JUMLAH TOTAL :</td>
+          <td class="px-2 py-2 border border-slate-300 text-right font-mono">${formatRpMon(sumAtk)}</td>
+          <td class="px-2 py-2 border border-slate-300 text-right font-mono">${formatRpMon(sumPd)}</td>
+          <td class="px-2 py-2 border border-slate-300 text-right font-mono">${formatRpMon(sumMami)}</td>
+          <td class="px-2 py-2 border border-slate-300 text-right font-mono">${formatRpMon(sumPmt)}</td>
+          <td class="px-2 py-2 border border-slate-300 text-right font-mono">${formatRpMon(sumInternetEpus)}</td>
+          <td class="px-2 py-2 border border-slate-300 text-right font-mono">${formatRpMon(sumInsentifUkm)}</td>
+          <td class="px-2 py-2 border border-slate-300 text-right font-mono">${formatRpMon(sumBbmLainnya)}</td>
+          <td class="px-2 py-2 border border-slate-300 text-right font-mono text-blue-950">${formatRpMon(sumTotalPagu)}</td>
+          ${sumBlnHtml}
+          <td class="px-2.5 py-2 border border-slate-300 text-right font-mono text-blue-950">${formatRpMon(sumRealisasi)}</td>
+          <td class="px-2.5 py-2 border border-slate-300 text-right font-mono text-emerald-900">${formatRpMon(sumSisa)}</td>
+          <td colspan="2" class="border border-slate-300"></td>
+        </tr>
+      `;
+    } else {
+      tfoot.innerHTML = `
+        <tr>
+          <td colspan="3" class="px-3 py-2 border border-slate-300 text-right uppercase">JUMLAH TOTAL :</td>
+          <td class="px-2.5 py-2 border border-slate-300 text-right font-mono text-blue-950">${formatRpMon(sumPaguTunggal)}</td>
+          ${sumBlnHtml}
+          <td class="px-2.5 py-2 border border-slate-300 text-right font-mono text-blue-950">${formatRpMon(sumRealisasi)}</td>
+          <td class="px-2.5 py-2 border border-slate-300 text-right font-mono text-emerald-900">${formatRpMon(sumSisa)}</td>
+          <td class="px-2 py-2 border border-slate-300 text-right font-mono">${formatRpMon(sumPpn)}</td>
+          <td class="px-2 py-2 border border-slate-300 text-right font-mono">${formatRpMon(sumPph21)}</td>
+          <td class="px-2 py-2 border border-slate-300 text-right font-mono">${formatRpMon(sumPph22)}</td>
+          <td class="px-2 py-2 border border-slate-300 text-right font-mono">${formatRpMon(sumPph23)}</td>
+          <td class="px-2 py-2 border border-slate-300 text-right font-mono">${formatRpMon(sumBpjs1)}</td>
+          <td class="px-2 py-2 border border-slate-300 text-right font-mono">${formatRpMon(sumBpjs4)}</td>
+          <td colspan="2" class="border border-slate-300"></td>
+        </tr>
+      `;
+    }
+  }
+
+  function openMonModal(jenis, editId = '') {
+    document.getElementById('formMonitoring').reset();
+    document.getElementById('monJenisField').value = jenis;
+    document.getElementById('monEditId').value = '';
+
+    MON_PAJAK_DRAFT = {
+      ppn: new Array(12).fill(0),
+      pph21: new Array(12).fill(0),
+      pph22: new Array(12).fill(0),
+      pph23: new Array(12).fill(0),
+      bpjs1: new Array(12).fill(0),
+      bpjs4: new Array(12).fill(0)
+    };
+
+    const isMenuBok = jenis === 'MENU_BOK';
+    const hasTaxSection = (jenis === 'DPA_BOK' || jenis === 'BLUD_RBA');
+
+    document.getElementById('wrapMenuBokHierarchy').classList.toggle('hidden', !isMenuBok);
+    document.getElementById('wrapPaguMenuBok').classList.toggle('hidden', !isMenuBok);
+    document.getElementById('wrapPaguTunggal').classList.toggle('hidden', isMenuBok);
+    document.getElementById('wrapPajakBulanan').classList.toggle('hidden', !hasTaxSection);
+
+    const labelTitle = jenis === 'MENU_BOK'
+      ? (editId ? 'Edit Monitoring Pagu BOK (e-Renggar)' : 'Input Manual Monitoring Pagu BOK (e-Renggar)')
+      : (jenis === 'DPA_BOK'
+          ? (editId ? 'Edit Monitoring DPA BOK (Pengesahan)' : 'Input Manual Monitoring DPA BOK (Pengesahan)')
+          : (editId ? 'Edit Monitoring BLUD (Format RBA)' : 'Input Manual Monitoring BLUD (Format RBA)'));
+    document.getElementById('monModalTitle').innerHTML = `<i class="fa-solid fa-pen-to-square text-blue-600 mr-2"></i> ${labelTitle}`;
+
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('monTanggal').value = today;
+
+    let kodeInit = '';
+    if (editId) {
+      const found = (MON_DATA[jenis] || []).find(x => String(x.id) === String(editId));
+      if (found) {
+        kodeInit = found.kode || found.noUrut || '';
+        document.getElementById('monEditId').value = found.id;
+        document.getElementById('monTanggal').value = found.tanggal || today;
+        document.getElementById('monKode').value = kodeInit;
+        document.getElementById('monKategori').value = found.kategori || '';
+        document.getElementById('monMenu').value = found.menu || '';
+        document.getElementById('monSubmenuKomponen').value = found.submenuKomponen || '';
+        document.getElementById('monUraian').value = found.uraian || '';
+
+        document.getElementById('monPaguAtk').value = Number(found.paguAtk) || 0;
+        document.getElementById('monPaguPerjadin').value = Number(found.paguPerjadin) || 0;
+        document.getElementById('monPaguMami').value = Number(found.paguMami) || 0;
+        document.getElementById('monPaguPmt').value = Number(found.paguPmt) || 0;
+        document.getElementById('monPaguInternetEpus').value = Number(found.paguInternetEpus) || 0;
+        document.getElementById('monPaguInsentifUkm').value = Number(found.paguInsentifUkm) || 0;
+        document.getElementById('monPaguBbmLainnya').value = Number(found.paguBbmLainnya) || 0;
+        document.getElementById('monPaguTunggal').value = Number(found.pagu) || 0;
+
+        for (let m = 1; m <= 12; m++) {
+          document.getElementById(`monBln${m}`).value = Number(found['bln' + m]) || 0;
+        }
+
+        const keys = ['ppn', 'pph21', 'pph22', 'pph23', 'bpjs1', 'bpjs4'];
+        keys.forEach(k => {
+          let hasAnyMonthly = false;
+          for (let m = 1; m <= 12; m++) {
+            const v = found[`${k}_bln${m}`];
+            if (v !== undefined && v !== '' && !isNaN(Number(v))) {
+              MON_PAJAK_DRAFT[k][m - 1] = Number(v) || 0;
+              hasAnyMonthly = true;
+            }
+          }
+          if (!hasAnyMonthly && found[k] !== undefined && Number(found[k]) > 0) {
+            const tglFound = String(found.tanggal || today);
+            const blnIdxFound = tglFound.length >= 7 ? Math.max(0, Math.min(11, Number(tglFound.substring(5, 7)) - 1)) : 0;
+            MON_PAJAK_DRAFT[k][blnIdxFound] = Number(found[k]) || 0;
+          }
+        });
+      }
+    }
+
+    populateMonKodeDropdown(jenis, kodeInit);
+    onMonTanggalChange();
+    onMonPajakBulanChange();
+    recalcMonModalTotals();
+    document.getElementById('modalMonitoring').classList.remove('hidden');
+  }
+
+  function closeMonModal() {
+    document.getElementById('modalMonitoring').classList.add('hidden');
+  }
+
+  function recalcMonModalTotals() {
+    const jenis = document.getElementById('monJenisField').value || 'MENU_BOK';
+    let paguTotal = 0;
+
+    if (jenis === 'MENU_BOK') {
+      const atk = Number(document.getElementById('monPaguAtk').value) || 0;
+      const pd = Number(document.getElementById('monPaguPerjadin').value) || 0;
+      const mami = Number(document.getElementById('monPaguMami').value) || 0;
+      const pmt = Number(document.getElementById('monPaguPmt').value) || 0;
+      const internetEpus = Number(document.getElementById('monPaguInternetEpus').value) || 0;
+      const insentifUkm = Number(document.getElementById('monPaguInsentifUkm').value) || 0;
+      const bbmLainnya = Number(document.getElementById('monPaguBbmLainnya').value) || 0;
+      paguTotal = atk + pd + mami + pmt + internetEpus + insentifUkm + bbmLainnya;
+      document.getElementById('monTotalPaguMenu').value = paguTotal;
+    } else {
+      paguTotal = Number(document.getElementById('monPaguTunggal').value) || 0;
+    }
+
+    let realisasiTotal = 0;
+    for (let m = 1; m <= 12; m++) {
+      realisasiTotal += Number(document.getElementById(`monBln${m}`).value) || 0;
+    }
+
+    const sisaTotal = paguTotal - realisasiTotal;
+    document.getElementById('monPreviewRealisasi').innerText = 'Rp ' + realisasiTotal.toLocaleString('id-ID');
+    document.getElementById('monPreviewSisa').innerText = 'Rp ' + sisaTotal.toLocaleString('id-ID');
+  }
+
+  function submitMonitoringForm(e) {
+    e.preventDefault();
+    if (IS_SAVING_MON) return;
+
+    syncPajakBulanKeState();
+
+    const jenis = document.getElementById('monJenisField').value;
+    const editId = document.getElementById('monEditId').value;
+    const tanggal = document.getElementById('monTanggal').value;
+    const kodeVal = document.getElementById('monKode').value.trim();
+    const kategoriVal = document.getElementById('monKategori').value.trim();
+    const menuVal = document.getElementById('monMenu').value.trim();
+    const subVal = document.getElementById('monSubmenuKomponen').value.trim();
+    const uraianVal = document.getElementById('monUraian').value.trim();
+
+    if (!uraianVal) {
+      alert('Uraian / komponen wajib diisi!');
+      return;
+    }
+
+    const atk = Number(document.getElementById('monPaguAtk').value) || 0;
+    const pd = Number(document.getElementById('monPaguPerjadin').value) || 0;
+    const mami = Number(document.getElementById('monPaguMami').value) || 0;
+    const pmt = Number(document.getElementById('monPaguPmt').value) || 0;
+    const internetEpus = Number(document.getElementById('monPaguInternetEpus').value) || 0;
+    const insentifUkm = Number(document.getElementById('monPaguInsentifUkm').value) || 0;
+    const bbmLainnya = Number(document.getElementById('monPaguBbmLainnya').value) || 0;
+    const totalPaguMenu = atk + pd + mami + pmt + internetEpus + insentifUkm + bbmLainnya;
+
+    const totPpn = MON_PAJAK_DRAFT.ppn.reduce((a, b) => a + (Number(b) || 0), 0);
+    const totPph21 = MON_PAJAK_DRAFT.pph21.reduce((a, b) => a + (Number(b) || 0), 0);
+    const totPph22 = MON_PAJAK_DRAFT.pph22.reduce((a, b) => a + (Number(b) || 0), 0);
+    const totPph23 = MON_PAJAK_DRAFT.pph23.reduce((a, b) => a + (Number(b) || 0), 0);
+    const totBpjs1 = MON_PAJAK_DRAFT.bpjs1.reduce((a, b) => a + (Number(b) || 0), 0);
+    const totBpjs4 = MON_PAJAK_DRAFT.bpjs4.reduce((a, b) => a + (Number(b) || 0), 0);
+
+    const tempId = editId || ('TMP-' + new Date().getTime());
+    const itemObj = {
+      id: editId || '',
+      tanggal: tanggal,
+      noUrut: kodeVal,
+      kode: kodeVal,
+      kategori: kategoriVal,
+      menu: menuVal,
+      submenuKomponen: subVal,
+      uraian: uraianVal,
+      paguAtk: atk,
+      paguPerjadin: pd,
+      paguMami: mami,
+      paguPmt: pmt,
+      paguInternetEpus: internetEpus,
+      paguInsentifUkm: insentifUkm,
+      paguBbmLainnya: bbmLainnya,
+      totalPagu: totalPaguMenu,
+      pagu: Number(document.getElementById('monPaguTunggal').value) || 0,
+      ppn: totPpn,
+      pph21: totPph21,
+      pph22: totPph22,
+      pph23: totPph23,
+      bpjs1: totBpjs1,
+      bpjs4: totBpjs4,
+      pph: totPph21 + totPph22 + totPph23
+    };
+
+    for (let m = 1; m <= 12; m++) {
+      itemObj['bln' + m] = Number(document.getElementById(`monBln${m}`).value) || 0;
+      itemObj['ppn_bln' + m] = Number(MON_PAJAK_DRAFT.ppn[m - 1]) || 0;
+      itemObj['pph21_bln' + m] = Number(MON_PAJAK_DRAFT.pph21[m - 1]) || 0;
+      itemObj['pph22_bln' + m] = Number(MON_PAJAK_DRAFT.pph22[m - 1]) || 0;
+      itemObj['pph23_bln' + m] = Number(MON_PAJAK_DRAFT.pph23[m - 1]) || 0;
+      itemObj['bpjs1_bln' + m] = Number(MON_PAJAK_DRAFT.bpjs1[m - 1]) || 0;
+      itemObj['bpjs4_bln' + m] = Number(MON_PAJAK_DRAFT.bpjs4[m - 1]) || 0;
+    }
+
+    const previewItem = Object.assign({}, itemObj, { id: tempId });
+    const existingArr = MON_DATA[jenis] || [];
+    const idxFound = editId ? existingArr.findIndex(x => String(x.id) === String(editId)) : -1;
+    if (idxFound >= 0) {
+      existingArr[idxFound] = Object.assign({}, existingArr[idxFound], previewItem);
+    } else {
+      existingArr.push(previewItem);
+    }
+    MON_DATA[jenis] = existingArr;
+    renderMonTable(jenis);
+    closeMonModal();
+
+    IS_SAVING_MON = true;
+    const btn = document.getElementById('btnSaveMon');
+    if (btn) btn.disabled = true;
+
+    fetch(`${API_BASE_URL}/api/monitoring/upsert`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ jenisMonitoring: jenis, item: itemObj })
+    })
+      .then(r => r.json())
+      .then(res => {
+        IS_SAVING_MON = false;
+        if (btn) btn.disabled = false;
+        if (res && res.success) {
+          loadMonitoringDataFromServer();
+        } else {
+          alert(res?.message || 'Gagal menyimpan data ke database Cloudflare D1.');
+        }
+      })
+      .catch(err => {
+        IS_SAVING_MON = false;
+        if (btn) btn.disabled = false;
+        alert('Gagal sinkron ke Cloudflare Worker: ' + err);
+      });
+  }
+
+  function hapusMonItem(jenis, id) {
+    if (!confirm('Hapus item monitoring ini?')) return;
+    MON_DATA[jenis] = (MON_DATA[jenis] || []).filter(x => String(x.id) !== String(id));
+    renderMonTable(jenis);
+
+    fetch(`${API_BASE_URL}/api/monitoring/delete`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ jenisMonitoring: jenis, id })
+    })
+      .then(r => r.json())
+      .then(res => {
+        if (res && res.success) loadMonitoringDataFromServer();
+      })
+      .catch(err => {
+        alert('Gagal menghapus di Cloudflare Worker: ' + err);
+      });
+  }
+</script>
+  </main>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (typeof loadMonitoringDataFromServer === 'function') {
+        loadMonitoringDataFromServer();
+      }
+    });
+  </script>
+</body>
+</html>
