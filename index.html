@@ -283,6 +283,51 @@
     <!-- TAB BUKU KAS UMUM (BKU) & EKSPOR BPKP LAMPIRAN 1B -->
     <div id="tabBku" class="hidden space-y-6">
       <div class="bg-white p-4 sm:p-5 rounded-xl border border-slate-200 shadow-sm space-y-4">
+        <!-- PANEL IMPORT CSV & DOWNLOAD TEMPLATE MASTER -->
+        <div class="bg-blue-50/70 border border-blue-200 rounded-xl p-4 space-y-3">
+          <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2">
+            <div>
+              <h3 class="text-xs sm:text-sm font-bold text-blue-950 flex items-center">
+                <i class="fa-solid fa-file-csv text-blue-700 mr-2"></i> Import Data Master via CSV & Unduh Template
+              </h3>
+              <p class="text-[11px] text-slate-600 mt-0.5">
+                Simpan sheet dari template Excel (<span class="font-semibold">MASTER_DATA</span>, <span class="font-semibold">MASTER_PEGAWAI</span>, <span class="font-semibold">MASTER_KEGIATAN</span>) sebagai <span class="font-mono">.csv</span> (UTF-8), lalu unggah di sini agar langsung masuk ke database D1 Puskesmas ini.
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" onclick="downloadMasterCsvTemplate('MASTER_DATA')" class="px-2.5 py-1.5 bg-white hover:bg-blue-100 text-blue-900 border border-blue-300 rounded-lg text-[11px] font-bold transition">
+                <i class="fa-solid fa-download mr-1"></i> Template MASTER_DATA
+              </button>
+              <button type="button" onclick="downloadMasterCsvTemplate('MASTER_PEGAWAI')" class="px-2.5 py-1.5 bg-white hover:bg-blue-100 text-blue-900 border border-blue-300 rounded-lg text-[11px] font-bold transition">
+                <i class="fa-solid fa-download mr-1"></i> Template MASTER_PEGAWAI
+              </button>
+              <button type="button" onclick="downloadMasterCsvTemplate('MASTER_KEGIATAN')" class="px-2.5 py-1.5 bg-white hover:bg-blue-100 text-blue-900 border border-blue-300 rounded-lg text-[11px] font-bold transition">
+                <i class="fa-solid fa-download mr-1"></i> Template MASTER_KEGIATAN
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 items-end pt-1">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">Jenis Tabel Master</label>
+              <select id="importMasterTargetType" class="w-full text-xs border border-slate-300 rounded-lg p-2 bg-white font-semibold">
+                <option value="MASTER_KEGIATAN">MASTER_KEGIATAN (Kegiatan, Tempat & Desa)</option>
+                <option value="MASTER_PEGAWAI">MASTER_PEGAWAI (Pegawai, NIP, Pangkat & Tarif)</option>
+                <option value="MASTER_DATA">MASTER_DATA (Identitas Unit & Pejabat)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">Pilih File CSV (.csv)</label>
+              <input type="file" id="importMasterCsvFile" accept=".csv,text/csv" onchange="handleMasterCsvFileChange(event)" class="block w-full text-xs text-slate-700 bg-white border border-slate-300 rounded-lg p-1.5">
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" id="btnExecuteMasterCsvImport" onclick="executeMasterCsvImport()" disabled class="w-full px-4 py-2 bg-indigo-700 hover:bg-indigo-800 disabled:bg-slate-400 text-white rounded-lg text-xs font-bold shadow transition">
+                <i class="fa-solid fa-upload mr-1.5"></i> Proses Import ke D1
+              </button>
+            </div>
+          </div>
+          <div id="importMasterCsvPreviewBox" class="hidden text-xs bg-white border border-slate-200 rounded-lg p-2.5 text-slate-700"></div>
+        </div>
         <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-3 border-b border-slate-100 pb-3">
           <div>
             <h2 class="font-bold text-slate-800 text-base sm:text-lg flex items-center">
@@ -5146,6 +5191,162 @@
         }
       } catch (err) {
         alert('Gagal menghapus: ' + err);
+      }
+    }
+
+  </script>
+
+<script>
+
+    // =====================================================================
+    // FITUR DOWNLOAD TEMPLATE CSV & IMPORT DATA MASTER KE D1
+    // =====================================================================
+    let PARSED_MASTER_CSV_ROWS = [];
+
+    function downloadMasterCsvTemplate(type) {
+      let csvLines = [];
+      let filename = 'template_master.csv';
+      if (type === 'MASTER_DATA') {
+        filename = 'template_MASTER_DATA.csv';
+        csvLines = [
+          'PARAMETER,NILAI,KETERANGAN',
+          '"INSTANSI","PEMERINTAH KABUPATEN SINTANG","Nama Pemda"',
+          '"SKPD","DINAS KESEHATAN","Nama SKPD"',
+          '"NAMA_UNIT","UPTD PUSKESMAS MENSIKU","Nama Puskesmas"',
+          '"ALAMAT","Jl. Lintas Sintang-Ketungau Desa Binjai Hulu","Alamat Puskesmas"',
+          '"NAMA_PIMPINAN","MARYONO, SKM","Kepala Puskesmas"',
+          '"PANGKAT_PIMPINAN","Penata Tk I / IIId","Pangkat Kepala Puskesmas"',
+          '"NIP_PIMPINAN","19821115 200604 1 009","NIP Kepala Puskesmas"',
+          '"NAMA_BENDAHARA","YOHANES, S. Tr. Kes.","Bendahara Pengeluaran Pembantu"',
+          '"PANGKAT_BENDAHARA","Penata Muda Tk I / IIIb","Pangkat Bendahara"',
+          '"NIP_BENDAHARA","19900903 201501 1 001","NIP Bendahara"',
+          '"TEMPAT_INSTANSI","Binjai Hulu","Tempat tanda tangan"'
+        ];
+      } else if (type === 'MASTER_PEGAWAI') {
+        filename = 'template_MASTER_PEGAWAI.csv';
+        csvLines = [
+          'ID_PEGAWAI,NAMA,NIP,PANGKAT_GOLONGAN,JABATAN,STATUS,UANG_PENGINAPAN,UANG_SAKU,UANG_MAKAN,ANGKUTAN_SETEMPAT',
+          '"PEG-0001","ANI BUDININGSIH, A. Md. Kep","198109242006042021","Penata Tk I / IIId","Perawat Penyelia","AKTIF",150000,60000,53000,37000'
+        ];
+      } else {
+        filename = 'template_MASTER_KEGIATAN.csv';
+        csvLines = [
+          'ID_LOKASI,NAMA_KEGIATAN,TEMPAT_KEGIATAN,DESA_LOKASI_TUJUAN,STATUS',
+          '"LOK-001","Posyandu Balita","Posyandu Sakura","di Desa Binjai Hulu","AKTIF"',
+          '"LOK-002","ANC SATELIT","Poskesdes Mensiku","di Desa Mensiku","AKTIF"'
+        ];
+      }
+      const blob = new Blob(['﻿' + csvLines.join('
+')], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
+
+    function parseCsvText(rawText) {
+      const clean = String(rawText || '').replace(/^﻿/, '');
+      const lines = clean.split(/?
+/).filter(l => l.trim() !== '');
+      if (lines.length < 2) return { headers: [], rows: [] };
+      const firstLine = lines[0];
+      const delimiter = (firstLine.split(';').length > firstLine.split(',').length) ? ';' : ',';
+
+      const splitRow = (line) => {
+        const out = [];
+        let cur = '';
+        let inQuotes = false;
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          if (ch === '"') {
+            if (inQuotes && line[i + 1] === '"') {
+              cur += '"';
+              i++;
+            } else {
+              inQuotes = !inQuotes;
+            }
+          } else if (ch === delimiter && !inQuotes) {
+            out.push(cur.trim());
+            cur = '';
+          } else {
+            cur += ch;
+          }
+        }
+        out.push(cur.trim());
+        return out;
+      };
+
+      const headers = splitRow(lines[0]).map(h => h.replace(/^"|"$/g, '').trim());
+      const rows = [];
+      for (let i = 1; i < lines.length; i++) {
+        const vals = splitRow(lines[i]).map(v => v.replace(/^"|"$/g, '').trim());
+        if (vals.every(v => v === '')) continue;
+        const obj = {};
+        headers.forEach((h, idx) => {
+          if (h) obj[h] = vals[idx] !== undefined ? vals[idx] : '';
+        });
+        rows.push(obj);
+      }
+      return { headers, rows };
+    }
+
+    function handleMasterCsvFileChange(event) {
+      const file = event?.target?.files?.[0];
+      const box = document.getElementById('importMasterCsvPreviewBox');
+      const btn = document.getElementById('btnExecuteMasterCsvImport');
+      PARSED_MASTER_CSV_ROWS = [];
+      if (!file) {
+        if (box) box.classList.add('hidden');
+        if (btn) btn.disabled = true;
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const { headers, rows } = parseCsvText(e.target?.result || '');
+        PARSED_MASTER_CSV_ROWS = rows;
+        if (box) {
+          box.classList.remove('hidden');
+          box.innerHTML = `File <b>${file.name}</b> terbaca: <b>${rows.length}</b> baris data (Kolom: <span class="font-mono text-[11px]">${headers.join(', ') || '-'}</span>). Klik <b>Proses Import ke D1</b> untuk menyimpan.`;
+        }
+        if (btn) btn.disabled = rows.length === 0;
+      };
+      reader.readAsText(file, 'UTF-8');
+    }
+
+    async function executeMasterCsvImport() {
+      const targetType = document.getElementById('importMasterTargetType')?.value || 'MASTER_KEGIATAN';
+      const btn = document.getElementById('btnExecuteMasterCsvImport');
+      if (!PARSED_MASTER_CSV_ROWS.length) {
+        alert('Pilih file CSV yang berisi data terlebih dahulu.');
+        return;
+      }
+      if (!confirm(`Import ${PARSED_MASTER_CSV_ROWS.length} baris data ke ${targetType} di database D1?`)) return;
+      if (btn) btn.disabled = true;
+      try {
+        const resp = await fetch(`${API_BASE_URL}/api/master/import-csv`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ targetType, rows: PARSED_MASTER_CSV_ROWS })
+        });
+        const res = await resp.json();
+        if (res && res.success) {
+          alert(res.message || `Berhasil mengimpor ${res.imported || PARSED_MASTER_CSV_ROWS.length} baris ke ${targetType}!`);
+          await loadMasterRawListsFromD1();
+          await loadInitialDataFromD1();
+          PARSED_MASTER_CSV_ROWS = [];
+          const fileInput = document.getElementById('importMasterCsvFile');
+          if (fileInput) fileInput.value = '';
+          const box = document.getElementById('importMasterCsvPreviewBox');
+          if (box) box.classList.add('hidden');
+        } else {
+          alert(res?.message || 'Gagal mengimpor data CSV.');
+        }
+      } catch (err) {
+        alert('Gagal mengirim CSV ke Worker: ' + err);
+      } finally {
+        if (btn) btn.disabled = false;
       }
     }
 
