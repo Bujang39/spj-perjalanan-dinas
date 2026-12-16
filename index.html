@@ -108,6 +108,9 @@
           <button onclick="switchTab('monBlud')" id="btnTabMonBlud" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition text-sky-100 hover:bg-blue-700/70 hover:text-white">
             <i class="fa-solid fa-hospital mr-1"></i> BLUD (Format RBA)
           </button>
+          <button onclick="switchTab('masterData')" id="btnTabMasterData" class="hidden px-3 py-1.5 rounded-lg text-xs font-semibold transition text-sky-100 hover:bg-blue-700/70 hover:text-white">
+            <i class="fa-solid fa-database mr-1"></i> Data Master
+          </button>
           <button onclick="openCutiIzinModal()" id="btnTabCuti" class="hidden px-3 py-1.5 rounded-lg text-xs font-semibold transition text-amber-100 hover:bg-amber-600 bg-amber-600/85 shadow">
             <i class="fa-solid fa-calendar-minus mr-1"></i> + Cuti / Izin
           </button>
@@ -634,6 +637,82 @@
       </div>
     </div>
 
+    <!-- TAB DATA MASTER (KEGIATAN & PEGAWAI) -->
+    <div id="tabMasterData" class="hidden space-y-5">
+      <div class="bg-white p-4 sm:p-5 rounded-xl border border-slate-200 shadow-sm space-y-4">
+        <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-3 border-b border-slate-100 pb-3">
+          <div>
+            <h2 class="font-bold text-slate-800 text-base sm:text-lg flex items-center">
+              <i class="fa-solid fa-database text-blue-600 mr-2"></i> Kelola Data Master (Kegiatan, Lokasi/Desa & Pegawai)
+            </h2>
+            <p class="text-xs text-slate-500 mt-0.5">Tambah atau perbarui data master langsung ke Cloudflare D1 tanpa mengetik query SQL manual.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="switchMasterSubTab('kegiatan')" id="btnSubMasterKegiatan" class="px-3.5 py-2 rounded-lg text-xs font-bold bg-blue-700 text-white shadow">
+              <i class="fa-solid fa-map-location-dot mr-1"></i> Master Kegiatan
+            </button>
+            <button onclick="switchMasterSubTab('pegawai')" id="btnSubMasterPegawai" class="px-3.5 py-2 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">
+              <i class="fa-solid fa-users mr-1"></i> Master Pegawai
+            </button>
+          </div>
+        </div>
+
+        <!-- SUB-TAB MASTER KEGIATAN -->
+        <div id="subMasterKegiatan" class="space-y-4">
+          <div class="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3">
+            <input type="text" id="searchMasterKegiatan" oninput="renderMasterKegiatanTable()" placeholder="Cari nama kegiatan, tempat, atau desa..." class="w-full sm:w-80 text-sm border border-slate-300 rounded-lg p-2">
+            <button onclick="openMasterKegiatanModal()" class="px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg text-xs font-bold shadow transition flex items-center justify-center">
+              <i class="fa-solid fa-plus mr-1.5"></i> + Tambah Kegiatan / Lokasi
+            </button>
+          </div>
+
+          <div class="overflow-x-auto border border-slate-200 rounded-xl">
+            <table class="w-full text-left text-xs text-slate-700 border-collapse">
+              <thead class="bg-slate-800 text-white uppercase font-bold text-[11px]">
+                <tr>
+                  <th class="px-3 py-2.5 border border-slate-700 w-12 text-center">NO</th>
+                  <th class="px-3 py-2.5 border border-slate-700">ID LOKASI</th>
+                  <th class="px-3 py-2.5 border border-slate-700">NAMA KEGIATAN</th>
+                  <th class="px-3 py-2.5 border border-slate-700">TEMPAT KEGIATAN</th>
+                  <th class="px-3 py-2.5 border border-slate-700">DESA LOKASI TUJUAN</th>
+                  <th class="px-3 py-2.5 border border-slate-700 text-center">STATUS</th>
+                  <th class="px-3 py-2.5 border border-slate-700 text-center w-28">AKSI</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyMasterKegiatan" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- SUB-TAB MASTER PEGAWAI -->
+        <div id="subMasterPegawai" class="hidden space-y-4">
+          <div class="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3">
+            <input type="text" id="searchMasterPegawai" oninput="renderMasterPegawaiTable()" placeholder="Cari nama pegawai, NIP, pangkat, atau jabatan..." class="w-full sm:w-80 text-sm border border-slate-300 rounded-lg p-2">
+            <button onclick="openMasterPegawaiModal()" class="px-4 py-2 bg-blue-700 hover:bg-blue-800 text-white rounded-lg text-xs font-bold shadow transition flex items-center justify-center">
+              <i class="fa-solid fa-user-plus mr-1.5"></i> + Tambah Pegawai
+            </button>
+          </div>
+
+          <div class="overflow-x-auto border border-slate-200 rounded-xl">
+            <table class="w-full text-left text-xs text-slate-700 border-collapse">
+              <thead class="bg-slate-800 text-white uppercase font-bold text-[11px]">
+                <tr>
+                  <th class="px-3 py-2.5 border border-slate-700 w-12 text-center">NO</th>
+                  <th class="px-3 py-2.5 border border-slate-700">NAMA PEGAWAI</th>
+                  <th class="px-3 py-2.5 border border-slate-700">NIP</th>
+                  <th class="px-3 py-2.5 border border-slate-700">PANGKAT / GOL</th>
+                  <th class="px-3 py-2.5 border border-slate-700">JABATAN</th>
+                  <th class="px-3 py-2.5 border border-slate-700 text-center">STATUS</th>
+                  <th class="px-3 py-2.5 border border-slate-700 text-center w-28">AKSI</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyMasterPegawai" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- TAB FORM INPUT / EDIT SPT -->
     <div id="tabForm" class="hidden w-full space-y-6">
       <div class="bg-white p-5 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-6">
@@ -917,6 +996,95 @@
       <div class="flex justify-end space-x-2 pt-2 border-t">
         <button onclick="closeLogoConfigModal()" class="px-4 py-2 bg-blue-700 hover:bg-blue-800 text-white rounded-lg text-xs font-bold">Selesai</button>
       </div>
+    </div>
+  </div>
+
+  <!-- MODAL TAMBAH / EDIT MASTER KEGIATAN -->
+  <div id="modalMasterKegiatan" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl w-full max-w-lg shadow-2xl p-6 space-y-4">
+      <div class="flex justify-between items-center border-b pb-3">
+        <h3 id="modalMasterKegiatanTitle" class="font-bold text-slate-800 text-base flex items-center">
+          <i class="fa-solid fa-map-location-dot text-emerald-600 mr-2"></i> Tambah / Edit Master Kegiatan
+        </h3>
+        <button onclick="closeMasterKegiatanModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="formMasterKegiatan" onsubmit="submitMasterKegiatanForm(event)" class="space-y-3">
+        <input type="hidden" id="mkEditMode" value="0">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">ID Lokasi <span class="text-red-500">*</span></label>
+          <input type="text" id="mkIdLokasi" required placeholder="Contoh: LOK-001" class="w-full text-sm border border-slate-300 rounded-lg p-2">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Nama Kegiatan <span class="text-red-500">*</span></label>
+          <input type="text" id="mkNamaKegiatan" required placeholder="Contoh: ANC SATELIT" class="w-full text-sm border border-slate-300 rounded-lg p-2">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Tempat Kegiatan <span class="text-red-500">*</span></label>
+          <input type="text" id="mkTempatKegiatan" required placeholder="Contoh: Posyandu Melati 1" class="w-full text-sm border border-slate-300 rounded-lg p-2">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Desa Lokasi Tujuan</label>
+          <input type="text" id="mkDesaTujuan" placeholder="Contoh: Dak Jaya" class="w-full text-sm border border-slate-300 rounded-lg p-2">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Status</label>
+          <select id="mkStatus" class="w-full text-sm border border-slate-300 rounded-lg p-2 bg-white font-semibold">
+            <option value="AKTIF">AKTIF</option>
+            <option value="NONAKTIF">NONAKTIF</option>
+          </select>
+        </div>
+        <div class="flex justify-end space-x-2 pt-2 border-t">
+          <button type="button" onclick="closeMasterKegiatanModal()" class="px-4 py-2 border rounded-lg text-xs font-semibold text-slate-600">Batal</button>
+          <button type="submit" id="btnSaveMasterKegiatan" class="px-5 py-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg text-xs font-bold shadow">Simpan Kegiatan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL TAMBAH / EDIT MASTER PEGAWAI -->
+  <div id="modalMasterPegawai" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl w-full max-w-lg shadow-2xl p-6 space-y-4">
+      <div class="flex justify-between items-center border-b pb-3">
+        <h3 id="modalMasterPegawaiTitle" class="font-bold text-slate-800 text-base flex items-center">
+          <i class="fa-solid fa-user-plus text-blue-600 mr-2"></i> Tambah / Edit Master Pegawai
+        </h3>
+        <button onclick="closeMasterPegawaiModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="formMasterPegawai" onsubmit="submitMasterPegawaiForm(event)" class="space-y-3">
+        <input type="hidden" id="mpEditMode" value="0">
+        <input type="hidden" id="mpOriginalId" value="">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Nama Pegawai <span class="text-red-500">*</span></label>
+          <input type="text" id="mpNama" required placeholder="Contoh: NAMA PEGAWAI, A. Md. Keb" class="w-full text-sm border border-slate-300 rounded-lg p-2">
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">NIP</label>
+            <input type="text" id="mpNip" placeholder="Contoh: 199009032015011001" class="w-full text-sm border border-slate-300 rounded-lg p-2">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Pangkat / Golongan</label>
+            <input type="text" id="mpPangkat" placeholder="Contoh: Penata Muda Tk I / IIIb" class="w-full text-sm border border-slate-300 rounded-lg p-2">
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Jabatan</label>
+            <input type="text" id="mpJabatan" placeholder="Contoh: Bidan Pelaksana" class="w-full text-sm border border-slate-300 rounded-lg p-2">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Status</label>
+            <select id="mpStatus" class="w-full text-sm border border-slate-300 rounded-lg p-2 bg-white font-semibold">
+              <option value="AKTIF">AKTIF</option>
+              <option value="NONAKTIF">NONAKTIF</option>
+            </select>
+          </div>
+        </div>
+        <div class="flex justify-end space-x-2 pt-2 border-t">
+          <button type="button" onclick="closeMasterPegawaiModal()" class="px-4 py-2 border rounded-lg text-xs font-semibold text-slate-600">Batal</button>
+          <button type="submit" id="btnSaveMasterPegawai" class="px-5 py-2 bg-blue-700 hover:bg-blue-800 text-white rounded-lg text-xs font-bold shadow">Simpan Pegawai</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -1795,16 +1963,19 @@
       const badgeText = document.getElementById('badgeRoleText');
       const btnTabForm = document.getElementById('btnTabForm');
       const btnTabCuti = document.getElementById('btnTabCuti');
+      const btnTabMaster = document.getElementById('btnTabMasterData');
       if (APP_DATA.isAdmin) {
         badgeIcon.className = "fa-solid fa-user-shield text-amber-300";
         badgeText.innerText = "Admin: " + (APP_DATA.currentUserEmail || 'Aktif');
         btnTabForm.classList.remove('hidden');
         if (btnTabCuti) btnTabCuti.classList.remove('hidden');
+        if (btnTabMaster) btnTabMaster.classList.remove('hidden');
       } else {
         badgeIcon.className = "fa-solid fa-eye text-sky-300";
         badgeText.innerText = "Mode: Staf / Viewer";
         btnTabForm.classList.add('hidden');
         if (btnTabCuti) btnTabCuti.classList.add('hidden');
+        if (btnTabMaster) btnTabMaster.classList.add('hidden');
       }
       const selAdmin = document.getElementById('selectAdminEmail');
       selAdmin.innerHTML = '<option value="">-- Pilih Email Admin --</option>';
@@ -1852,11 +2023,11 @@
     }
     function switchTab(tab) {
       if (tab === 'form' && !APP_DATA.isAdmin) { alert('Akses Ditolak: Khusus Admin!'); return; }
-      ['tabDashboard', 'tabMatriks', 'tabBku', 'tabMonMenuBok', 'tabMonDpaBok', 'tabMonBlud', 'tabForm'].forEach(id => {
+      ['tabDashboard', 'tabMatriks', 'tabBku', 'tabMonMenuBok', 'tabMonDpaBok', 'tabMonBlud', 'tabMasterData', 'tabForm'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.classList.add('hidden');
       });
-      ['btnTabDashboard', 'btnTabMatriks', 'btnTabBku', 'btnTabMonMenuBok', 'btnTabMonDpaBok', 'btnTabMonBlud', 'btnTabForm'].forEach(id => {
+      ['btnTabDashboard', 'btnTabMatriks', 'btnTabBku', 'btnTabMonMenuBok', 'btnTabMonDpaBok', 'btnTabMonBlud', 'btnTabMasterData', 'btnTabForm'].forEach(id => {
         const btn = document.getElementById(id);
         if (btn) btn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition text-sky-100 hover:bg-blue-700/70 hover:text-white';
       });
@@ -1897,6 +2068,11 @@
         if (typeof syncMonJenisDropdowns === 'function') syncMonJenisDropdowns('BLUD_RBA');
         if (typeof loadMonitoringDataFromServer === 'function') loadMonitoringDataFromServer();
         if (typeof renderMonTable === 'function') renderMonTable('BLUD_RBA');
+      } else if (tab === 'masterData') {
+        if (!APP_DATA.isAdmin) { alert('Akses Ditolak: Khusus Admin!'); return; }
+        document.getElementById('tabMasterData').classList.remove('hidden');
+        document.getElementById('btnTabMasterData').className = activeClass;
+        loadMasterRawListsFromD1();
       } else if (tab === 'form') {
         document.getElementById('tabForm').classList.remove('hidden');
         document.getElementById('btnTabForm').className = activeClass;
@@ -4696,6 +4872,283 @@
           alert('Gagal menghapus di Cloudflare Worker: ' + err);
         });
     }
+  </script>
+
+<script>
+    // =====================================================================
+    // KELOLA DATA MASTER (KEGIATAN & PEGAWAI) LANGSUNG KE D1
+    // =====================================================================
+    let MASTER_RAW_LISTS = {
+      kegiatanRows: [],
+      pegawaiRows: []
+    };
+
+    function switchMasterSubTab(sub) {
+      const isKeg = sub === 'kegiatan';
+      document.getElementById('subMasterKegiatan')?.classList.toggle('hidden', !isKeg);
+      document.getElementById('subMasterPegawai')?.classList.toggle('hidden', isKeg);
+      const bKeg = document.getElementById('btnSubMasterKegiatan');
+      const bPeg = document.getElementById('btnSubMasterPegawai');
+      if (bKeg) bKeg.className = isKeg
+        ? 'px-3.5 py-2 rounded-lg text-xs font-bold bg-blue-700 text-white shadow'
+        : 'px-3.5 py-2 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200';
+      if (bPeg) bPeg.className = !isKeg
+        ? 'px-3.5 py-2 rounded-lg text-xs font-bold bg-blue-700 text-white shadow'
+        : 'px-3.5 py-2 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200';
+      loadMasterRawListsFromD1();
+    }
+
+    async function loadMasterRawListsFromD1() {
+      try {
+        const resp = await fetch(`${API_BASE_URL}/api/master-items`);
+        const res = await resp.json();
+        if (res && res.success) {
+          MASTER_RAW_LISTS.kegiatanRows = Array.isArray(res.kegiatanRows) ? res.kegiatanRows : [];
+          MASTER_RAW_LISTS.pegawaiRows = Array.isArray(res.pegawaiRows) ? res.pegawaiRows : [];
+          renderMasterKegiatanTable();
+          renderMasterPegawaiTable();
+        }
+      } catch (err) {
+        console.error('Gagal memuat daftar master dari D1:', err);
+      }
+    }
+
+    function renderMasterKegiatanTable() {
+      const tbody = document.getElementById('tbodyMasterKegiatan');
+      if (!tbody) return;
+      const q = (document.getElementById('searchMasterKegiatan')?.value || '').trim().toLowerCase();
+      const list = (MASTER_RAW_LISTS.kegiatanRows || []).filter(r => {
+        if (!q) return true;
+        return [r.id_lokasi, r.nama_kegiatan, r.tempat_kegiatan, r.desa_lokasi_tujuan, r.status]
+          .map(x => String(x || '').toLowerCase()).join(' ').includes(q);
+      });
+      tbody.innerHTML = '';
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-6 text-center text-slate-400">Belum ada data master kegiatan.</td></tr>`;
+        return;
+      }
+      list.forEach((r, idx) => {
+        const st = String(r.status || 'AKTIF').toUpperCase();
+        const badge = st === 'AKTIF'
+          ? '<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[10px]">AKTIF</span>'
+          : '<span class="px-2 py-0.5 rounded bg-slate-200 text-slate-600 font-bold text-[10px]">NONAKTIF</span>';
+        const safeId = String(r.id_lokasi || '').replace(/'/g, "\'");
+        tbody.innerHTML += `
+          <tr class="hover:bg-slate-50">
+            <td class="px-3 py-2 border border-slate-200 text-center font-semibold">${idx + 1}</td>
+            <td class="px-3 py-2 border border-slate-200 font-mono text-[11px]">${r.id_lokasi || '-'}</td>
+            <td class="px-3 py-2 border border-slate-200 font-bold text-slate-800">${r.nama_kegiatan || '-'}</td>
+            <td class="px-3 py-2 border border-slate-200">${r.tempat_kegiatan || '-'}</td>
+            <td class="px-3 py-2 border border-slate-200">${r.desa_lokasi_tujuan || '-'}</td>
+            <td class="px-3 py-2 border border-slate-200 text-center">${badge}</td>
+            <td class="px-3 py-2 border border-slate-200 text-center whitespace-nowrap space-x-1">
+              <button onclick="openMasterKegiatanModal('${safeId}')" class="px-2 py-1 bg-amber-500 hover:bg-amber-600 text-white rounded text-[11px] font-semibold">Edit</button>
+              <button onclick="deleteMasterKegiatanItem('${safeId}')" class="px-2 py-1 bg-red-600 hover:bg-red-700 text-white rounded text-[11px] font-semibold">Hapus</button>
+            </td>
+          </tr>
+        `;
+      });
+    }
+
+    function openMasterKegiatanModal(editId = '') {
+      document.getElementById('formMasterKegiatan').reset();
+      const isEdit = Boolean(editId);
+      document.getElementById('mkEditMode').value = isEdit ? '1' : '0';
+      document.getElementById('modalMasterKegiatanTitle').innerHTML = `<i class="fa-solid fa-map-location-dot text-emerald-600 mr-2"></i> ${isEdit ? 'Edit Master Kegiatan' : 'Tambah Master Kegiatan'}`;
+      if (isEdit) {
+        const found = (MASTER_RAW_LISTS.kegiatanRows || []).find(x => String(x.id_lokasi) === String(editId));
+        if (found) {
+          document.getElementById('mkIdLokasi').value = found.id_lokasi || '';
+          document.getElementById('mkIdLokasi').readOnly = true;
+          document.getElementById('mkNamaKegiatan').value = found.nama_kegiatan || '';
+          document.getElementById('mkTempatKegiatan').value = found.tempat_kegiatan || '';
+          document.getElementById('mkDesaTujuan').value = found.desa_lokasi_tujuan || '';
+          document.getElementById('mkStatus').value = String(found.status || 'AKTIF').toUpperCase();
+        }
+      } else {
+        document.getElementById('mkIdLokasi').readOnly = false;
+        document.getElementById('mkIdLokasi').value = 'LOK-' + Date.now();
+        document.getElementById('mkStatus').value = 'AKTIF';
+      }
+      document.getElementById('modalMasterKegiatan').classList.remove('hidden');
+    }
+
+    function closeMasterKegiatanModal() {
+      document.getElementById('modalMasterKegiatan').classList.add('hidden');
+    }
+
+    async function submitMasterKegiatanForm(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btnSaveMasterKegiatan');
+      if (btn) btn.disabled = true;
+      const payload = {
+        id_lokasi: document.getElementById('mkIdLokasi').value.trim(),
+        nama_kegiatan: document.getElementById('mkNamaKegiatan').value.trim(),
+        tempat_kegiatan: document.getElementById('mkTempatKegiatan').value.trim(),
+        desa_lokasi_tujuan: document.getElementById('mkDesaTujuan').value.trim(),
+        status: document.getElementById('mkStatus').value
+      };
+      try {
+        const resp = await fetch(`${API_BASE_URL}/api/master/kegiatan/upsert`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ item: payload })
+        });
+        const res = await resp.json();
+        if (res && res.success) {
+          closeMasterKegiatanModal();
+          await loadMasterRawListsFromD1();
+          await loadInitialDataFromD1();
+          alert(res.message || 'Master kegiatan tersimpan!');
+        } else {
+          alert(res?.message || 'Gagal menyimpan master kegiatan.');
+        }
+      } catch (err) {
+        alert('Gagal sinkron ke Worker: ' + err);
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    async function deleteMasterKegiatanItem(idLokasi) {
+      if (!confirm(`Hapus master kegiatan ${idLokasi}?`)) return;
+      try {
+        const resp = await fetch(`${API_BASE_URL}/api/master/kegiatan/delete`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id_lokasi: idLokasi })
+        });
+        const res = await resp.json();
+        if (res && res.success) {
+          await loadMasterRawListsFromD1();
+          await loadInitialDataFromD1();
+        } else {
+          alert(res?.message || 'Gagal menghapus master kegiatan.');
+        }
+      } catch (err) {
+        alert('Gagal menghapus: ' + err);
+      }
+    }
+
+    function renderMasterPegawaiTable() {
+      const tbody = document.getElementById('tbodyMasterPegawai');
+      if (!tbody) return;
+      const q = (document.getElementById('searchMasterPegawai')?.value || '').trim().toLowerCase();
+      const list = (MASTER_RAW_LISTS.pegawaiRows || []).filter(r => {
+        if (!q) return true;
+        return [r._id, r.nama, r.nip, r.pangkat, r.jabatan, r.status]
+          .map(x => String(x || '').toLowerCase()).join(' ').includes(q);
+      });
+      tbody.innerHTML = '';
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-6 text-center text-slate-400">Belum ada data master pegawai.</td></tr>`;
+        return;
+      }
+      list.forEach((r, idx) => {
+        const st = String(r.status || 'AKTIF').toUpperCase();
+        const badge = st === 'AKTIF'
+          ? '<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[10px]">AKTIF</span>'
+          : '<span class="px-2 py-0.5 rounded bg-slate-200 text-slate-600 font-bold text-[10px]">NONAKTIF</span>';
+        const safeId = String(r._id || '').replace(/'/g, "\'");
+        tbody.innerHTML += `
+          <tr class="hover:bg-slate-50">
+            <td class="px-3 py-2 border border-slate-200 text-center font-semibold">${idx + 1}</td>
+            <td class="px-3 py-2 border border-slate-200 font-bold text-slate-800">${r.nama || '-'}</td>
+            <td class="px-3 py-2 border border-slate-200 font-mono text-[11px]">${r.nip || '-'}</td>
+            <td class="px-3 py-2 border border-slate-200">${r.pangkat || '-'}</td>
+            <td class="px-3 py-2 border border-slate-200">${r.jabatan || '-'}</td>
+            <td class="px-3 py-2 border border-slate-200 text-center">${badge}</td>
+            <td class="px-3 py-2 border border-slate-200 text-center whitespace-nowrap space-x-1">
+              <button onclick="openMasterPegawaiModal('${safeId}')" class="px-2 py-1 bg-amber-500 hover:bg-amber-600 text-white rounded text-[11px] font-semibold">Edit</button>
+              <button onclick="deleteMasterPegawaiItem('${safeId}')" class="px-2 py-1 bg-red-600 hover:bg-red-700 text-white rounded text-[11px] font-semibold">Hapus</button>
+            </td>
+          </tr>
+        `;
+      });
+    }
+
+    function openMasterPegawaiModal(editId = '') {
+      document.getElementById('formMasterPegawai').reset();
+      const isEdit = Boolean(editId);
+      document.getElementById('mpEditMode').value = isEdit ? '1' : '0';
+      document.getElementById('mpOriginalId').value = editId || '';
+      document.getElementById('modalMasterPegawaiTitle').innerHTML = `<i class="fa-solid fa-user-plus text-blue-600 mr-2"></i> ${isEdit ? 'Edit Master Pegawai' : 'Tambah Master Pegawai'}`;
+      if (isEdit) {
+        const found = (MASTER_RAW_LISTS.pegawaiRows || []).find(x => String(x._id) === String(editId));
+        if (found) {
+          document.getElementById('mpNama').value = found.nama || '';
+          document.getElementById('mpNip').value = found.nip || '';
+          document.getElementById('mpPangkat').value = found.pangkat || '';
+          document.getElementById('mpJabatan').value = found.jabatan || '';
+          document.getElementById('mpStatus').value = String(found.status || 'AKTIF').toUpperCase();
+        }
+      } else {
+        document.getElementById('mpStatus').value = 'AKTIF';
+      }
+      document.getElementById('modalMasterPegawai').classList.remove('hidden');
+    }
+
+    function closeMasterPegawaiModal() {
+      document.getElementById('modalMasterPegawai').classList.add('hidden');
+    }
+
+    async function submitMasterPegawaiForm(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btnSaveMasterPegawai');
+      if (btn) btn.disabled = true;
+      const isEdit = document.getElementById('mpEditMode').value === '1';
+      const origId = document.getElementById('mpOriginalId').value.trim();
+      const payload = {
+        isEdit,
+        originalId: origId,
+        nama: document.getElementById('mpNama').value.trim(),
+        nip: document.getElementById('mpNip').value.trim(),
+        pangkat: document.getElementById('mpPangkat').value.trim(),
+        jabatan: document.getElementById('mpJabatan').value.trim(),
+        status: document.getElementById('mpStatus').value
+      };
+      try {
+        const resp = await fetch(`${API_BASE_URL}/api/master/pegawai/upsert`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ item: payload })
+        });
+        const res = await resp.json();
+        if (res && res.success) {
+          closeMasterPegawaiModal();
+          await loadMasterRawListsFromD1();
+          await loadInitialDataFromD1();
+          alert(res.message || 'Master pegawai tersimpan!');
+        } else {
+          alert(res?.message || 'Gagal menyimpan master pegawai.');
+        }
+      } catch (err) {
+        alert('Gagal sinkron ke Worker: ' + err);
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    async function deleteMasterPegawaiItem(idVal) {
+      if (!confirm('Hapus data pegawai ini dari master?')) return;
+      try {
+        const resp = await fetch(`${API_BASE_URL}/api/master/pegawai/delete`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: idVal })
+        });
+        const res = await resp.json();
+        if (res && res.success) {
+          await loadMasterRawListsFromD1();
+          await loadInitialDataFromD1();
+        } else {
+          alert(res?.message || 'Gagal menghapus master pegawai.');
+        }
+      } catch (err) {
+        alert('Gagal menghapus: ' + err);
+      }
+    }
+
   </script>
 
   <!-- Footer Brand BYOH TM (Tidak ikut tercetak) -->
