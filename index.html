@@ -128,7 +128,7 @@
           </button>
         </div>
 
-        <div class="space-y-1 pt-2 border-t border-white/10">
+        <div id="sidebarAdminGroup" class="space-y-1 pt-2 border-t border-white/10">
           <p class="px-3 py-1 text-[10px] font-extrabold uppercase tracking-widest text-sky-300/80">Administrasi & Master</p>
           <button onclick="switchTab('masterData'); closeSidebarDrawer();" id="btnTabMasterData" class="hidden w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold transition text-slate-200 hover:bg-white/10 hover:text-white">
             <i class="fa-solid fa-database w-4 text-center"></i> <span>Data Master</span>
@@ -2144,15 +2144,18 @@
       const btnTabForm = document.getElementById('btnTabForm');
       const btnTabCuti = document.getElementById('btnTabCuti');
       const btnTabMaster = document.getElementById('btnTabMasterData');
+      const adminGroup = document.getElementById('sidebarAdminGroup');
       if (APP_DATA.isAdmin) {
         badgeIcon.className = "fa-solid fa-user-shield text-amber-300";
         badgeText.innerText = "Admin: " + (APP_DATA.currentUserEmail || 'Aktif');
+        if (adminGroup) adminGroup.classList.remove('hidden');
         btnTabForm.classList.remove('hidden');
         if (btnTabCuti) btnTabCuti.classList.remove('hidden');
         if (btnTabMaster) btnTabMaster.classList.remove('hidden');
       } else {
         badgeIcon.className = "fa-solid fa-eye text-sky-300";
         badgeText.innerText = "Mode: Staf / Viewer";
+        if (adminGroup) adminGroup.classList.add('hidden');
         btnTabForm.classList.add('hidden');
         if (btnTabCuti) btnTabCuti.classList.add('hidden');
         if (btnTabMaster) btnTabMaster.classList.add('hidden');
@@ -2234,12 +2237,17 @@
         const btn = document.getElementById(id);
         if (btn) btn.className = 'w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold transition text-slate-200 hover:bg-white/10 hover:text-white';
       });
-      if (!APP_DATA.isAdmin) {
-        document.getElementById('btnTabForm').classList.add('hidden');
-        const btnCuti = document.getElementById('btnTabCuti');
-        if (btnCuti) btnCuti.classList.add('hidden');
-        const btnMst = document.getElementById('btnTabMasterData');
-        if (btnMst) btnMst.classList.add('hidden');
+      const adminGroupInSwitch = document.getElementById('sidebarAdminGroup');
+      if (APP_DATA.isAdmin) {
+        if (adminGroupInSwitch) adminGroupInSwitch.classList.remove('hidden');
+        document.getElementById('btnTabForm')?.classList.remove('hidden');
+        document.getElementById('btnTabCuti')?.classList.remove('hidden');
+        document.getElementById('btnTabMasterData')?.classList.remove('hidden');
+      } else {
+        if (adminGroupInSwitch) adminGroupInSwitch.classList.add('hidden');
+        document.getElementById('btnTabForm')?.classList.add('hidden');
+        document.getElementById('btnTabCuti')?.classList.add('hidden');
+        document.getElementById('btnTabMasterData')?.classList.add('hidden');
       }
       const activeClass = 'w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-bold transition bg-blue-700 text-white shadow';
       if (tab === 'dashboard') {
