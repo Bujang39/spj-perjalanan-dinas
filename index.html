@@ -747,8 +747,8 @@
             <button onclick="switchMasterSubTab('pejabat')" id="btnSubMasterPejabat" class="px-3.5 py-2 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">
               <i class="fa-solid fa-user-tie mr-1"></i> Master Pejabat
             </button>
-            <button type="button" onclick="openSuperadminManageModal()" id="btnOpenSuperadminMaster" class="hidden px-3.5 py-2 rounded-lg text-xs font-bold bg-indigo-700 hover:bg-indigo-800 text-white shadow">
-              <i class="fa-solid fa-users-gear mr-1"></i> + Kelola Admin Puskesmas
+            <button onclick="switchMasterSubTab('admin')" id="btnSubMasterAdmin" class="px-3.5 py-2 rounded-lg text-xs font-bold bg-indigo-700 hover:bg-indigo-800 text-white shadow">
+              <i class="fa-solid fa-user-shield mr-1"></i> Master Admin
             </button>
           </div>
         </div>
@@ -808,6 +808,70 @@
         </div>
       </div>
     </div>
+
+
+        <!-- SUB-TAB MASTER ADMIN (NAMA SUPER ADMIN, NAMA ADMIN & EMAIL ADMIN) -->
+        <div id="subMasterAdmin" class="hidden space-y-4">
+          <div class="bg-indigo-50/70 border border-indigo-200 rounded-xl p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-xs sm:text-sm font-bold text-indigo-950 flex items-center">
+                  <i class="fa-solid fa-user-shield text-indigo-700 mr-2"></i> Kelola Nama Super Admin, Nama Admin & Email Admin
+                </h3>
+                <p class="text-[11px] text-slate-600 mt-0.5">
+                  Tambah atau edit <b>Nama Super Admin</b>, <b>Nama Admin</b>, <b>Email Admin</b> (opsional), <b>Password</b>, dan <b>Role</b> langsung ke database D1.
+                </p>
+              </div>
+              <button type="button" onclick="resetMasterAdminForm()" class="px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-lg text-xs font-semibold">
+                <i class="fa-solid fa-rotate-left mr-1"></i> Form Baru
+              </button>
+            </div>
+
+            <form id="formMasterAdminTab" onsubmit="submitMasterAdminTabForm(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+              <input type="hidden" id="maEditId" value="">
+              <div>
+                <label class="block text-[11px] font-bold text-slate-700 mb-1">Nama (Super Admin / Admin) <span class="text-red-500">*</span></label>
+                <input type="text" id="maNama" required placeholder="Contoh: Bujang Yoha / Admin 1" class="w-full text-xs border border-slate-300 rounded-lg p-2 bg-white">
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-700 mb-1">Email Admin (Opsional)</label>
+                <input type="email" id="maEmail" placeholder="Contoh: admin@puskesmas.go.id" class="w-full text-xs border border-slate-300 rounded-lg p-2 bg-white">
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-700 mb-1">Password <span class="text-red-500">*</span></label>
+                <input type="text" id="maPassword" placeholder="Password login (kosongkan jika edit)" class="w-full text-xs border border-slate-300 rounded-lg p-2 bg-white">
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-700 mb-1">Role</label>
+                <select id="maRole" class="w-full text-xs border border-slate-300 rounded-lg p-2 bg-white font-semibold">
+                  <option value="SUPERADMIN">SUPERADMIN</option>
+                  <option value="ADMIN">ADMIN</option>
+                </select>
+              </div>
+              <div>
+                <button type="submit" id="btnSaveMasterAdminTab" class="w-full px-4 py-2 bg-indigo-700 hover:bg-indigo-800 text-white rounded-lg text-xs font-bold shadow">
+                  <i class="fa-solid fa-floppy-disk mr-1"></i> Simpan Akun
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <div class="overflow-x-auto border border-slate-200 rounded-xl">
+            <table class="w-full text-left text-xs text-slate-700 border-collapse">
+              <thead class="bg-slate-800 text-white uppercase font-bold text-[11px]">
+                <tr>
+                  <th class="px-3 py-2.5 border border-slate-700 w-12 text-center">NO</th>
+                  <th class="px-3 py-2.5 border border-slate-700">NAMA (SUPER ADMIN / ADMIN)</th>
+                  <th class="px-3 py-2.5 border border-slate-700">EMAIL ADMIN</th>
+                  <th class="px-3 py-2.5 border border-slate-700 text-center">ROLE</th>
+                  <th class="px-3 py-2.5 border border-slate-700 text-center">STATUS</th>
+                  <th class="px-3 py-2.5 border border-slate-700 text-center w-28">AKSI</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyMasterAdmin" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+        </div>
 
         <!-- SUB-TAB MASTER PEJABAT YANG DIKUNJUNGI -->
         <div id="subMasterPejabat" class="hidden space-y-4">
@@ -2211,15 +2275,25 @@
         if (btnSuperAdm) btnSuperAdm.classList.add('hidden');
       }
       const selAdmin = document.getElementById('selectAdminEmail');
-      selAdmin.innerHTML = '<option value="">-- Pilih Nama / Akun Admin --</option>';
+      selAdmin.innerHTML = '';
+      const defOpt = document.createElement('option');
+      defOpt.value = '';
+      defOpt.textContent = '-- Pilih Nama / Akun Admin --';
+      selAdmin.appendChild(defOpt);
       (APP_DATA.adminList || []).forEach(item => {
+        const opt = document.createElement('option');
         if (typeof item === 'object' && item !== null) {
-          const val = item.id || item.nama;
+          const namaStr = String(item.nama || item.email || item.id || '').trim();
+          const valStr = String(item.id || item.nama || item.email || '').trim();
           const rTag = item.role === 'SUPERADMIN' ? ' (Superadmin)' : ' (Admin)';
-          selAdmin.innerHTML += `<option value="${val}">${item.nama}${rTag}</option>`;
+          opt.value = valStr;
+          opt.textContent = (namaStr || valStr) + rTag;
         } else {
-          selAdmin.innerHTML += `<option value="${item}">${item}</option>`;
+          const strVal = String(item || '').trim();
+          opt.value = strVal;
+          opt.textContent = strVal;
         }
+        selAdmin.appendChild(opt);
       });
       applyFilters();
     }
@@ -6071,6 +6145,167 @@
     }
 
   </script>
+
+<script>
+    // =====================================================================
+    // KELOLA MASTER ADMIN DI TAB DATA MASTER (NAMA SUPER ADMIN, ADMIN & EMAIL)
+    // =====================================================================
+    let MASTER_ADMIN_TAB_LIST = [];
+
+    const _origSwitchMasterSubTab2 = switchMasterSubTab;
+    switchMasterSubTab = function(sub) {
+      document.getElementById('subMasterKegiatan')?.classList.toggle('hidden', sub !== 'kegiatan');
+      document.getElementById('subMasterPegawai')?.classList.toggle('hidden', sub !== 'pegawai');
+      document.getElementById('subMasterPejabat')?.classList.toggle('hidden', sub !== 'pejabat');
+      document.getElementById('subMasterAdmin')?.classList.toggle('hidden', sub !== 'admin');
+
+      const bKeg = document.getElementById('btnSubMasterKegiatan');
+      const bPeg = document.getElementById('btnSubMasterPegawai');
+      const bPej = document.getElementById('btnSubMasterPejabat');
+      const bAdm = document.getElementById('btnSubMasterAdmin');
+      const actCls = 'px-3.5 py-2 rounded-lg text-xs font-bold bg-blue-700 text-white shadow';
+      const idleCls = 'px-3.5 py-2 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200';
+      const admActCls = 'px-3.5 py-2 rounded-lg text-xs font-bold bg-indigo-800 text-white shadow ring-2 ring-indigo-300';
+      const admIdleCls = 'px-3.5 py-2 rounded-lg text-xs font-bold bg-indigo-700 hover:bg-indigo-800 text-white shadow';
+      if (bKeg) bKeg.className = sub === 'kegiatan' ? actCls : idleCls;
+      if (bPeg) bPeg.className = sub === 'pegawai' ? actCls : idleCls;
+      if (bPej) bPej.className = sub === 'pejabat' ? actCls : idleCls;
+      if (bAdm) bAdm.className = sub === 'admin' ? admActCls : admIdleCls;
+
+      if (sub === 'admin') {
+        loadMasterAdminTabList();
+      } else if (typeof _origSwitchMasterSubTab2 === 'function') {
+        _origSwitchMasterSubTab2(sub);
+      }
+    };
+
+    function resetMasterAdminForm() {
+      const idEl = document.getElementById('maEditId');
+      const nmEl = document.getElementById('maNama');
+      const emEl = document.getElementById('maEmail');
+      const pwEl = document.getElementById('maPassword');
+      const rlEl = document.getElementById('maRole');
+      if (idEl) idEl.value = '';
+      if (nmEl) nmEl.value = '';
+      if (emEl) emEl.value = '';
+      if (pwEl) pwEl.value = '';
+      if (rlEl) rlEl.value = 'ADMIN';
+    }
+
+    function editMasterAdminRow(idVal) {
+      const found = (MASTER_ADMIN_TAB_LIST || []).find((x) => String(x.id) === String(idVal));
+      if (!found) return;
+      document.getElementById('maEditId').value = found.id || '';
+      document.getElementById('maNama').value = found.nama || '';
+      document.getElementById('maEmail').value = found.email || '';
+      document.getElementById('maPassword').value = '';
+      document.getElementById('maRole').value = found.role || 'ADMIN';
+      document.getElementById('maNama')?.focus();
+    }
+
+    async function loadMasterAdminTabList() {
+      const tbody = document.getElementById('tbodyMasterAdmin');
+      if (!tbody) return;
+      try {
+        const resp = await fetch(`${API_BASE_URL}/api/admin/master-list`);
+        const res = await resp.json();
+        if (res && res.success && Array.isArray(res.admins)) {
+          MASTER_ADMIN_TAB_LIST = res.admins;
+          tbody.innerHTML = '';
+          res.admins.forEach((a, idx) => {
+            const safeId = String(a.id || a.nama || '').replace(/'/g, "'");
+            const roleBadge = a.role === 'SUPERADMIN'
+              ? '<span class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-900 font-bold text-[10px]">SUPERADMIN</span>'
+              : '<span class="px-2 py-0.5 rounded bg-blue-100 text-blue-900 font-bold text-[10px]">ADMIN</span>';
+            const stBadge = '<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[10px]">AKTIF</span>';
+            tbody.innerHTML += `
+              <tr class="hover:bg-slate-50">
+                <td class="px-3 py-2 border border-slate-200 text-center font-semibold">${idx + 1}</td>
+                <td class="px-3 py-2 border border-slate-200 font-bold text-slate-800">${a.nama || '-'}</td>
+                <td class="px-3 py-2 border border-slate-200 text-slate-700">${a.email || '-'}</td>
+                <td class="px-3 py-2 border border-slate-200 text-center">${roleBadge}</td>
+                <td class="px-3 py-2 border border-slate-200 text-center">${stBadge}</td>
+                <td class="px-3 py-2 border border-slate-200 text-center whitespace-nowrap space-x-1">
+                  <button type="button" onclick="editMasterAdminRow('${safeId}')" class="px-2 py-1 bg-amber-500 hover:bg-amber-600 text-white rounded text-[11px] font-semibold">Edit</button>
+                  <button type="button" onclick="deleteMasterAdminRow('${safeId}')" class="px-2 py-1 bg-red-600 hover:bg-red-700 text-white rounded text-[11px] font-semibold">Hapus</button>
+                </td>
+              </tr>
+            `;
+          });
+        }
+      } catch (err) {
+        console.error('Gagal memuat daftar Master Admin:', err);
+      }
+    }
+
+    async function submitMasterAdminTabForm(e) {
+      e.preventDefault();
+      if (!APP_DATA.isAdmin || !APP_DATA.currentUserEmail || !SESSION_ADMIN_PASS) {
+        alert('Silakan login Superadmin terlebih dahulu lewat tombol kunci di pojok kanan atas.');
+        return;
+      }
+      const originalId = (document.getElementById('maEditId')?.value || '').trim();
+      const nama = (document.getElementById('maNama')?.value || '').trim();
+      const email = (document.getElementById('maEmail')?.value || '').trim().toLowerCase();
+      const password = (document.getElementById('maPassword')?.value || '').trim();
+      const role = document.getElementById('maRole')?.value || 'ADMIN';
+      if (!nama) {
+        alert('Nama Super Admin / Admin wajib diisi.');
+        return;
+      }
+      if (!originalId && !password) {
+        alert('Password wajib diisi untuk akun baru.');
+        return;
+      }
+      try {
+        const resp = await fetch(`${API_BASE_URL}/api/admin/upsert`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            requesterEmail: APP_DATA.currentUserEmail,
+            requesterPass: SESSION_ADMIN_PASS,
+            admin: { id: originalId, originalId, nama, email, password, role, status: 'AKTIF' }
+          })
+        });
+        const res = await resp.json();
+        alert(res?.message || 'Akun admin tersimpan.');
+        if (res && res.success) {
+          resetMasterAdminForm();
+          await loadMasterAdminTabList();
+          await loadInitialDataFromD1();
+        }
+      } catch (err) {
+        alert('Gagal menyimpan akun admin: ' + err);
+      }
+    }
+
+    async function deleteMasterAdminRow(targetId) {
+      if (!APP_DATA.isAdmin || !APP_DATA.currentUserEmail || !SESSION_ADMIN_PASS) {
+        alert('Silakan login Superadmin terlebih dahulu lewat tombol kunci di pojok kanan atas.');
+        return;
+      }
+      if (!confirm(`Hapus akun admin ${targetId}?`)) return;
+      try {
+        const resp = await fetch(`${API_BASE_URL}/api/admin/delete`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            requesterEmail: APP_DATA.currentUserEmail,
+            requesterPass: SESSION_ADMIN_PASS,
+            id: targetId
+          })
+        });
+        const res = await resp.json();
+        alert(res?.message || 'Akun admin dihapus.');
+        if (res && res.success) {
+          await loadMasterAdminTabList();
+          await loadInitialDataFromD1();
+        }
+      } catch (err) {
+        alert('Gagal menghapus akun admin: ' + err);
+      }
+    }
+</script>
 
   <!-- Footer Brand BYOH TM (Tidak ikut tercetak) -->
   <footer class="w-full px-3 sm:px-5 lg:px-8 py-4 mt-8 border-t border-slate-200/80 text-center text-xs text-slate-500 print:hidden">
