@@ -664,6 +664,18 @@
               <button type="button" onclick="downloadMasterCsvTemplate('MASTER_LIBUR')" class="px-2.5 py-1.5 bg-white hover:bg-blue-100 text-blue-900 border border-blue-300 rounded-lg text-[11px] font-bold transition">
                 <i class="fa-solid fa-download mr-1"></i> Template MASTER_LIBUR
               </button>
+              <button type="button" onclick="downloadMasterCsvTemplate('MASTER_PEJABAT')" class="px-2.5 py-1.5 bg-white hover:bg-blue-100 text-blue-900 border border-blue-300 rounded-lg text-[11px] font-bold transition">
+                <i class="fa-solid fa-download mr-1"></i> Template MASTER_PEJABAT
+              </button>
+              <button type="button" onclick="downloadMasterCsvTemplate('MASTER_DASAR_PERTIMBANGAN')" class="px-2.5 py-1.5 bg-white hover:bg-blue-100 text-blue-900 border border-blue-300 rounded-lg text-[11px] font-bold transition">
+                <i class="fa-solid fa-download mr-1"></i> Template DASAR
+              </button>
+              <button type="button" onclick="downloadMasterCsvTemplate('MASTER_NOMOR')" class="px-2.5 py-1.5 bg-white hover:bg-blue-100 text-blue-900 border border-blue-300 rounded-lg text-[11px] font-bold transition">
+                <i class="fa-solid fa-download mr-1"></i> Template NOMOR
+              </button>
+              <button type="button" onclick="downloadMasterCsvTemplate('MASTER_SUMBER_DANA')" class="px-2.5 py-1.5 bg-white hover:bg-blue-100 text-blue-900 border border-blue-300 rounded-lg text-[11px] font-bold transition">
+                <i class="fa-solid fa-download mr-1"></i> Template SUMBER_DANA
+              </button>
             </div>
           </div>
 
@@ -675,6 +687,10 @@
                 <option value="MASTER_PEGAWAI">MASTER_PEGAWAI (Pegawai, NIP, Pangkat & Tarif)</option>
                 <option value="MASTER_DATA">MASTER_DATA (Identitas Unit & Pejabat)</option>
                 <option value="MASTER_LIBUR">MASTER_LIBUR (Tanggal Libur Nasional)</option>
+                <option value="MASTER_PEJABAT">MASTER_PEJABAT (Pejabat / Desa Tujuan)</option>
+                <option value="MASTER_DASAR_PERTIMBANGAN">MASTER_DASAR_PERTIMBANGAN (Dasar SPT)</option>
+                <option value="MASTER_NOMOR">MASTER_NOMOR (Format Nomor SPT & SPD)</option>
+                <option value="MASTER_SUMBER_DANA">MASTER_SUMBER_DANA (Sumber Dana)</option>
               </select>
             </div>
             <div>
@@ -2600,14 +2616,34 @@
         document.getElementById('inputPejabat').value = desaName ? `Kepala Desa ${desaName}` : '-';
       }
     }
+    function getNomorRule(jenisSurat) {
+      const target = String(jenisSurat || 'SPT').toUpperCase();
+      const list = Array.isArray(APP_DATA.masterNomor) ? APP_DATA.masterNomor : [];
+      return list.find(n => String(n.nama || '').toUpperCase() === target) || null;
+    }
+    function getPrefixNomorSurat(jenisSurat) {
+      const target = String(jenisSurat || 'SPT').toUpperCase();
+      const rule = getNomorRule(target);
+      const cfg = getCfg();
+      if (rule && rule.kode) return String(rule.kode).trim();
+      if (target === 'SPT' && cfg.kodeSptPrefix) return String(cfg.kodeSptPrefix).trim();
+      if (target === 'SPD' && cfg.kodeSpdPrefix) return String(cfg.kodeSpdPrefix).trim();
+      return target === 'SPT' ? '800.1.11.1' : '000.1.2.3';
+    }
+    function getKodeInstansiForSurat(jenisSurat) {
+      const rule = getNomorRule(jenisSurat);
+      if (rule && rule.identitasPuskesmas) return String(rule.identitasPuskesmas).trim();
+      return getKodeInstansiSurat();
+    }
     function generateNomorPreview() {
       const tglSpt = document.getElementById('inputTglSpt').value;
       const danaRaw = (document.getElementById('inputSumberDana').value || 'BOK').toUpperCase();
       const dana = danaRaw === 'BLUD' ? 'BLUD' : 'BOK';
       const romawi = getRomawiBulan(tglSpt);
       const tahun = tglSpt ? tglSpt.substring(0, 4) : String(new Date().getFullYear());
-      const kdInstansi = getKodeInstansiSurat();
-      let noSpt = `800.1.11.1/${APP_DATA.nextSptNo}/SPT-${dana}/${kdInstansi}/${romawi}/${tahun}`;
+      const kdSpt = getPrefixNomorSurat('SPT');
+      const kdInstansi = getKodeInstansiForSurat('SPT');
+      let noSpt = `${kdSpt}/${APP_DATA.nextSptNo}/SPT-${dana}/${kdInstansi}/${romawi}/${tahun}`;
       if (EDIT_STATE.isEditing && EDIT_STATE.noSpt) {
         noSpt = replaceDanaSegment(EDIT_STATE.noSpt, dana);
       }
@@ -2644,10 +2680,13 @@
       const dana = danaRaw === 'BLUD' ? 'BLUD' : 'BOK';
       const romawi = getRomawiBulan(tglSpt);
       const tahun = tglSpt ? tglSpt.substring(0, 4) : String(new Date().getFullYear());
-      const kdInstansi = getKodeInstansiSurat();
+      const kdSpt = getPrefixNomorSurat('SPT');
+      const kdSpd = getPrefixNomorSurat('SPD');
+      const kdInstansiSpt = getKodeInstansiForSurat('SPT');
+      const kdInstansiSpd = getKodeInstansiForSurat('SPD');
       const noSptFinal = EDIT_STATE.isEditing && EDIT_STATE.noSpt
         ? replaceDanaSegment(EDIT_STATE.noSpt, dana)
-        : `800.1.11.1/${APP_DATA.nextSptNo}/SPT-${dana}/${kdInstansi}/${romawi}/${tahun}`;
+        : `${kdSpt}/${APP_DATA.nextSptNo}/SPT-${dana}/${kdInstansiSpt}/${romawi}/${tahun}`;
       let spdSeq = EDIT_STATE.isEditing ? EDIT_STATE.spdStartNumber : APP_DATA.nextSpdNo;
       const petugasList = [];
       for (let i = 1; i <= 6; i++) {
@@ -2666,7 +2705,7 @@
               uangMakan: peg.uangMakan || 35000,
               angkutanSetempat: peg.angkutanSetempat !== undefined ? peg.angkutanSetempat : 37000,
               transportDesa: peg.transportDesa || {},
-              noSpd: `000.1.2.3/${spdSeq}/SPD-${dana}/${kdInstansi}/${romawi}/${tahun}`
+              noSpd: `${kdSpd}/${spdSeq}/SPD-${dana}/${kdInstansiSpd}/${romawi}/${tahun}`
             });
             spdSeq++;
           }
@@ -5373,6 +5412,34 @@
           'TANGGAL;KETERANGAN',
           '2027-01-01;Tahun Baru 2027 Masehi',
           '2027-08-17;Proklamasi Kemerdekaan RI'
+        ];
+      } else if (type === 'MASTER_PEJABAT') {
+        filename = 'template_MASTER_PEJABAT.csv';
+        csvLines = [
+          'ID-PEJABAT;NAMA DESA;NAMA PEJABAT;NIP;JABATAN;STATUS',
+          'PEJ-001;Binjai Hulu;Serin;-;Kepala Desa Binjai Hulu;AKTIF',
+          'PEJ-002;Mensiku;Daniel;-;Kepala Desa Mensiku;AKTIF'
+        ];
+      } else if (type === 'MASTER_DASAR_PERTIMBANGAN') {
+        filename = 'template_MASTER_DASAR_PERTIMBANGAN.csv';
+        csvLines = [
+          'ID_DASAR/PERTIMBANGAN;DASAR/PERTIMBANGAN;STATUS',
+          'DP-001;Perlunya Kegiatan Luar Gedung Untuk Menunjang Pelayanan Kesehatan Dasar Kepada Masyarakat.;AKTIF',
+          'DP-002;Perlunya Koordinasi dengan Dinas Terkait Dalam Pelaksanaan Kegiatan Di Puskesmas;AKTIF'
+        ];
+      } else if (type === 'MASTER_NOMOR') {
+        filename = 'template_MASTER_NOMOR.csv';
+        csvLines = [
+          'NAMA;KODE;NOMOR_URUT_AWAL;IDENTITAS_KEGIATAN_BOK;IDENTITAS_KEGIATAN_BLUD;IDENTITAS_PUSKESMAS;STATUS',
+          'SPT;800.1.11.1;001;SPT-BOK;SPT-BLUD;PKM-MSK;AKTIF',
+          'SPD;000.1.2.3;001;SPD-BOK;SPD-BLUD;PKM-MSK;AKTIF'
+        ];
+      } else if (type === 'MASTER_SUMBER_DANA') {
+        filename = 'template_MASTER_SUMBER_DANA.csv';
+        csvLines = [
+          'ID_SUMBER_DANA;KETERANGAN;STATUS',
+          'DAN-001;Bantuan Operasional Kesehatan (BOK) - Dana Alokasi Khusus (DAK) Non Fisik;AKTIF',
+          'DAN-002;Badan Layanan Umum Daerah (BLUD);AKTIF'
         ];
       } else {
         filename = 'template_MASTER_KEGIATAN.csv';
