@@ -2180,12 +2180,67 @@
         `;
       });
     }
-    function handleCutiIzinSubmit(e) {
+    async function handleCutiIzinSubmit(e) {
       e.preventDefault();
-      alert('Fitur Cuti/Izin D1 segera ditambahkan pada update berikutnya.');
+      if (IS_SAVING_CUTI) return;
+      const pegId = document.getElementById('cutiPegawaiId')?.value || '';
+      const pegObj = (APP_DATA.pegawai || []).find(p => p.id === pegId);
+      const namaPegawai = pegObj ? pegObj.nama : '';
+      const jenis = document.getElementById('cutiJenis')?.value || 'Cuti Tahunan';
+      const tglMulai = document.getElementById('cutiTglMulai')?.value || '';
+      const tglSelesai = document.getElementById('cutiTglSelesai')?.value || tglMulai;
+      const keterangan = (document.getElementById('cutiKeterangan')?.value || '').trim();
+      if (!namaPegawai || !tglMulai) {
+        alert('Pilih pegawai dan tanggal mulai cuti/izin terlebih dahulu.');
+        return;
+      }
+      IS_SAVING_CUTI = true;
+      const btn = document.getElementById('btnSimpanCuti');
+      if (btn) { btn.disabled = true; btn.innerText = 'Menyimpan...'; }
+      try {
+        const resp = await fetch(`${API_BASE_URL}/api/cuti/upsert`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            item: { idPegawai: pegId, namaPegawai, jenis, tglMulai, tglSelesai, keterangan }
+          })
+        });
+        const res = await resp.json();
+        IS_SAVING_CUTI = false;
+        if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-floppy-disk mr-1"></i> Simpan Cuti / Izin'; }
+        if (res && res.success) {
+          await loadInitialDataFromD1();
+          renderCutiIzinTable();
+          refreshAvailableEmployees();
+          alert(res.message || 'Cuti / izin tersimpan!');
+        } else {
+          alert(res?.message || 'Gagal menyimpan cuti / izin.');
+        }
+      } catch (err) {
+        IS_SAVING_CUTI = false;
+        if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-floppy-disk mr-1"></i> Simpan Cuti / Izin'; }
+        alert('Gagal menyimpan cuti/izin: ' + err);
+      }
     }
-    function konfirmasiHapusCuti(idCuti, namaPeg) {
-      alert('Fitur hapus Cuti/Izin D1 segera ditambahkan.');
+    async function konfirmasiHapusCuti(idCuti, namaPeg) {
+      if (!confirm(`Hapus data cuti/izin ${namaPeg}?`)) return;
+      try {
+        const resp = await fetch(`${API_BASE_URL}/api/cuti/delete`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ idCuti })
+        });
+        const res = await resp.json();
+        if (res && res.success) {
+          await loadInitialDataFromD1();
+          renderCutiIzinTable();
+          refreshAvailableEmployees();
+        } else {
+          alert(res?.message || 'Gagal menghapus cuti/izin.');
+        }
+      } catch (err) {
+        alert('Gagal menghapus cuti/izin: ' + err);
+      }
     }
     function getEmployeeCutiOnRange(peg, startStr, endStr) {
       if (!startStr) return null;
@@ -5208,31 +5263,31 @@
       if (type === 'MASTER_DATA') {
         filename = 'template_MASTER_DATA.csv';
         csvLines = [
-          'PARAMETER,NILAI,KETERANGAN',
-          '"INSTANSI","PEMERINTAH KABUPATEN SINTANG","Nama Pemda"',
-          '"SKPD","DINAS KESEHATAN","Nama SKPD"',
-          '"NAMA_UNIT","UPTD PUSKESMAS MENSIKU","Nama Puskesmas"',
-          '"ALAMAT","Jl. Lintas Sintang-Ketungau Desa Binjai Hulu","Alamat Puskesmas"',
-          '"NAMA_PIMPINAN","MARYONO, SKM","Kepala Puskesmas"',
-          '"PANGKAT_PIMPINAN","Penata Tk I / IIId","Pangkat Kepala Puskesmas"',
-          '"NIP_PIMPINAN","19821115 200604 1 009","NIP Kepala Puskesmas"',
-          '"NAMA_BENDAHARA","YOHANES, S. Tr. Kes.","Bendahara Pengeluaran Pembantu"',
-          '"PANGKAT_BENDAHARA","Penata Muda Tk I / IIIb","Pangkat Bendahara"',
-          '"NIP_BENDAHARA","19900903 201501 1 001","NIP Bendahara"',
-          '"TEMPAT_INSTANSI","Binjai Hulu","Tempat tanda tangan"'
+          'PARAMETER;NILAI;KETERANGAN',
+          'INSTANSI;PEMERINTAH KABUPATEN SINTANG;Nama Pemda',
+          'SKPD;DINAS KESEHATAN;Nama SKPD',
+          'NAMA_UNIT;UPTD PUSKESMAS MENSIKU;Nama Puskesmas',
+          'ALAMAT;Jl. Lintas Sintang-Ketungau Desa Binjai Hulu;Alamat Puskesmas',
+          'NAMA_PIMPINAN;MARYONO, SKM;Kepala Puskesmas',
+          'PANGKAT_PIMPINAN;Penata Tk I / IIId;Pangkat Kepala Puskesmas',
+          'NIP_PIMPINAN;19821115 200604 1 009;NIP Kepala Puskesmas',
+          'NAMA_BENDAHARA;YOHANES, S. Tr. Kes.;Bendahara Pengeluaran Pembantu',
+          'PANGKAT_BENDAHARA;Penata Muda Tk I / IIIb;Pangkat Bendahara',
+          'NIP_BENDAHARA;19900903 201501 1 001;NIP Bendahara',
+          'TEMPAT_INSTANSI;Binjai Hulu;Tempat tanda tangan'
         ];
       } else if (type === 'MASTER_PEGAWAI') {
         filename = 'template_MASTER_PEGAWAI.csv';
         csvLines = [
-          'ID_PEGAWAI,NAMA,NIP,PANGKAT_GOLONGAN,JABATAN,STATUS,UANG_PENGINAPAN,UANG_SAKU,UANG_MAKAN,ANGKUTAN_SETEMPAT',
-          '"PEG-0001","ANI BUDININGSIH, A. Md. Kep","198109242006042021","Penata Tk I / IIId","Perawat Penyelia","AKTIF",150000,60000,53000,37000'
+          'ID_PEGAWAI;NAMA;NIP_NIK;STATUS_PEGAWAI;JABATAN;NIP;PANGKAT GOLONGAN;UANG_PENGINAPAN;UANG_SAKU;UANG_MAKAN;ANGKUTAN_SETEMPAT;STATUS;Binjai Hulu;Binjai Hilir;Mensiku;Dak Jaya;Simba Raya;Empaka Kebiau Raya;Ampar Bedang;Sungai Risap Mensiku Bersatu;Sungai Risap;Telaga Satu;Telaga Dua;Sintang',
+          'PEG-0001;ANI BUDININGSIH, A. Md. Kep;6105146409810003;ASN (PNS);Perawat Penyelia;198109242006042021;Penata Tk I / IIId;150000;60000;53000;37000;AKTIF;0;20000;20000;20000;30000;55000;60000;30000;30000;60000;30000;40000'
         ];
       } else {
         filename = 'template_MASTER_KEGIATAN.csv';
         csvLines = [
-          'ID_LOKASI,NAMA_KEGIATAN,TEMPAT_KEGIATAN,DESA_LOKASI_TUJUAN,STATUS',
-          '"LOK-001","Posyandu Balita","Posyandu Sakura","di Desa Binjai Hulu","AKTIF"',
-          '"LOK-002","ANC SATELIT","Poskesdes Mensiku","di Desa Mensiku","AKTIF"'
+          'ID_LOKASI;NAMA_KEGIATAN;TEMPAT_KEGIATAN;DESA_LOKASI_TUJUAN;STATUS',
+          'LOK-001;Posyandu Balita;Posyandu Sakura;di Desa Binjai Hulu;AKTIF',
+          'LOK-002;ANC SATELIT;Poskesdes Mensiku;di Desa Mensiku;AKTIF'
         ];
       }
       const csvContent = '\uFEFF' + csvLines.join('\r\n');
