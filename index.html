@@ -1081,6 +1081,44 @@
         <button onclick="closeAdminAuthModal()" class="px-4 py-2 border rounded-lg text-xs font-semibold">Tutup</button>
         <button onclick="applyAdminManual()" id="btnVerifyAdmin" class="px-5 py-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg text-xs font-bold">Verifikasi & Buka Akses</button>
       </div>
+
+      <!-- PANEL KELOLA ADMIN PUSKESMAS (KHUSUS SUPERADMIN) -->
+      <div id="superadminManagePanel" class="hidden pt-4 mt-2 border-t border-slate-200 space-y-3">
+        <div class="flex items-center justify-between">
+          <h4 class="text-xs font-extrabold uppercase tracking-wider text-indigo-900">
+            <i class="fa-solid fa-users-gear mr-1"></i> Master Admin Puskesmas (Superadmin)
+          </h4>
+          <span class="text-[10px] px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 font-bold">SUPERADMIN</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <input type="text" id="admFormNama" placeholder="Nama / Keterangan (mis. Admin Puskesmas)" class="text-xs border border-slate-300 rounded-lg p-2">
+          <input type="email" id="admFormEmail" placeholder="Email Admin Puskesmas" class="text-xs border border-slate-300 rounded-lg p-2">
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <input type="text" id="admFormPassword" placeholder="Password Admin (kosongkan jika ubah nama/role)" class="text-xs border border-slate-300 rounded-lg p-2">
+          <select id="admFormRole" class="text-xs border border-slate-300 rounded-lg p-2 bg-white font-semibold">
+            <option value="ADMIN">ADMIN PUSKESMAS</option>
+            <option value="SUPERADMIN">SUPERADMIN</option>
+          </select>
+        </div>
+        <div class="flex justify-end">
+          <button type="button" onclick="saveAdminAccountBySuperadmin()" class="px-4 py-1.5 bg-indigo-700 hover:bg-indigo-800 text-white rounded-lg text-xs font-bold shadow">
+            <i class="fa-solid fa-user-plus mr-1"></i> Simpan Akun Admin
+          </button>
+        </div>
+        <div class="max-h-36 overflow-y-auto border border-slate-200 rounded-lg">
+          <table class="w-full text-left text-[11px] text-slate-700">
+            <thead class="bg-slate-100 font-bold">
+              <tr>
+                <th class="px-2.5 py-1.5">Email / Nama</th>
+                <th class="px-2.5 py-1.5">Role</th>
+                <th class="px-2.5 py-1.5 text-center w-14">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="superadminListBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -1464,6 +1502,7 @@
       nextSpdNo: 1,
       isAdmin: false,
       currentUserEmail: '',
+      currentAdminRole: '',
       adminList: [],
       masterData: null,
       imgCapTtd: '',
@@ -2165,13 +2204,112 @@
       (APP_DATA.adminList || []).forEach(em => { selAdmin.innerHTML += `<option value="${em}">${em}</option>`; });
       applyFilters();
     }
+    let SESSION_ADMIN_PASS = '';
     function openAdminAuthModal() {
       const passInput = document.getElementById('inputAdminPassword');
       if (passInput) passInput.value = '';
+      const panel = document.getElementById('superadminManagePanel');
+      if (panel) {
+        if (APP_DATA.isAdmin && APP_DATA.currentAdminRole === 'SUPERADMIN') {
+          panel.classList.remove('hidden');
+          loadAdminAccountsForSuperadmin();
+        } else {
+          panel.classList.add('hidden');
+        }
+      }
       document.getElementById('modalAdminAuth').classList.remove('hidden');
       setTimeout(() => {
         if (passInput) passInput.focus();
       }, 50);
+    }
+    async function loadAdminAccountsForSuperadmin() {
+      const tbody = document.getElementById('superadminListBody');
+      if (!tbody || !APP_DATA.currentUserEmail || !SESSION_ADMIN_PASS) return;
+      try {
+        const resp = await fetch(`${API_BASE_URL}/api/admin/list`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            requesterEmail: APP_DATA.currentUserEmail,
+            requesterPass: SESSION_ADMIN_PASS
+          })
+        });
+        const res = await resp.json();
+        if (res && res.success && Array.isArray(res.admins)) {
+          tbody.innerHTML = '';
+          res.admins.forEach((a) => {
+            const safeEm = String(a.email || '').replace(/'/g, "\'");
+            const delBtn = a.email === APP_DATA.currentUserEmail
+              ? '<span class="text-slate-400 text-[10px]">Aktif</span>'
+              : `<button type="button" onclick="deleteAdminAccountBySuperadmin('${safeEm}')" class="px-1.5 py-0.5 bg-red-600 text-white rounded text-[10px]">Hapus</button>`;
+            tbody.innerHTML += `
+              <tr>
+                <td class="px-2.5 py-1.5">
+                  <div class="font-bold text-slate-800">${a.email}</div>
+                  <div class="text-[10px] text-slate-500">${a.nama || '-'}</div>
+                </td>
+                <td class="px-2.5 py-1.5 font-bold">${a.role}</td>
+                <td class="px-2.5 py-1.5 text-center">${delBtn}</td>
+              </tr>
+            `;
+          });
+          await loadInitialDataFromD1();
+        }
+      } catch (err) {
+        console.error('Gagal memuat daftar admin:', err);
+      }
+    }
+    async function saveAdminAccountBySuperadmin() {
+      const nama = (document.getElementById('admFormNama')?.value || '').trim();
+      const email = (document.getElementById('admFormEmail')?.value || '').trim().toLowerCase();
+      const password = (document.getElementById('admFormPassword')?.value || '').trim();
+      const role = document.getElementById('admFormRole')?.value || 'ADMIN';
+      if (!email) {
+        alert('Masukkan email admin Puskesmas terlebih dahulu.');
+        return;
+      }
+      try {
+        const resp = await fetch(`${API_BASE_URL}/api/admin/upsert`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            requesterEmail: APP_DATA.currentUserEmail,
+            requesterPass: SESSION_ADMIN_PASS,
+            admin: { nama, email, password, role, status: 'AKTIF' }
+          })
+        });
+        const res = await resp.json();
+        alert(res?.message || 'Akun admin diproses.');
+        if (res && res.success) {
+          document.getElementById('admFormNama').value = '';
+          document.getElementById('admFormEmail').value = '';
+          document.getElementById('admFormPassword').value = '';
+          await loadAdminAccountsForSuperadmin();
+        }
+      } catch (err) {
+        alert('Gagal menyimpan akun admin: ' + err);
+      }
+    }
+    async function deleteAdminAccountBySuperadmin(targetEmail) {
+      if (!confirm(`Hapus akun admin ${targetEmail}?`)) return;
+      try {
+        const resp = await fetch(`${API_BASE_URL}/api/admin/delete`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            requesterEmail: APP_DATA.currentUserEmail,
+            requesterPass: SESSION_ADMIN_PASS,
+            email: targetEmail
+          })
+        });
+        const res = await resp.json();
+        alert(res?.message || 'Akun admin dihapus.');
+        if (res && res.success) {
+          await loadAdminAccountsForSuperadmin();
+        }
+      } catch (err) {
+        alert('Gagal menghapus akun admin: ' + err);
+      }
     }
     function closeAdminAuthModal() {
       const passInput = document.getElementById('inputAdminPassword');
@@ -2196,7 +2334,12 @@
         if (!res || !res.success) { alert(res?.message || 'Password salah!'); return; }
         APP_DATA.isAdmin = true;
         APP_DATA.currentUserEmail = res.email || sel;
+        APP_DATA.currentAdminRole = res.role || 'ADMIN';
+        SESSION_ADMIN_PASS = pass;
         updateUserRoleUI();
+        if (APP_DATA.currentAdminRole === 'SUPERADMIN') {
+          await loadAdminAccountsForSuperadmin();
+        }
         closeAdminAuthModal();
         alert(res.message || 'Akses Admin Aktif!');
       } catch (err) {
