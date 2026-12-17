@@ -1089,33 +1089,34 @@
       <div id="superadminManagePanel" class="hidden pt-4 mt-2 border-t border-slate-200 space-y-3">
         <div class="flex items-center justify-between">
           <h4 class="text-xs font-extrabold uppercase tracking-wider text-indigo-900">
-            <i class="fa-solid fa-users-gear mr-1"></i> Master Admin Puskesmas (Superadmin)
+            <i class="fa-solid fa-users-gear mr-1"></i> Pengaturan / Tambah / Edit Admin (Nama & Password)
           </h4>
           <span class="text-[10px] px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 font-bold">SUPERADMIN</span>
         </div>
+        <input type="hidden" id="admFormOriginalId" value="">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          <input type="text" id="admFormNama" placeholder="Nama / Keterangan (mis. Admin Puskesmas)" class="text-xs border border-slate-300 rounded-lg p-2">
-          <input type="email" id="admFormEmail" placeholder="Email Admin Puskesmas" class="text-xs border border-slate-300 rounded-lg p-2">
+          <input type="text" id="admFormNama" placeholder="Nama Admin (wajib, mis. Budi / Admin 1)" class="text-xs border border-slate-300 rounded-lg p-2">
+          <input type="text" id="admFormPassword" placeholder="Password Admin (wajib saat tambah baru)" class="text-xs border border-slate-300 rounded-lg p-2">
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          <input type="text" id="admFormPassword" placeholder="Password Admin (kosongkan jika ubah nama/role)" class="text-xs border border-slate-300 rounded-lg p-2">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 items-center">
           <select id="admFormRole" class="text-xs border border-slate-300 rounded-lg p-2 bg-white font-semibold">
             <option value="ADMIN">ADMIN PUSKESMAS</option>
             <option value="SUPERADMIN">SUPERADMIN</option>
           </select>
+          <div class="flex justify-end gap-1.5">
+            <button type="button" onclick="resetAdminFormInputs()" class="px-2.5 py-1.5 border border-slate-300 text-slate-600 rounded-lg text-xs font-semibold">Batal</button>
+            <button type="button" onclick="saveAdminAccountBySuperadmin()" class="px-3.5 py-1.5 bg-indigo-700 hover:bg-indigo-800 text-white rounded-lg text-xs font-bold shadow">
+              <i class="fa-solid fa-user-plus mr-1"></i> Simpan Admin
+            </button>
+          </div>
         </div>
-        <div class="flex justify-end">
-          <button type="button" onclick="saveAdminAccountBySuperadmin()" class="px-4 py-1.5 bg-indigo-700 hover:bg-indigo-800 text-white rounded-lg text-xs font-bold shadow">
-            <i class="fa-solid fa-user-plus mr-1"></i> Simpan Akun Admin
-          </button>
-        </div>
-        <div class="max-h-36 overflow-y-auto border border-slate-200 rounded-lg">
+        <div class="max-h-40 overflow-y-auto border border-slate-200 rounded-lg">
           <table class="w-full text-left text-[11px] text-slate-700">
             <thead class="bg-slate-100 font-bold">
               <tr>
-                <th class="px-2.5 py-1.5">Email / Nama</th>
-                <th class="px-2.5 py-1.5">Role</th>
-                <th class="px-2.5 py-1.5 text-center w-14">Aksi</th>
+                <th class="px-2.5 py-1.5">Nama Admin</th>
+                <th class="px-2.5 py-1.5">Status / Role</th>
+                <th class="px-2.5 py-1.5 text-center w-24">Aksi</th>
               </tr>
             </thead>
             <tbody id="superadminListBody" class="divide-y divide-slate-100"></tbody>
@@ -2190,7 +2191,8 @@
       const btnSuperAdm = document.getElementById('btnOpenSuperadminMaster');
       if (APP_DATA.isAdmin) {
         badgeIcon.className = "fa-solid fa-user-shield text-amber-300";
-        badgeText.innerText = (APP_DATA.currentAdminRole === 'SUPERADMIN' ? "Superadmin: " : "Admin: ") + (APP_DATA.currentUserEmail || 'Aktif');
+        const roleLabel = APP_DATA.currentAdminRole === 'SUPERADMIN' ? "Login Superadmin" : "Login Admin";
+        badgeText.innerText = `${roleLabel}: ${APP_DATA.currentUserEmail || 'Aktif'}`;
         if (adminGroup) adminGroup.classList.remove('hidden');
         btnTabForm.classList.remove('hidden');
         if (btnTabCuti) btnTabCuti.classList.remove('hidden');
@@ -2209,8 +2211,16 @@
         if (btnSuperAdm) btnSuperAdm.classList.add('hidden');
       }
       const selAdmin = document.getElementById('selectAdminEmail');
-      selAdmin.innerHTML = '<option value="">-- Pilih Email Admin --</option>';
-      (APP_DATA.adminList || []).forEach(em => { selAdmin.innerHTML += `<option value="${em}">${em}</option>`; });
+      selAdmin.innerHTML = '<option value="">-- Pilih Nama / Akun Admin --</option>';
+      (APP_DATA.adminList || []).forEach(item => {
+        if (typeof item === 'object' && item !== null) {
+          const val = item.id || item.nama;
+          const rTag = item.role === 'SUPERADMIN' ? ' (Superadmin)' : ' (Admin)';
+          selAdmin.innerHTML += `<option value="${val}">${item.nama}${rTag}</option>`;
+        } else {
+          selAdmin.innerHTML += `<option value="${item}">${item}</option>`;
+        }
+      });
       applyFilters();
     }
     let SESSION_ADMIN_PASS = '';
@@ -2231,6 +2241,26 @@
         if (passInput) passInput.focus();
       }, 50);
     }
+    let SUPERADMIN_LOADED_LIST = [];
+    function resetAdminFormInputs() {
+      const idEl = document.getElementById('admFormOriginalId');
+      const nmEl = document.getElementById('admFormNama');
+      const pwEl = document.getElementById('admFormPassword');
+      const rlEl = document.getElementById('admFormRole');
+      if (idEl) idEl.value = '';
+      if (nmEl) nmEl.value = '';
+      if (pwEl) pwEl.value = '';
+      if (rlEl) rlEl.value = 'ADMIN';
+    }
+    function editAdminAccountBySuperadmin(idVal) {
+      const found = (SUPERADMIN_LOADED_LIST || []).find((x) => String(x.id) === String(idVal));
+      if (!found) return;
+      document.getElementById('admFormOriginalId').value = found.id || '';
+      document.getElementById('admFormNama').value = found.nama || '';
+      document.getElementById('admFormPassword').value = '';
+      document.getElementById('admFormRole').value = found.role || 'ADMIN';
+      document.getElementById('admFormNama')?.focus();
+    }
     async function loadAdminAccountsForSuperadmin() {
       const tbody = document.getElementById('superadminListBody');
       if (!tbody || !APP_DATA.currentUserEmail || !SESSION_ADMIN_PASS) return;
@@ -2245,20 +2275,21 @@
         });
         const res = await resp.json();
         if (res && res.success && Array.isArray(res.admins)) {
+          SUPERADMIN_LOADED_LIST = res.admins;
           tbody.innerHTML = '';
           res.admins.forEach((a) => {
-            const safeEm = String(a.email || '').replace(/'/g, "\'");
-            const delBtn = a.email === APP_DATA.currentUserEmail
-              ? '<span class="text-slate-400 text-[10px]">Aktif</span>'
-              : `<button type="button" onclick="deleteAdminAccountBySuperadmin('${safeEm}')" class="px-1.5 py-0.5 bg-red-600 text-white rounded text-[10px]">Hapus</button>`;
+            const safeId = String(a.id || a.nama || '').replace(/'/g, "\'");
+            const isSelf = a.nama === APP_DATA.currentUserEmail || a.id === APP_DATA.currentUserEmail;
+            const editBtn = `<button type="button" onclick="editAdminAccountBySuperadmin('${safeId}')" class="px-1.5 py-0.5 bg-amber-500 text-white rounded text-[10px]">Edit</button>`;
+            const delBtn = isSelf
+              ? '<span class="text-slate-400 text-[10px] ml-1">Aktif</span>'
+              : `<button type="button" onclick="deleteAdminAccountBySuperadmin('${safeId}')" class="px-1.5 py-0.5 bg-red-600 text-white rounded text-[10px] ml-1">Hapus</button>`;
+            const roleBadge = a.role === 'SUPERADMIN' ? 'Superadmin' : 'Admin';
             tbody.innerHTML += `
               <tr>
-                <td class="px-2.5 py-1.5">
-                  <div class="font-bold text-slate-800">${a.email}</div>
-                  <div class="text-[10px] text-slate-500">${a.nama || '-'}</div>
-                </td>
-                <td class="px-2.5 py-1.5 font-bold">${a.role}</td>
-                <td class="px-2.5 py-1.5 text-center">${delBtn}</td>
+                <td class="px-2.5 py-1.5 font-bold text-slate-800">${a.nama}</td>
+                <td class="px-2.5 py-1.5 font-semibold">${roleBadge}</td>
+                <td class="px-2.5 py-1.5 text-center whitespace-nowrap">${editBtn}${delBtn}</td>
               </tr>
             `;
           });
@@ -2269,12 +2300,16 @@
       }
     }
     async function saveAdminAccountBySuperadmin() {
+      const originalId = (document.getElementById('admFormOriginalId')?.value || '').trim();
       const nama = (document.getElementById('admFormNama')?.value || '').trim();
-      const email = (document.getElementById('admFormEmail')?.value || '').trim().toLowerCase();
       const password = (document.getElementById('admFormPassword')?.value || '').trim();
       const role = document.getElementById('admFormRole')?.value || 'ADMIN';
-      if (!email) {
-        alert('Masukkan email admin Puskesmas terlebih dahulu.');
+      if (!nama) {
+        alert('Masukkan nama admin terlebih dahulu.');
+        return;
+      }
+      if (!originalId && !password) {
+        alert('Masukkan password untuk admin baru.');
         return;
       }
       try {
@@ -2284,23 +2319,21 @@
           body: JSON.stringify({
             requesterEmail: APP_DATA.currentUserEmail,
             requesterPass: SESSION_ADMIN_PASS,
-            admin: { nama, email, password, role, status: 'AKTIF' }
+            admin: { id: originalId, originalId, nama, email: '', password, role, status: 'AKTIF' }
           })
         });
         const res = await resp.json();
         alert(res?.message || 'Akun admin diproses.');
         if (res && res.success) {
-          document.getElementById('admFormNama').value = '';
-          document.getElementById('admFormEmail').value = '';
-          document.getElementById('admFormPassword').value = '';
+          resetAdminFormInputs();
           await loadAdminAccountsForSuperadmin();
         }
       } catch (err) {
         alert('Gagal menyimpan akun admin: ' + err);
       }
     }
-    async function deleteAdminAccountBySuperadmin(targetEmail) {
-      if (!confirm(`Hapus akun admin ${targetEmail}?`)) return;
+    async function deleteAdminAccountBySuperadmin(targetId) {
+      if (!confirm(`Hapus akun admin ${targetId}?`)) return;
       try {
         const resp = await fetch(`${API_BASE_URL}/api/admin/delete`, {
           method: 'POST',
@@ -2308,7 +2341,7 @@
           body: JSON.stringify({
             requesterEmail: APP_DATA.currentUserEmail,
             requesterPass: SESSION_ADMIN_PASS,
-            email: targetEmail
+            id: targetId
           })
         });
         const res = await resp.json();
