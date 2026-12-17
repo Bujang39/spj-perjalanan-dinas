@@ -661,6 +661,9 @@
               <button type="button" onclick="downloadMasterCsvTemplate('MASTER_KEGIATAN')" class="px-2.5 py-1.5 bg-white hover:bg-blue-100 text-blue-900 border border-blue-300 rounded-lg text-[11px] font-bold transition">
                 <i class="fa-solid fa-download mr-1"></i> Template MASTER_KEGIATAN
               </button>
+              <button type="button" onclick="downloadMasterCsvTemplate('MASTER_LIBUR')" class="px-2.5 py-1.5 bg-white hover:bg-blue-100 text-blue-900 border border-blue-300 rounded-lg text-[11px] font-bold transition">
+                <i class="fa-solid fa-download mr-1"></i> Template MASTER_LIBUR
+              </button>
             </div>
           </div>
 
@@ -671,6 +674,7 @@
                 <option value="MASTER_KEGIATAN">MASTER_KEGIATAN (Kegiatan, Tempat & Desa)</option>
                 <option value="MASTER_PEGAWAI">MASTER_PEGAWAI (Pegawai, NIP, Pangkat & Tarif)</option>
                 <option value="MASTER_DATA">MASTER_DATA (Identitas Unit & Pejabat)</option>
+                <option value="MASTER_LIBUR">MASTER_LIBUR (Tanggal Libur Nasional)</option>
               </select>
             </div>
             <div>
@@ -698,6 +702,9 @@
             </button>
             <button onclick="switchMasterSubTab('pegawai')" id="btnSubMasterPegawai" class="px-3.5 py-2 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">
               <i class="fa-solid fa-users mr-1"></i> Master Pegawai
+            </button>
+            <button onclick="switchMasterSubTab('pejabat')" id="btnSubMasterPejabat" class="px-3.5 py-2 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">
+              <i class="fa-solid fa-user-tie mr-1"></i> Master Pejabat
             </button>
           </div>
         </div>
@@ -757,6 +764,34 @@
         </div>
       </div>
     </div>
+
+        <!-- SUB-TAB MASTER PEJABAT YANG DIKUNJUNGI -->
+        <div id="subMasterPejabat" class="hidden space-y-4">
+          <div class="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3">
+            <input type="text" id="searchMasterPejabat" oninput="renderMasterPejabatTable()" placeholder="Cari desa/lokasi, nama pejabat, NIP, atau jabatan..." class="w-full sm:w-80 text-sm border border-slate-300 rounded-lg p-2">
+            <button onclick="openMasterPejabatModal()" class="px-4 py-2 bg-indigo-700 hover:bg-indigo-800 text-white rounded-lg text-xs font-bold shadow transition flex items-center justify-center">
+              <i class="fa-solid fa-user-plus mr-1.5"></i> + Tambah Pejabat / Desa
+            </button>
+          </div>
+
+          <div class="overflow-x-auto border border-slate-200 rounded-xl">
+            <table class="w-full text-left text-xs text-slate-700 border-collapse">
+              <thead class="bg-slate-800 text-white uppercase font-bold text-[11px]">
+                <tr>
+                  <th class="px-3 py-2.5 border border-slate-700 w-12 text-center">NO</th>
+                  <th class="px-3 py-2.5 border border-slate-700">ID PEJABAT</th>
+                  <th class="px-3 py-2.5 border border-slate-700">NAMA DESA / LOKASI</th>
+                  <th class="px-3 py-2.5 border border-slate-700">NAMA PEJABAT</th>
+                  <th class="px-3 py-2.5 border border-slate-700">NIP</th>
+                  <th class="px-3 py-2.5 border border-slate-700">JABATAN</th>
+                  <th class="px-3 py-2.5 border border-slate-700 text-center">STATUS</th>
+                  <th class="px-3 py-2.5 border border-slate-700 text-center w-28">AKSI</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyMasterPejabat" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+        </div>
 
     <!-- TAB FORM INPUT / EDIT SPT -->
     <div id="tabForm" class="hidden w-full space-y-6">
@@ -1128,6 +1163,56 @@
         <div class="flex justify-end space-x-2 pt-2 border-t">
           <button type="button" onclick="closeMasterPegawaiModal()" class="px-4 py-2 border rounded-lg text-xs font-semibold text-slate-600">Batal</button>
           <button type="submit" id="btnSaveMasterPegawai" class="px-5 py-2 bg-blue-700 hover:bg-blue-800 text-white rounded-lg text-xs font-bold shadow">Simpan Pegawai</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL TAMBAH / EDIT MASTER PEJABAT -->
+  <div id="modalMasterPejabat" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl w-full max-w-lg shadow-2xl p-6 space-y-4">
+      <div class="flex justify-between items-center border-b pb-3">
+        <h3 id="modalMasterPejabatTitle" class="font-bold text-slate-800 text-base flex items-center">
+          <i class="fa-solid fa-user-tie text-indigo-600 mr-2"></i> Tambah / Edit Pejabat yang Dikunjungi
+        </h3>
+        <button onclick="closeMasterPejabatModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="formMasterPejabat" onsubmit="submitMasterPejabatForm(event)" class="space-y-3">
+        <input type="hidden" id="mpeEditMode" value="0">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">ID Pejabat <span class="text-red-500">*</span></label>
+          <input type="text" id="mpeId" required placeholder="Contoh: PEJ-001" class="w-full text-sm border border-slate-300 rounded-lg p-2">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Nama Desa / Lokasi <span class="text-red-500">*</span></label>
+          <input type="text" id="mpeDesa" required placeholder="Contoh: Binjai Hulu" class="w-full text-sm border border-slate-300 rounded-lg p-2">
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Nama Pejabat <span class="text-red-500">*</span></label>
+            <input type="text" id="mpeNama" required placeholder="Contoh: Serin" class="w-full text-sm border border-slate-300 rounded-lg p-2">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">NIP</label>
+            <input type="text" id="mpeNip" placeholder="Contoh: - atau 19800101..." class="w-full text-sm border border-slate-300 rounded-lg p-2">
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Jabatan <span class="text-red-500">*</span></label>
+            <input type="text" id="mpeJabatan" required placeholder="Contoh: Kepala Desa Binjai Hulu" class="w-full text-sm border border-slate-300 rounded-lg p-2">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Status</label>
+            <select id="mpeStatus" class="w-full text-sm border border-slate-300 rounded-lg p-2 bg-white font-semibold">
+              <option value="AKTIF">AKTIF</option>
+              <option value="NONAKTIF">NONAKTIF</option>
+            </select>
+          </div>
+        </div>
+        <div class="flex justify-end space-x-2 pt-2 border-t">
+          <button type="button" onclick="closeMasterPejabatModal()" class="px-4 py-2 border rounded-lg text-xs font-semibold text-slate-600">Batal</button>
+          <button type="submit" id="btnSaveMasterPejabat" class="px-5 py-2 bg-indigo-700 hover:bg-indigo-800 text-white rounded-lg text-xs font-bold shadow">Simpan Pejabat</button>
         </div>
       </form>
     </div>
@@ -1852,7 +1937,7 @@
     }
     function getTempatTtd() {
       const cfg = getCfg();
-      return (cfg.tempatInstansi || cfg.namaUnit || '').toString().trim();
+      return (cfg.tempatInstansi || 'Binjai Hulu').toString().trim();
     }
     function getKodeInstansiSurat() {
       const cfg = getCfg();
@@ -5282,6 +5367,13 @@
           'ID_PEGAWAI;NAMA;NIP_NIK;STATUS_PEGAWAI;JABATAN;NIP;PANGKAT GOLONGAN;UANG_PENGINAPAN;UANG_SAKU;UANG_MAKAN;ANGKUTAN_SETEMPAT;STATUS;Binjai Hulu;Binjai Hilir;Mensiku;Dak Jaya;Simba Raya;Empaka Kebiau Raya;Ampar Bedang;Sungai Risap Mensiku Bersatu;Sungai Risap;Telaga Satu;Telaga Dua;Sintang',
           'PEG-0001;ANI BUDININGSIH, A. Md. Kep;6105146409810003;ASN (PNS);Perawat Penyelia;198109242006042021;Penata Tk I / IIId;150000;60000;53000;37000;AKTIF;0;20000;20000;20000;30000;55000;60000;30000;30000;60000;30000;40000'
         ];
+      } else if (type === 'MASTER_LIBUR') {
+        filename = 'template_MASTER_LIBUR.csv';
+        csvLines = [
+          'TANGGAL;KETERANGAN',
+          '2027-01-01;Tahun Baru 2027 Masehi',
+          '2027-08-17;Proklamasi Kemerdekaan RI'
+        ];
       } else {
         filename = 'template_MASTER_KEGIATAN.csv';
         csvLines = [
@@ -5406,6 +5498,169 @@
         if (btn) btn.disabled = false;
       }
     }
+  </script>
+
+<script>
+
+    // =====================================================================
+    // KELOLA MASTER PEJABAT YANG DIKUNJUNGI (TAMBAH / EDIT / HAPUS KE D1)
+    // =====================================================================
+    MASTER_RAW_LISTS.pejabatRows = [];
+
+    const _origSwitchMasterSubTab = switchMasterSubTab;
+    switchMasterSubTab = function(sub) {
+      document.getElementById('subMasterKegiatan')?.classList.toggle('hidden', sub !== 'kegiatan');
+      document.getElementById('subMasterPegawai')?.classList.toggle('hidden', sub !== 'pegawai');
+      document.getElementById('subMasterPejabat')?.classList.toggle('hidden', sub !== 'pejabat');
+
+      const bKeg = document.getElementById('btnSubMasterKegiatan');
+      const bPeg = document.getElementById('btnSubMasterPegawai');
+      const bPej = document.getElementById('btnSubMasterPejabat');
+      const actCls = 'px-3.5 py-2 rounded-lg text-xs font-bold bg-blue-700 text-white shadow';
+      const idleCls = 'px-3.5 py-2 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200';
+      if (bKeg) bKeg.className = sub === 'kegiatan' ? actCls : idleCls;
+      if (bPeg) bPeg.className = sub === 'pegawai' ? actCls : idleCls;
+      if (bPej) bPej.className = sub === 'pejabat' ? actCls : idleCls;
+      loadMasterRawListsFromD1();
+    };
+
+    const _origLoadMasterRawListsFromD1 = loadMasterRawListsFromD1;
+    loadMasterRawListsFromD1 = async function() {
+      await _origLoadMasterRawListsFromD1();
+      try {
+        const resp = await fetch(`${API_BASE_URL}/api/master-items`);
+        const res = await resp.json();
+        if (res && res.success) {
+          MASTER_RAW_LISTS.pejabatRows = Array.isArray(res.pejabatRows) ? res.pejabatRows : [];
+          renderMasterPejabatTable();
+        }
+      } catch (err) {
+        console.error('Gagal memuat daftar pejabat dari D1:', err);
+      }
+    };
+
+    function renderMasterPejabatTable() {
+      const tbody = document.getElementById('tbodyMasterPejabat');
+      if (!tbody) return;
+      const q = (document.getElementById('searchMasterPejabat')?.value || '').trim().toLowerCase();
+      const list = (MASTER_RAW_LISTS.pejabatRows || []).filter(r => {
+        if (!q) return true;
+        return [r.id_pejabat, r.nama_desa, r.nama_pejabat, r.nip, r.jabatan, r.status]
+          .map(x => String(x || '').toLowerCase()).join(' ').includes(q);
+      });
+      tbody.innerHTML = '';
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" class="px-4 py-6 text-center text-slate-400">Belum ada data master pejabat yang dikunjungi.</td></tr>`;
+        return;
+      }
+      list.forEach((r, idx) => {
+        const st = String(r.status || 'AKTIF').toUpperCase();
+        const badge = st === 'AKTIF'
+          ? '<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[10px]">AKTIF</span>'
+          : '<span class="px-2 py-0.5 rounded bg-slate-200 text-slate-600 font-bold text-[10px]">NONAKTIF</span>';
+        const safeId = String(r.id_pejabat || '').replace(/'/g, "\'");
+        tbody.innerHTML += `
+          <tr class="hover:bg-slate-50">
+            <td class="px-3 py-2 border border-slate-200 text-center font-semibold">${idx + 1}</td>
+            <td class="px-3 py-2 border border-slate-200 font-mono text-[11px]">${r.id_pejabat || '-'}</td>
+            <td class="px-3 py-2 border border-slate-200 font-bold text-slate-800">${r.nama_desa || '-'}</td>
+            <td class="px-3 py-2 border border-slate-200 font-semibold text-indigo-900">${r.nama_pejabat || '-'}</td>
+            <td class="px-3 py-2 border border-slate-200 font-mono text-[11px]">${r.nip || '-'}</td>
+            <td class="px-3 py-2 border border-slate-200">${r.jabatan || '-'}</td>
+            <td class="px-3 py-2 border border-slate-200 text-center">${badge}</td>
+            <td class="px-3 py-2 border border-slate-200 text-center whitespace-nowrap space-x-1">
+              <button onclick="openMasterPejabatModal('${safeId}')" class="px-2 py-1 bg-amber-500 hover:bg-amber-600 text-white rounded text-[11px] font-semibold">Edit</button>
+              <button onclick="deleteMasterPejabatItem('${safeId}')" class="px-2 py-1 bg-red-600 hover:bg-red-700 text-white rounded text-[11px] font-semibold">Hapus</button>
+            </td>
+          </tr>
+        `;
+      });
+    }
+
+    function openMasterPejabatModal(editId = '') {
+      document.getElementById('formMasterPejabat').reset();
+      const isEdit = Boolean(editId);
+      document.getElementById('mpeEditMode').value = isEdit ? '1' : '0';
+      document.getElementById('modalMasterPejabatTitle').innerHTML = `<i class="fa-solid fa-user-tie text-indigo-600 mr-2"></i> ${isEdit ? 'Edit Pejabat yang Dikunjungi' : 'Tambah Pejabat yang Dikunjungi'}`;
+      if (isEdit) {
+        const found = (MASTER_RAW_LISTS.pejabatRows || []).find(x => String(x.id_pejabat) === String(editId));
+        if (found) {
+          document.getElementById('mpeId').value = found.id_pejabat || '';
+          document.getElementById('mpeId').readOnly = true;
+          document.getElementById('mpeDesa').value = found.nama_desa || '';
+          document.getElementById('mpeNama').value = found.nama_pejabat || '';
+          document.getElementById('mpeNip').value = found.nip || '-';
+          document.getElementById('mpeJabatan').value = found.jabatan || '';
+          document.getElementById('mpeStatus').value = String(found.status || 'AKTIF').toUpperCase();
+        }
+      } else {
+        document.getElementById('mpeId').readOnly = false;
+        const nextIdx = (MASTER_RAW_LISTS.pejabatRows || []).length + 1;
+        document.getElementById('mpeId').value = 'PEJ-' + String(nextIdx).padStart(3, '0');
+        document.getElementById('mpeNip').value = '-';
+        document.getElementById('mpeStatus').value = 'AKTIF';
+      }
+      document.getElementById('modalMasterPejabat').classList.remove('hidden');
+    }
+
+    function closeMasterPejabatModal() {
+      document.getElementById('modalMasterPejabat').classList.add('hidden');
+    }
+
+    async function submitMasterPejabatForm(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btnSaveMasterPejabat');
+      if (btn) btn.disabled = true;
+      const payload = {
+        id_pejabat: document.getElementById('mpeId').value.trim(),
+        nama_desa: document.getElementById('mpeDesa').value.trim(),
+        nama_pejabat: document.getElementById('mpeNama').value.trim(),
+        nip: document.getElementById('mpeNip').value.trim() || '-',
+        jabatan: document.getElementById('mpeJabatan').value.trim(),
+        status: document.getElementById('mpeStatus').value
+      };
+      try {
+        const resp = await fetch(`${API_BASE_URL}/api/master/pejabat/upsert`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ item: payload })
+        });
+        const res = await resp.json();
+        if (res && res.success) {
+          closeMasterPejabatModal();
+          await loadMasterRawListsFromD1();
+          await loadInitialDataFromD1();
+          alert(res.message || 'Data pejabat tersimpan!');
+        } else {
+          alert(res?.message || 'Gagal menyimpan data pejabat.');
+        }
+      } catch (err) {
+        alert('Gagal sinkron ke Worker: ' + err);
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    async function deleteMasterPejabatItem(idPej) {
+      if (!confirm(`Hapus data pejabat ${idPej}?`)) return;
+      try {
+        const resp = await fetch(`${API_BASE_URL}/api/master/pejabat/delete`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id_pejabat: idPej })
+        });
+        const res = await resp.json();
+        if (res && res.success) {
+          await loadMasterRawListsFromD1();
+          await loadInitialDataFromD1();
+        } else {
+          alert(res?.message || 'Gagal menghapus data pejabat.');
+        }
+      } catch (err) {
+        alert('Gagal menghapus: ' + err);
+      }
+    }
+
   </script>
 
   <!-- Footer Brand BYOH TM (Tidak ikut tercetak) -->
