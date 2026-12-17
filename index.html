@@ -747,6 +747,9 @@
             <button onclick="switchMasterSubTab('pejabat')" id="btnSubMasterPejabat" class="px-3.5 py-2 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">
               <i class="fa-solid fa-user-tie mr-1"></i> Master Pejabat
             </button>
+            <button type="button" onclick="openSuperadminManageModal()" id="btnOpenSuperadminMaster" class="hidden px-3.5 py-2 rounded-lg text-xs font-bold bg-indigo-700 hover:bg-indigo-800 text-white shadow">
+              <i class="fa-solid fa-users-gear mr-1"></i> + Kelola Admin Puskesmas
+            </button>
           </div>
         </div>
 
@@ -2184,13 +2187,18 @@
       const btnTabCuti = document.getElementById('btnTabCuti');
       const btnTabMaster = document.getElementById('btnTabMasterData');
       const adminGroup = document.getElementById('sidebarAdminGroup');
+      const btnSuperAdm = document.getElementById('btnOpenSuperadminMaster');
       if (APP_DATA.isAdmin) {
         badgeIcon.className = "fa-solid fa-user-shield text-amber-300";
-        badgeText.innerText = "Admin: " + (APP_DATA.currentUserEmail || 'Aktif');
+        badgeText.innerText = (APP_DATA.currentAdminRole === 'SUPERADMIN' ? "Superadmin: " : "Admin: ") + (APP_DATA.currentUserEmail || 'Aktif');
         if (adminGroup) adminGroup.classList.remove('hidden');
         btnTabForm.classList.remove('hidden');
         if (btnTabCuti) btnTabCuti.classList.remove('hidden');
         if (btnTabMaster) btnTabMaster.classList.remove('hidden');
+        if (btnSuperAdm) {
+          if (APP_DATA.currentAdminRole === 'SUPERADMIN') btnSuperAdm.classList.remove('hidden');
+          else btnSuperAdm.classList.add('hidden');
+        }
       } else {
         badgeIcon.className = "fa-solid fa-eye text-sky-300";
         badgeText.innerText = "Mode: Staf / Viewer";
@@ -2198,6 +2206,7 @@
         btnTabForm.classList.add('hidden');
         if (btnTabCuti) btnTabCuti.classList.add('hidden');
         if (btnTabMaster) btnTabMaster.classList.add('hidden');
+        if (btnSuperAdm) btnSuperAdm.classList.add('hidden');
       }
       const selAdmin = document.getElementById('selectAdminEmail');
       selAdmin.innerHTML = '<option value="">-- Pilih Email Admin --</option>';
@@ -2311,6 +2320,20 @@
         alert('Gagal menghapus akun admin: ' + err);
       }
     }
+    function openSuperadminManageModal() {
+      if (!APP_DATA.isAdmin || APP_DATA.currentAdminRole !== 'SUPERADMIN') {
+        alert('Fitur ini khusus untuk Superadmin.');
+        return;
+      }
+      openAdminAuthModal();
+      const panel = document.getElementById('superadminManagePanel');
+      if (panel) panel.classList.remove('hidden');
+      loadAdminAccountsForSuperadmin();
+      setTimeout(() => {
+        document.getElementById('admFormNama')?.focus();
+      }, 80);
+    }
+
     function closeAdminAuthModal() {
       const passInput = document.getElementById('inputAdminPassword');
       if (passInput) passInput.value = '';
