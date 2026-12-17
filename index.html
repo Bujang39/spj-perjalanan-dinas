@@ -796,7 +796,8 @@
                 <tr>
                   <th class="px-3 py-2.5 border border-slate-700 w-12 text-center">NO</th>
                   <th class="px-3 py-2.5 border border-slate-700">ID PEJABAT</th>
-                  <th class="px-3 py-2.5 border border-slate-700">NAMA DESA / LOKASI</th>
+                  <th class="px-3 py-2.5 border border-slate-700">NAMA TEMPAT KEGIATAN</th>
+                  <th class="px-3 py-2.5 border border-slate-700">NAMA DESA</th>
                   <th class="px-3 py-2.5 border border-slate-700">NAMA PEJABAT</th>
                   <th class="px-3 py-2.5 border border-slate-700">NIP</th>
                   <th class="px-3 py-2.5 border border-slate-700">JABATAN</th>
@@ -1200,7 +1201,11 @@
           <input type="text" id="mpeId" required placeholder="Contoh: PEJ-001" class="w-full text-sm border border-slate-300 rounded-lg p-2">
         </div>
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Nama Desa / Lokasi <span class="text-red-500">*</span></label>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Nama Tempat Kegiatan <span class="text-red-500">*</span></label>
+          <input type="text" id="mpeTempat" required placeholder="Contoh: SDN 01 SP AB Binjai Hulu atau Binjai Hulu" class="w-full text-sm border border-slate-300 rounded-lg p-2">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Nama Desa (Acuan Tarif Transport Pegawai) <span class="text-red-500">*</span></label>
           <input type="text" id="mpeDesa" required placeholder="Contoh: Binjai Hulu" class="w-full text-sm border border-slate-300 rounded-lg p-2">
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1240,6 +1245,9 @@
       <div class="p-4 bg-emerald-800 text-white flex flex-wrap justify-between items-center gap-2 no-print">
         <h3 id="modalTitle" class="font-bold text-sm sm:text-base">Pratinjau Dokumen</h3>
         <div class="flex items-center space-x-2">
+          <button id="btnExportF4ExcelModal" onclick="exportLaporanBulananF4ToExcel()" class="hidden px-3.5 py-1.5 bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold rounded-lg text-sm flex items-center shadow">
+            <i class="fa-solid fa-file-excel mr-1.5"></i> Ekspor Excel (.xls)
+          </button>
           <button onclick="window.print()" class="px-4 py-1.5 bg-white text-emerald-900 font-bold rounded-lg text-sm flex items-center shadow hover:bg-emerald-50">
             <i class="fa-solid fa-print mr-1.5"></i> Cetak / PDF
           </button>
@@ -2603,12 +2611,13 @@
       const tSelect = document.getElementById('inputTempat');
       const opt = tSelect.options[tSelect.selectedIndex];
       const tempatName = tSelect.value || '';
-      const desaName = opt ? (opt.getAttribute('data-desa') || '') : '';
-      document.getElementById('inputDesa').value = desaName;
+      const rawDesaName = opt ? (opt.getAttribute('data-desa') || '') : '';
       const mapPej = APP_DATA.pejabatDesa || {};
       const infoTempat = mapPej[tempatName.trim().toLowerCase()];
-      const infoDesa = mapPej[desaName.trim().toLowerCase()];
+      const infoDesa = mapPej[rawDesaName.trim().toLowerCase()];
       const info = infoTempat || infoDesa;
+      const desaName = (info && info.desa) ? info.desa : rawDesaName;
+      document.getElementById('inputDesa').value = desaName;
       if (info) {
         const namaPej = (info.pejabat && info.pejabat !== '-') ? `${info.pejabat} (${info.jabatan})` : info.jabatan;
         document.getElementById('inputPejabat').value = namaPej;
@@ -3763,11 +3772,11 @@
           if (tugasHariIni) {
             countTl++;
             rowCells += `<td class="px-1 py-1.5 border border-slate-300 text-center bg-emerald-100 text-emerald-900 font-bold" title="${tugasHariIni.kegiatan} - ${tugasHariIni.tempat}">TL</td>`;
+          } else if (hInfo.isHoliday) {
+            rowCells += `<td class="px-1 py-1.5 border border-rose-200 text-center bg-rose-50 text-rose-600 font-semibold text-[10px]" title="${hInfo.reason}">Libur</td>`;
           } else if (cutiHariIni) {
             const shortBadge = cutiHariIni.jenis.toUpperCase().startsWith('IZIN') ? 'IZIN' : 'CUTI';
             rowCells += `<td class="px-1 py-1.5 border border-amber-200 text-center bg-amber-100 text-amber-800 font-bold text-[10px]" title="${cutiHariIni.jenis}${cutiHariIni.keterangan ? ' - ' + cutiHariIni.keterangan : ''}">${shortBadge}</td>`;
-          } else if (hInfo.isHoliday) {
-            rowCells += `<td class="px-1 py-1.5 border border-rose-200 text-center bg-rose-50 text-rose-600 font-semibold text-[10px]" title="${hInfo.reason}">Libur</td>`;
           } else {
             rowCells += `<td class="px-1 py-1.5 border border-slate-300 text-center text-slate-300">-</td>`;
           }
@@ -3824,14 +3833,14 @@
               <td style="border:1px solid #000;padding:1.5px 1px;text-align:center;font-size:5.5pt;font-weight:bold;color:#b91c1c;background:#fff7ed;">TL</td>
               <td style="border:1px solid #000;padding:1.5px 1px;text-align:center;font-size:5.5pt;font-weight:bold;color:#b91c1c;background:#fff7ed;">TL</td>
             `;
+          } else if (hInfo.isHoliday) {
+            cellsHtml += `
+              <td colspan="2" style="border:1px solid #000;padding:1.5px 1px;text-align:center;font-size:5pt;font-weight:bold;background:#8b0000;color:#ffffff;">Libur</td>
+            `;
           } else if (cutiHariIni) {
             const shortBadge = cutiHariIni.jenis.toUpperCase().startsWith('IZIN') ? 'IZIN' : 'CUTI';
             cellsHtml += `
               <td colspan="2" style="border:1px solid #000;padding:1.5px 1px;text-align:center;font-size:5pt;font-weight:bold;background:#fef3c7;color:#92400e;">${shortBadge}</td>
-            `;
-          } else if (hInfo.isHoliday) {
-            cellsHtml += `
-              <td colspan="2" style="border:1px solid #000;padding:1.5px 1px;text-align:center;font-size:5pt;font-weight:bold;background:#8b0000;color:#ffffff;">Libur</td>
             `;
           } else {
             cellsHtml += `
@@ -3878,6 +3887,7 @@
         </div>
       `;
       document.getElementById('modalTitle').innerText = `Laporan Bulanan F4 Landscape — ${namaBulan} ${year}`;
+      document.getElementById('btnExportF4ExcelModal')?.classList.remove('hidden');
       document.getElementById('printArea').innerHTML = printHtml;
       document.getElementById('printModal').classList.remove('hidden');
     }
@@ -3914,11 +3924,11 @@
           if (adaTl) {
             countTl++;
             tds += `<td style="border: 1px solid #000; padding: 2px; text-align: center; font-size: 6.5pt; font-weight: bold; background: #dcfce7;">TL</td>`;
+          } else if (hInfo.isHoliday) {
+            tds += `<td style="border: 1px solid #000; padding: 2px; text-align: center; font-size: 5.8pt; font-weight: bold; background: #fef2f2; color: #b91c1c;">Libur</td>`;
           } else if (cutiHariIni) {
             const shortBadge = cutiHariIni.jenis.toUpperCase().startsWith('IZIN') ? 'IZIN' : 'CUTI';
             tds += `<td style="border: 1px solid #000; padding: 2px; text-align: center; font-size: 5.5pt; font-weight: bold; background: #fef3c7; color: #92400e;">${shortBadge}</td>`;
-          } else if (hInfo.isHoliday) {
-            tds += `<td style="border: 1px solid #000; padding: 2px; text-align: center; font-size: 5.8pt; font-weight: bold; background: #fef2f2; color: #b91c1c;">Libur</td>`;
           } else {
             tds += `<td style="border: 1px solid #000; padding: 2px; text-align: center; font-size: 6.5pt; color: #94a3b8;">-</td>`;
           }
@@ -4395,7 +4405,76 @@
     function closeModal() {
       setPrintOrientation('portrait');
       hideKwitansiSelector();
+      document.getElementById('btnExportF4ExcelModal')?.classList.add('hidden');
       document.getElementById('printModal').classList.add('hidden');
+    }
+    function exportLaporanBulananF4ToExcel() {
+      const cfg = getCfg();
+      const { year, monthStr, monthIdx } = getSelectedMatrixYearMonth();
+      const namaBulan = BULAN_INDO[monthIdx] || monthStr;
+      const daysInMonth = new Date(year, monthIdx + 1, 0).getDate();
+      let thDayGroup = '';
+      let thSubCols = '';
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dayStr = String(d).padStart(2, '0');
+        const currDate = `${year}-${monthStr}-${dayStr}`;
+        const dtObj = new Date(year, monthIdx, d);
+        const namaHari = HARI_INDO[dtObj.getDay()];
+        const hInfo = getHolidayInfo(currDate);
+        const bg = hInfo.isHoliday ? 'background:#8b0000;color:#ffffff;' : 'background:#f1f5f9;color:#000000;';
+        thDayGroup += `<th colspan="2" style="border:1px solid #000;text-align:center;${bg}">${namaHari}<br>${d} ${namaBulan} ${year}</th>`;
+        thSubCols += `<th style="border:1px solid #000;text-align:center;${bg}">M</th><th style="border:1px solid #000;text-align:center;${bg}">P</th>`;
+      }
+      let bodyRows = '';
+      (APP_DATA.pegawai || []).forEach((peg, idx) => {
+        let cells = `<td style="border:1px solid #000;text-align:center;">${idx + 1}</td><td style="border:1px solid #000;white-space:nowrap;">${peg.nama}</td>`;
+        for (let d = 1; d <= daysInMonth; d++) {
+          const dayStr = String(d).padStart(2, '0');
+          const currDate = `${year}-${monthStr}-${dayStr}`;
+          const hInfo = getHolidayInfo(currDate);
+          const adaTl = (APP_DATA.rekapData || []).some(item => {
+            if (!isDateOverlap(currDate, currDate, item.tglBerangkat, item.tglKembali)) return false;
+            return (item.petugas || []).some(pt => pt.id === peg.id || pt.nama.trim().toLowerCase() === peg.nama.trim().toLowerCase());
+          });
+          const cutiHariIni = getEmployeeCutiOnRange(peg, currDate, currDate);
+          if (adaTl) {
+            cells += `<td style="border:1px solid #000;text-align:center;color:#b91c1c;background:#fff7ed;font-weight:bold;">TL</td><td style="border:1px solid #000;text-align:center;color:#b91c1c;background:#fff7ed;font-weight:bold;">TL</td>`;
+          } else if (hInfo.isHoliday) {
+            cells += `<td colspan="2" style="border:1px solid #000;text-align:center;background:#8b0000;color:#ffffff;font-weight:bold;">Libur</td>`;
+          } else if (cutiHariIni) {
+            const shortBadge = cutiHariIni.jenis.toUpperCase().startsWith('IZIN') ? 'IZIN' : 'CUTI';
+            cells += `<td colspan="2" style="border:1px solid #000;text-align:center;background:#fef3c7;color:#92400e;font-weight:bold;">${shortBadge}</td>`;
+          } else {
+            cells += `<td style="border:1px solid #000;text-align:center;">-</td><td style="border:1px solid #000;text-align:center;">-</td>`;
+          }
+        }
+        bodyRows += `<tr>${cells}</tr>`;
+      });
+      const excelHtml = `
+        <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+        <head><meta charset="UTF-8"></head>
+        <body>
+          <table>
+            <tr><td colspan="2" style="font-weight:bold;border:1px solid #000;">Bulan</td><td colspan="4" style="border:1px solid #000;">${namaBulan}</td></tr>
+            <tr><td colspan="2" style="font-weight:bold;border:1px solid #000;">Tahun</td><td colspan="4" style="border:1px solid #000;">${year}</td></tr>
+            <tr><td colspan="${2 + daysInMonth * 2}" style="font-weight:bold;text-align:center;font-size:12pt;">LAPORAN BULANAN KEGIATAN TUGAS LUAR (TL) — ${cfg.namaUnit}</td></tr>
+            <tr><td colspan="${2 + daysInMonth * 2}"></td></tr>
+            <thead>
+              <tr><th rowspan="2" style="border:1px solid #000;background:#f1f5f9;">NO</th><th rowspan="2" style="border:1px solid #000;background:#f1f5f9;">NAMA</th>${thDayGroup}</tr>
+              <tr>${thSubCols}</tr>
+            </thead>
+            <tbody>${bodyRows}</tbody>
+          </table>
+        </body>
+        </html>
+      `;
+      const blob = new Blob([excelHtml], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `Laporan_Bulanan_TL_${namaBulan}_${year}.xls`;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(a.href); }, 200);
     }
     async function konfirmasiHapus(idTrans, noSpt) {
       if (confirm(`Hapus data SPT ${noSpt}?`)) {
@@ -5416,9 +5495,10 @@
       } else if (type === 'MASTER_PEJABAT') {
         filename = 'template_MASTER_PEJABAT.csv';
         csvLines = [
-          'ID-PEJABAT;NAMA DESA;NAMA PEJABAT;NIP;JABATAN;STATUS',
-          'PEJ-001;Binjai Hulu;Serin;-;Kepala Desa Binjai Hulu;AKTIF',
-          'PEJ-002;Mensiku;Daniel;-;Kepala Desa Mensiku;AKTIF'
+          'ID-PEJABAT;NAMA TEMPAT KEGIATAN;NAMA DESA;NAMA PEJABAT;NIP;JABATAN;STATUS',
+          'PEJ-001;Binjai Hulu;Binjai Hulu;Serin;-;Kepala Desa Binjai Hulu;AKTIF',
+          'PEJ-002;Mensiku;Mensiku;Daniel;-;Kepala Desa Mensiku;AKTIF',
+          'PEJ-012;TK Pertiwi Binjai Hulu;Binjai Hulu;-;-;Kepala Sekolah TK Pertiwi Binjai Hulu;AKTIF'
         ];
       } else if (type === 'MASTER_DASAR_PERTIMBANGAN') {
         filename = 'template_MASTER_DASAR_PERTIMBANGAN.csv';
@@ -5612,12 +5692,12 @@
       const q = (document.getElementById('searchMasterPejabat')?.value || '').trim().toLowerCase();
       const list = (MASTER_RAW_LISTS.pejabatRows || []).filter(r => {
         if (!q) return true;
-        return [r.id_pejabat, r.nama_desa, r.nama_pejabat, r.nip, r.jabatan, r.status]
+        return [r.id_pejabat, r.nama_tempat_kegiatan, r.nama_desa, r.nama_pejabat, r.nip, r.jabatan, r.status]
           .map(x => String(x || '').toLowerCase()).join(' ').includes(q);
       });
       tbody.innerHTML = '';
       if (list.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="8" class="px-4 py-6 text-center text-slate-400">Belum ada data master pejabat yang dikunjungi.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="9" class="px-4 py-6 text-center text-slate-400">Belum ada data master pejabat yang dikunjungi.</td></tr>`;
         return;
       }
       list.forEach((r, idx) => {
@@ -5626,11 +5706,13 @@
           ? '<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[10px]">AKTIF</span>'
           : '<span class="px-2 py-0.5 rounded bg-slate-200 text-slate-600 font-bold text-[10px]">NONAKTIF</span>';
         const safeId = String(r.id_pejabat || '').replace(/'/g, "\'");
+        const tempatLbl = r.nama_tempat_kegiatan || r.nama_desa || '-';
         tbody.innerHTML += `
           <tr class="hover:bg-slate-50">
             <td class="px-3 py-2 border border-slate-200 text-center font-semibold">${idx + 1}</td>
             <td class="px-3 py-2 border border-slate-200 font-mono text-[11px]">${r.id_pejabat || '-'}</td>
-            <td class="px-3 py-2 border border-slate-200 font-bold text-slate-800">${r.nama_desa || '-'}</td>
+            <td class="px-3 py-2 border border-slate-200 font-bold text-slate-800">${tempatLbl}</td>
+            <td class="px-3 py-2 border border-slate-200 font-semibold text-emerald-800">${r.nama_desa || '-'}</td>
             <td class="px-3 py-2 border border-slate-200 font-semibold text-indigo-900">${r.nama_pejabat || '-'}</td>
             <td class="px-3 py-2 border border-slate-200 font-mono text-[11px]">${r.nip || '-'}</td>
             <td class="px-3 py-2 border border-slate-200">${r.jabatan || '-'}</td>
@@ -5654,6 +5736,7 @@
         if (found) {
           document.getElementById('mpeId').value = found.id_pejabat || '';
           document.getElementById('mpeId').readOnly = true;
+          document.getElementById('mpeTempat').value = found.nama_tempat_kegiatan || found.nama_desa || '';
           document.getElementById('mpeDesa').value = found.nama_desa || '';
           document.getElementById('mpeNama').value = found.nama_pejabat || '';
           document.getElementById('mpeNip').value = found.nip || '-';
@@ -5680,6 +5763,7 @@
       if (btn) btn.disabled = true;
       const payload = {
         id_pejabat: document.getElementById('mpeId').value.trim(),
+        nama_tempat_kegiatan: document.getElementById('mpeTempat').value.trim(),
         nama_desa: document.getElementById('mpeDesa').value.trim(),
         nama_pejabat: document.getElementById('mpeNama').value.trim(),
         nip: document.getElementById('mpeNip').value.trim() || '-',
