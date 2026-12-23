@@ -90,6 +90,9 @@
           <button onclick="openAdminAuthModal()" id="btnSwitchAdmin" title="Buka Kunci Akses Admin" class="ml-1 text-sky-300 hover:text-white transition">
             <i class="fa-solid fa-key"></i>
           </button>
+          <button onclick="logoutAdminMode()" id="btnLogoutAdmin" title="Keluar dari Mode Admin" class="hidden ml-1 text-rose-300 hover:text-white transition">
+            <i class="fa-solid fa-right-from-bracket"></i>
+          </button>
         </div>
       </div>
     </div>
@@ -321,6 +324,9 @@
             </button>
             <button onclick="previewBkuPrint()" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-bold shadow transition flex items-center whitespace-nowrap">
               <i class="fa-solid fa-print mr-1.5"></i> Cetak BKU (PDF)
+            </button>
+            <button onclick="previewBkuKwitansiInduk()" class="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-lg text-xs font-bold shadow transition flex items-center whitespace-nowrap">
+              <i class="fa-solid fa-receipt mr-1.5"></i> Cetak Kwitansi Induk
             </button>
             <button onclick="exportBkuToExcel()" class="px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg text-xs font-bold shadow transition flex items-center whitespace-nowrap">
               <i class="fa-solid fa-file-excel mr-1.5"></i> Cetak BKU Excel
@@ -757,9 +763,17 @@
         <div id="subMasterKegiatan" class="space-y-4">
           <div class="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3">
             <input type="text" id="searchMasterKegiatan" oninput="renderMasterKegiatanTable()" placeholder="Cari nama kegiatan, tempat, atau desa..." class="w-full sm:w-80 text-sm border border-slate-300 rounded-lg p-2">
-            <button onclick="openMasterKegiatanModal()" class="px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg text-xs font-bold shadow transition flex items-center justify-center">
-              <i class="fa-solid fa-plus mr-1.5"></i> + Tambah Kegiatan / Lokasi
-            </button>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="exportMasterCsv('MASTER_KEGIATAN')" class="px-3.5 py-2 bg-slate-700 hover:bg-slate-800 text-white rounded-lg text-xs font-bold shadow transition flex items-center justify-center">
+                <i class="fa-solid fa-file-export mr-1.5"></i> Export CSV
+              </button>
+              <button type="button" onclick="openBulkKegiatanModal()" class="px-3.5 py-2 bg-teal-700 hover:bg-teal-800 text-white rounded-lg text-xs font-bold shadow transition flex items-center justify-center">
+                <i class="fa-solid fa-layer-group mr-1.5"></i> + Tambah Banyak Baris
+              </button>
+              <button type="button" onclick="openMasterKegiatanModal()" class="px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg text-xs font-bold shadow transition flex items-center justify-center">
+                <i class="fa-solid fa-plus mr-1.5"></i> + Tambah Kegiatan / Lokasi
+              </button>
+            </div>
           </div>
 
           <div class="overflow-x-auto border border-slate-200 rounded-xl">
@@ -784,9 +798,17 @@
         <div id="subMasterPegawai" class="hidden space-y-4">
           <div class="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3">
             <input type="text" id="searchMasterPegawai" oninput="renderMasterPegawaiTable()" placeholder="Cari nama pegawai, NIP, pangkat, atau jabatan..." class="w-full sm:w-80 text-sm border border-slate-300 rounded-lg p-2">
-            <button onclick="openMasterPegawaiModal()" class="px-4 py-2 bg-blue-700 hover:bg-blue-800 text-white rounded-lg text-xs font-bold shadow transition flex items-center justify-center">
-              <i class="fa-solid fa-user-plus mr-1.5"></i> + Tambah Pegawai
-            </button>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="exportMasterCsv('MASTER_PEGAWAI')" class="px-3.5 py-2 bg-slate-700 hover:bg-slate-800 text-white rounded-lg text-xs font-bold shadow transition flex items-center justify-center">
+                <i class="fa-solid fa-file-export mr-1.5"></i> Export CSV
+              </button>
+              <button type="button" onclick="openBulkPegawaiModal()" class="px-3.5 py-2 bg-sky-700 hover:bg-sky-800 text-white rounded-lg text-xs font-bold shadow transition flex items-center justify-center">
+                <i class="fa-solid fa-users-gear mr-1.5"></i> + Tambah Banyak Baris
+              </button>
+              <button type="button" onclick="openMasterPegawaiModal()" class="px-4 py-2 bg-blue-700 hover:bg-blue-800 text-white rounded-lg text-xs font-bold shadow transition flex items-center justify-center">
+                <i class="fa-solid fa-user-plus mr-1.5"></i> + Tambah Pegawai
+              </button>
+            </div>
           </div>
 
           <div class="overflow-x-auto border border-slate-200 rounded-xl">
@@ -798,6 +820,7 @@
                   <th class="px-3 py-2.5 border border-slate-700">NIP</th>
                   <th class="px-3 py-2.5 border border-slate-700">PANGKAT / GOL</th>
                   <th class="px-3 py-2.5 border border-slate-700">JABATAN</th>
+                  <th class="px-3 py-2.5 border border-slate-700 text-center">DESA TRANSPORT</th>
                   <th class="px-3 py-2.5 border border-slate-700 text-center">STATUS</th>
                   <th class="px-3 py-2.5 border border-slate-700 text-center w-28">AKSI</th>
                 </tr>
@@ -877,9 +900,14 @@
         <div id="subMasterPejabat" class="hidden space-y-4">
           <div class="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3">
             <input type="text" id="searchMasterPejabat" oninput="renderMasterPejabatTable()" placeholder="Cari desa/lokasi, nama pejabat, NIP, atau jabatan..." class="w-full sm:w-80 text-sm border border-slate-300 rounded-lg p-2">
-            <button onclick="openMasterPejabatModal()" class="px-4 py-2 bg-indigo-700 hover:bg-indigo-800 text-white rounded-lg text-xs font-bold shadow transition flex items-center justify-center">
-              <i class="fa-solid fa-user-plus mr-1.5"></i> + Tambah Pejabat / Desa
-            </button>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="exportMasterCsv('MASTER_PEJABAT')" class="px-3.5 py-2 bg-slate-700 hover:bg-slate-800 text-white rounded-lg text-xs font-bold shadow transition flex items-center justify-center">
+                <i class="fa-solid fa-file-export mr-1.5"></i> Export CSV
+              </button>
+              <button onclick="openMasterPejabatModal()" class="px-4 py-2 bg-indigo-700 hover:bg-indigo-800 text-white rounded-lg text-xs font-bold shadow transition flex items-center justify-center">
+                <i class="fa-solid fa-user-plus mr-1.5"></i> + Tambah Pejabat / Desa
+              </button>
+            </div>
           </div>
 
           <div class="overflow-x-auto border border-slate-200 rounded-xl">
@@ -1144,9 +1172,14 @@
             class="w-full text-sm border border-slate-300 rounded-lg p-2.5 outline-none focus:ring-2 focus:ring-emerald-500 bg-white">
         </div>
       </div>
-      <div class="flex justify-end space-x-2 pt-2">
-        <button onclick="closeAdminAuthModal()" class="px-4 py-2 border rounded-lg text-xs font-semibold">Tutup</button>
-        <button onclick="applyAdminManual()" id="btnVerifyAdmin" class="px-5 py-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg text-xs font-bold">Verifikasi & Buka Akses</button>
+      <div class="flex justify-between items-center space-x-2 pt-2">
+        <button onclick="logoutAdminMode()" id="btnModalLogoutAdmin" class="hidden px-3.5 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-xs font-bold">
+          <i class="fa-solid fa-right-from-bracket mr-1"></i> Keluar Mode Admin
+        </button>
+        <div class="flex justify-end space-x-2 ml-auto">
+          <button onclick="closeAdminAuthModal()" class="px-4 py-2 border rounded-lg text-xs font-semibold">Tutup</button>
+          <button onclick="applyAdminManual()" id="btnVerifyAdmin" class="px-5 py-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg text-xs font-bold">Verifikasi & Buka Akses</button>
+        </div>
       </div>
 
       <!-- PANEL KELOLA ADMIN PUSKESMAS (KHUSUS SUPERADMIN) -->
@@ -1272,14 +1305,14 @@
 
   <!-- MODAL TAMBAH / EDIT MASTER PEGAWAI -->
   <div id="modalMasterPegawai" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 no-print">
-    <div class="bg-white rounded-2xl w-full max-w-lg shadow-2xl p-6 space-y-4">
-      <div class="flex justify-between items-center border-b pb-3">
+    <div class="bg-white rounded-2xl w-full max-w-3xl max-h-[92vh] overflow-y-auto shadow-2xl p-6 space-y-4">
+      <div class="flex justify-between items-center border-b pb-3 sticky top-0 bg-white z-10">
         <h3 id="modalMasterPegawaiTitle" class="font-bold text-slate-800 text-base flex items-center">
           <i class="fa-solid fa-user-plus text-blue-600 mr-2"></i> Tambah / Edit Master Pegawai
         </h3>
-        <button onclick="closeMasterPegawaiModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
+        <button type="button" onclick="closeMasterPegawaiModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
       </div>
-      <form id="formMasterPegawai" onsubmit="submitMasterPegawaiForm(event)" class="space-y-3">
+      <form id="formMasterPegawai" onsubmit="submitMasterPegawaiForm(event)" class="space-y-4">
         <input type="hidden" id="mpEditMode" value="0">
         <input type="hidden" id="mpOriginalId" value="">
         <div>
@@ -1309,11 +1342,150 @@
             </select>
           </div>
         </div>
+
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
+          <div class="text-xs font-bold text-slate-700">Tarif Harian Standar (Rp)</div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Penginapan</label>
+              <input type="number" id="mpUangPenginapan" min="0" value="150000" class="w-full text-xs border border-slate-300 rounded-lg p-2 bg-white">
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Uang Saku</label>
+              <input type="number" id="mpUangSaku" min="0" value="40000" class="w-full text-xs border border-slate-300 rounded-lg p-2 bg-white">
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Uang Makan</label>
+              <input type="number" id="mpUangMakan" min="0" value="35000" class="w-full text-xs border border-slate-300 rounded-lg p-2 bg-white">
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Angkutan Setempat</label>
+              <input type="number" id="mpAngkutanSetempat" min="0" value="37000" class="w-full text-xs border border-slate-300 rounded-lg p-2 bg-white">
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-blue-50/60 border border-blue-200 rounded-xl p-3 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs font-bold text-blue-950 flex items-center gap-2">
+              <span><i class="fa-solid fa-route text-blue-700 mr-1"></i> Tarif Transport per Desa</span>
+              <span id="mpDesaCountBadge" class="px-2 py-0.5 rounded-full bg-blue-700 text-white text-[10px]">0 desa</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" onclick="loadDesaFromMasterIntoModal()" class="px-2.5 py-1 bg-white hover:bg-blue-100 text-blue-900 border border-blue-300 rounded-lg text-[11px] font-bold">
+                <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Muat Desa dari Master
+              </button>
+              <button type="button" onclick="toggleBulkDesaBox()" class="px-2.5 py-1 bg-indigo-700 hover:bg-indigo-800 text-white rounded-lg text-[11px] font-bold">
+                <i class="fa-solid fa-list-check mr-1"></i> + Tambah Banyak Desa (50+)
+              </button>
+            </div>
+          </div>
+
+          <div id="mpBulkDesaBox" class="hidden bg-white border border-indigo-200 rounded-lg p-2.5 space-y-2">
+            <p class="text-[11px] text-slate-600">
+              Tempel daftar desa (1 desa per baris). Format bisa <span class="font-mono">Nama Desa</span> atau <span class="font-mono">Nama Desa;Tarif</span> (contoh: <span class="font-mono">Desa Baru;50000</span>).
+            </p>
+            <textarea id="mpBulkDesaTextarea" rows="4" placeholder="Binjai Hulu;0&#10;Binjai Hilir;20000&#10;Desa Baru;50000" class="w-full text-xs border border-slate-300 rounded-lg p-2 font-mono"></textarea>
+            <div class="flex justify-end gap-2">
+              <button type="button" onclick="toggleBulkDesaBox()" class="px-3 py-1 border rounded text-[11px] font-semibold text-slate-600">Tutup</button>
+              <button type="button" onclick="applyBulkDesaPaste()" class="px-3 py-1 bg-indigo-700 hover:bg-indigo-800 text-white rounded text-[11px] font-bold">Tambahkan ke Daftar</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
+            <input type="text" id="mpDesaSearch" oninput="renderModalDesaTransportList()" placeholder="Cari desa di daftar..." class="sm:col-span-5 text-xs border border-slate-300 rounded-lg p-1.5 bg-white">
+            <input type="text" id="mpNewDesaNama" placeholder="Nama desa baru..." class="sm:col-span-4 text-xs border border-slate-300 rounded-lg p-1.5 bg-white">
+            <input type="number" id="mpNewDesaTarif" min="0" placeholder="Tarif Rp" class="sm:col-span-2 text-xs border border-slate-300 rounded-lg p-1.5 bg-white">
+            <button type="button" onclick="addSingleDesaTransportRow()" class="sm:col-span-1 px-2 py-1.5 bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg text-xs font-bold" title="Tambah 1 Desa">+</button>
+          </div>
+
+          <div id="mpDesaTransportList" class="max-h-56 overflow-y-auto bg-white border border-slate-200 rounded-lg divide-y divide-slate-100 text-xs"></div>
+
+          <label class="flex items-center gap-2 text-[11px] text-slate-700 font-semibold pt-1 cursor-pointer">
+            <input type="checkbox" id="mpApplyTransportToAll" class="rounded border-slate-300">
+            <span>Lengkapi daftar desa baru di atas ke semua pegawai AKTIF lainnya (tidak menimpa tarif desa yang sudah ada)</span>
+          </label>
+        </div>
+
         <div class="flex justify-end space-x-2 pt-2 border-t">
           <button type="button" onclick="closeMasterPegawaiModal()" class="px-4 py-2 border rounded-lg text-xs font-semibold text-slate-600">Batal</button>
           <button type="submit" id="btnSaveMasterPegawai" class="px-5 py-2 bg-blue-700 hover:bg-blue-800 text-white rounded-lg text-xs font-bold shadow">Simpan Pegawai</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- MODAL TAMBAH BANYAK BARIS MASTER KEGIATAN -->
+  <div id="modalBulkKegiatan" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl w-full max-w-4xl max-h-[90vh] overflow-y-auto shadow-2xl p-6 space-y-4">
+      <div class="flex justify-between items-center border-b pb-3">
+        <h3 class="font-bold text-slate-800 text-base flex items-center">
+          <i class="fa-solid fa-layer-group text-teal-600 mr-2"></i> Tambah Banyak Baris — Master Kegiatan
+        </h3>
+        <button type="button" onclick="closeBulkKegiatanModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="flex justify-between items-center gap-2 text-xs text-slate-600">
+        <span>Isi beberapa kegiatan/lokasi sekaligus, lalu klik <b>Simpan Semua</b>.</span>
+        <button type="button" onclick="addBulkKegiatanRow()" class="px-3 py-1.5 bg-teal-700 hover:bg-teal-800 text-white rounded-lg font-bold">
+          <i class="fa-solid fa-plus mr-1"></i> Tambah Baris
+        </button>
+      </div>
+      <div class="overflow-x-auto border border-slate-200 rounded-xl">
+        <table class="w-full text-xs border-collapse">
+          <thead class="bg-slate-800 text-white text-[11px]">
+            <tr>
+              <th class="p-2 border border-slate-700 w-32">ID LOKASI</th>
+              <th class="p-2 border border-slate-700">NAMA KEGIATAN *</th>
+              <th class="p-2 border border-slate-700">TEMPAT KEGIATAN *</th>
+              <th class="p-2 border border-slate-700">DESA TUJUAN</th>
+              <th class="p-2 border border-slate-700 w-24">STATUS</th>
+              <th class="p-2 border border-slate-700 w-12 text-center">#</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyBulkKegiatan" class="divide-y divide-slate-200"></tbody>
+        </table>
+      </div>
+      <div class="flex justify-end gap-2 pt-2 border-t">
+        <button type="button" onclick="closeBulkKegiatanModal()" class="px-4 py-2 border rounded-lg text-xs font-semibold text-slate-600">Batal</button>
+        <button type="button" id="btnSaveBulkKegiatan" onclick="submitBulkKegiatanForm()" class="px-5 py-2 bg-teal-700 hover:bg-teal-800 text-white rounded-lg text-xs font-bold shadow">Simpan Semua</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL TAMBAH BANYAK BARIS MASTER PEGAWAI -->
+  <div id="modalBulkPegawai" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl w-full max-w-5xl max-h-[90vh] overflow-y-auto shadow-2xl p-6 space-y-4">
+      <div class="flex justify-between items-center border-b pb-3">
+        <h3 class="font-bold text-slate-800 text-base flex items-center">
+          <i class="fa-solid fa-users-gear text-sky-600 mr-2"></i> Tambah Banyak Baris — Master Pegawai
+        </h3>
+        <button type="button" onclick="closeBulkPegawaiModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="flex justify-between items-center gap-2 text-xs text-slate-600">
+        <span>Isi beberapa pegawai sekaligus, lalu klik <b>Simpan Semua</b>. (Desa transport dapat diatur per pegawai atau via Export/Import CSV).</span>
+        <button type="button" onclick="addBulkPegawaiRow()" class="px-3 py-1.5 bg-sky-700 hover:bg-sky-800 text-white rounded-lg font-bold">
+          <i class="fa-solid fa-plus mr-1"></i> Tambah Baris
+        </button>
+      </div>
+      <div class="overflow-x-auto border border-slate-200 rounded-xl">
+        <table class="w-full text-xs border-collapse">
+          <thead class="bg-slate-800 text-white text-[11px]">
+            <tr>
+              <th class="p-2 border border-slate-700">NAMA PEGAWAI *</th>
+              <th class="p-2 border border-slate-700">NIP</th>
+              <th class="p-2 border border-slate-700">PANGKAT / GOL</th>
+              <th class="p-2 border border-slate-700">JABATAN</th>
+              <th class="p-2 border border-slate-700 w-24">STATUS</th>
+              <th class="p-2 border border-slate-700 w-12 text-center">#</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyBulkPegawai" class="divide-y divide-slate-200"></tbody>
+        </table>
+      </div>
+      <div class="flex justify-end gap-2 pt-2 border-t">
+        <button type="button" onclick="closeBulkPegawaiModal()" class="px-4 py-2 border rounded-lg text-xs font-semibold text-slate-600">Batal</button>
+        <button type="button" id="btnSaveBulkPegawai" onclick="submitBulkPegawaiForm()" class="px-5 py-2 bg-sky-700 hover:bg-sky-800 text-white rounded-lg text-xs font-bold shadow">Simpan Semua</button>
+      </div>
     </div>
   </div>
 
@@ -1615,16 +1787,78 @@
       '2026-12-25': 'Hari Raya Natal'
     };
 
+    const ADMIN_SESSION_STORAGE_KEY = 'spj_perjadin_admin_session_v1';
+    const ADMIN_PASS_SESSION_KEY = 'spj_perjadin_admin_pass_v1';
+
+    function saveAdminSessionToStorage(email, role, pass) {
+      try {
+        localStorage.setItem(ADMIN_SESSION_STORAGE_KEY, JSON.stringify({
+          isAdmin: true,
+          email: email || '',
+          role: role || 'ADMIN',
+          savedAt: Date.now()
+        }));
+        if (pass) sessionStorage.setItem(ADMIN_PASS_SESSION_KEY, pass);
+      } catch (_) {}
+    }
+
+    function restoreAdminSessionFromStorage() {
+      try {
+        const raw = localStorage.getItem(ADMIN_SESSION_STORAGE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.isAdmin) {
+          const savedPass = sessionStorage.getItem(ADMIN_PASS_SESSION_KEY) || '';
+          if (savedPass) SESSION_ADMIN_PASS = savedPass;
+          return parsed;
+        }
+      } catch (_) {}
+      return null;
+    }
+
+    function clearAdminSessionStorage() {
+      try {
+        localStorage.removeItem(ADMIN_SESSION_STORAGE_KEY);
+        sessionStorage.removeItem(ADMIN_PASS_SESSION_KEY);
+      } catch (_) {}
+    }
+
+    function logoutAdminMode() {
+      if (!APP_DATA.isAdmin) return;
+      if (!confirm('Keluar dari Mode Admin dan kembali ke Mode Staf / Viewer?')) return;
+      clearAdminSessionStorage();
+      APP_DATA.isAdmin = false;
+      APP_DATA.currentUserEmail = '';
+      APP_DATA.currentAdminRole = 'ADMIN';
+      SESSION_ADMIN_PASS = '';
+      closeAdminAuthModal();
+      updateUserRoleUI();
+      if (typeof switchTab === 'function') {
+        const formVisible = !document.getElementById('tabForm')?.classList.contains('hidden');
+        const masterVisible = !document.getElementById('tabMasterData')?.classList.contains('hidden');
+        if (formVisible || masterVisible) switchTab('dashboard');
+      }
+      if (typeof applyFilters === 'function') applyFilters();
+    }
+
     async function loadInitialDataFromD1() {
       try {
+        const savedSession = restoreAdminSessionFromStorage();
+        if (savedSession && !APP_DATA.isAdmin) {
+          APP_DATA.isAdmin = true;
+          APP_DATA.currentUserEmail = savedSession.email || '';
+          APP_DATA.currentAdminRole = savedSession.role || 'ADMIN';
+        }
         const resp = await fetch(`${API_BASE_URL}/api/initial-data`);
         const res = await resp.json();
         if (res && res.success) {
           const prevAdmin = APP_DATA.isAdmin;
           const prevEmail = APP_DATA.currentUserEmail;
+          const prevRole = APP_DATA.currentAdminRole;
           onDataLoaded(Object.assign({}, res, {
             isAdmin: prevAdmin || Boolean(res.isAdmin),
-            currentUserEmail: prevEmail || res.currentUserEmail || ''
+            currentUserEmail: prevEmail || res.currentUserEmail || '',
+            currentAdminRole: prevAdmin ? (prevRole || 'ADMIN') : (res.currentAdminRole || 'ADMIN')
           }));
         }
       } catch (err) {
@@ -2253,6 +2487,8 @@
       const btnTabMaster = document.getElementById('btnTabMasterData');
       const adminGroup = document.getElementById('sidebarAdminGroup');
       const btnSuperAdm = document.getElementById('btnOpenSuperadminMaster');
+      const btnLogoutAdm = document.getElementById('btnLogoutAdmin');
+      const btnModalLogoutAdm = document.getElementById('btnModalLogoutAdmin');
       if (APP_DATA.isAdmin) {
         badgeIcon.className = "fa-solid fa-user-shield text-amber-300";
         const roleLabel = APP_DATA.currentAdminRole === 'SUPERADMIN' ? "Login Superadmin" : "Login Admin";
@@ -2261,6 +2497,8 @@
         btnTabForm.classList.remove('hidden');
         if (btnTabCuti) btnTabCuti.classList.remove('hidden');
         if (btnTabMaster) btnTabMaster.classList.remove('hidden');
+        if (btnLogoutAdm) btnLogoutAdm.classList.remove('hidden');
+        if (btnModalLogoutAdm) btnModalLogoutAdm.classList.remove('hidden');
         if (btnSuperAdm) {
           if (APP_DATA.currentAdminRole === 'SUPERADMIN') btnSuperAdm.classList.remove('hidden');
           else btnSuperAdm.classList.add('hidden');
@@ -2272,6 +2510,8 @@
         btnTabForm.classList.add('hidden');
         if (btnTabCuti) btnTabCuti.classList.add('hidden');
         if (btnTabMaster) btnTabMaster.classList.add('hidden');
+        if (btnLogoutAdm) btnLogoutAdm.classList.add('hidden');
+        if (btnModalLogoutAdm) btnModalLogoutAdm.classList.add('hidden');
         if (btnSuperAdm) btnSuperAdm.classList.add('hidden');
       }
       const selAdmin = document.getElementById('selectAdminEmail');
@@ -2466,7 +2706,9 @@
         APP_DATA.currentUserEmail = res.email || sel;
         APP_DATA.currentAdminRole = res.role || 'ADMIN';
         SESSION_ADMIN_PASS = pass;
+        saveAdminSessionToStorage(APP_DATA.currentUserEmail, APP_DATA.currentAdminRole, pass);
         updateUserRoleUI();
+        if (typeof applyFilters === 'function') applyFilters();
         if (APP_DATA.currentAdminRole === 'SUPERADMIN') {
           await loadAdminAccountsForSuperadmin();
         }
@@ -3355,26 +3597,42 @@
       `;
     }
 
+    function extractNoUrutSpd(noSpd, fallbackNum) {
+      const s = String(noSpd || '').trim();
+      if (s) {
+        const m = s.match(/^[^/]+\/(\d+)\//);
+        if (m && m[1]) return m[1];
+        const parts = s.split('/');
+        if (parts[1] && /^\d+$/.test(parts[1].trim())) return parts[1].trim();
+      }
+      return String(fallbackNum || 1);
+    }
+
     function getSptHtml(data) {
       const cfg = getCfg();
       const tempatTtd = getTempatTtd();
+      const petugasList = data.petugas || [];
+      const isCompact = petugasList.length >= 3;
+      const baseFontSize = isCompact ? '9.8pt' : '10.5pt';
+      const baseLineHeight = isCompact ? '1.25' : '1.35';
+      const padBottomPetugas = isCompact ? '3px' : '5px';
       let htmlPetugas = '';
-      (data.petugas || []).forEach((p, idx) => {
+      petugasList.forEach((p, idx) => {
         htmlPetugas += `
           <tr>
-            <td style="width: 4%; vertical-align: top; padding: 1.5px 0;">${idx + 1}.</td>
-            <td style="width: 22%; vertical-align: top; padding: 1.5px 0;">Nama</td>
-            <td style="width: 3%; vertical-align: top; padding: 1.5px 0;">:</td>
-            <td style="vertical-align: top; padding: 1.5px 0; font-weight: bold;">${p.nama}</td>
+            <td style="width: 5%; vertical-align: top; padding: 1px 0;">${idx + 1}.</td>
+            <td style="width: 23%; vertical-align: top; padding: 1px 0;">Nama</td>
+            <td style="width: 3%; vertical-align: top; padding: 1px 0;">:</td>
+            <td style="width: 69%; vertical-align: top; padding: 1px 0; font-weight: bold;">${p.nama}</td>
           </tr>
           <tr>
-            <td></td><td style="padding: 1.5px 0;">NIP</td><td>:</td><td style="padding: 1.5px 0;">${p.nip}</td>
+            <td></td><td style="padding: 1px 0;">NIP</td><td>:</td><td style="padding: 1px 0;">${p.nip}</td>
           </tr>
           <tr>
-            <td></td><td style="padding: 1.5px 0;">Pangkat/Gol.</td><td>:</td><td style="padding: 1.5px 0;">${p.pangkat}</td>
+            <td></td><td style="padding: 1px 0;">Pangkat/Gol.</td><td>:</td><td style="padding: 1px 0;">${p.pangkat}</td>
           </tr>
           <tr>
-            <td></td><td style="padding: 1.5px 0 5px 0;">Jabatan</td><td>:</td><td style="padding: 1.5px 0 5px 0;">${p.jabatan}</td>
+            <td></td><td style="padding: 1px 0 ${padBottomPetugas} 0;">Jabatan</td><td>:</td><td style="padding: 1px 0 ${padBottomPetugas} 0;">${p.jabatan}</td>
           </tr>
         `;
       });
@@ -3387,36 +3645,36 @@
         ? 'Bantuan Operasional Kesehatan (BOK) - Dana Alokasi Khusus (DAK) Non Fisik'
         : 'Badan Layanan Umum Daerah (BLUD)';
       return `
-        <div class="print-sheet" style="font-family: 'Times New Roman', Times, serif; font-size: 10.5pt; line-height: 1.35; color: #000; padding: 8mm 10mm;">
+        <div class="print-sheet" style="font-family: 'Times New Roman', Times, serif; font-size: ${baseFontSize}; line-height: ${baseLineHeight}; color: #000; padding: 6mm 9mm;">
           ${getKopSuratHtml()}
-          <div style="text-align: center; margin: 12px 0 14px 0;">
-            <p style="font-size: 12.5pt; font-weight: bold; letter-spacing: 2px; margin: 0;">S U R A T&nbsp;&nbsp;&nbsp;P E R I N T A H&nbsp;&nbsp;&nbsp;T U G A S</p>
+          <div style="text-align: center; margin: ${isCompact ? '8px 0 10px 0' : '12px 0 14px 0'};">
+            <p style="font-size: 12pt; font-weight: bold; letter-spacing: 2px; margin: 0; text-decoration: underline;">S U R A T&nbsp;&nbsp;&nbsp;P E R I N T A H&nbsp;&nbsp;&nbsp;T U G A S</p>
             <p style="font-weight: bold; margin: 3px 0 0 0; font-size: 10.5pt;">NOMOR : ${data.noSpt}</p>
           </div>
-          <table style="width: 100%; margin-bottom: 10px; border-collapse: collapse; border: none;">
+          <table style="width: 100%; table-layout: fixed; margin-bottom: ${isCompact ? '6px' : '10px'}; border-collapse: collapse; border: none;">
             <tr>
-              <td style="width: 23%; vertical-align: top;">Dasar / Pertimbangan</td>
-              <td style="width: 3%; vertical-align: top;">:</td>
-              <td style="vertical-align: top; text-align: justify;">${data.dasar}</td>
+              <td style="width: 24%; vertical-align: top; padding: 1.5px 0;">Dasar / Pertimbangan</td>
+              <td style="width: 3%; vertical-align: top; padding: 1.5px 0;">:</td>
+              <td style="width: 73%; vertical-align: top; padding: 1.5px 0; text-align: justify;">${data.dasar}</td>
             </tr>
           </table>
-          <p style="text-align: center; font-weight: bold; margin: 10px 0 8px 0; letter-spacing: 1.5px;">MEMERINTAHKAN</p>
-          <table style="width: 100%; margin-bottom: 10px; border-collapse: collapse; border: none;">
+          <p style="text-align: center; font-weight: bold; margin: ${isCompact ? '6px 0' : '10px 0 8px 0'}; letter-spacing: 1.5px;">MEMERINTAHKAN</p>
+          <table style="width: 100%; table-layout: fixed; margin-bottom: ${isCompact ? '6px' : '10px'}; border-collapse: collapse; border: none;">
             <tr>
-              <td style="width: 23%; vertical-align: top;">Kepada</td>
-              <td style="width: 3%; vertical-align: top;">:</td>
-              <td>
-                <table style="width: 100%; border-collapse: collapse; border: none;">
+              <td style="width: 24%; vertical-align: top; padding: 1.5px 0;">Kepada</td>
+              <td style="width: 3%; vertical-align: top; padding: 1.5px 0;">:</td>
+              <td style="width: 73%; vertical-align: top; padding: 0;">
+                <table style="width: 100%; table-layout: fixed; border-collapse: collapse; border: none;">
                   ${htmlPetugas}
                 </table>
               </td>
             </tr>
           </table>
-          <table style="width: 100%; margin-bottom: 14px; border-collapse: collapse; border: none;">
+          <table style="width: 100%; table-layout: fixed; margin-bottom: ${isCompact ? '10px' : '14px'}; border-collapse: collapse; border: none;">
             <tr>
-              <td style="width: 23%; vertical-align: top; padding: 2px 0;">Untuk</td>
+              <td style="width: 24%; vertical-align: top; padding: 2px 0;">Untuk</td>
               <td style="width: 3%; vertical-align: top; padding: 2px 0;">:</td>
-              <td style="vertical-align: top; padding: 2px 0; text-align: justify;">
+              <td style="width: 73%; vertical-align: top; padding: 2px 0; text-align: justify;">
                 ${data.kegiatan} di ${data.tempat} ${data.desa ? 'di Desa ' + data.desa : ''} selama ${lamaHari} hari
               </td>
             </tr>
@@ -3436,7 +3694,7 @@
               <td style="padding: 2px 0;">${sumberDanaLengkap}</td>
             </tr>
           </table>
-          <table style="width: 100%; border-collapse: collapse; margin-top: 20px; font-size: 10pt;">
+          <table style="width: 100%; border-collapse: collapse; margin-top: ${isCompact ? '10px' : '18px'}; font-size: 10pt;">
             <tr>
               <td style="width: 52%; vertical-align: bottom; padding-bottom: 4px;">
                 <p style="margin: 0; font-style: italic; font-size: 9pt;"></p>
@@ -3445,7 +3703,7 @@
                 <p style="margin: 0;">Dikeluarkan di : ${tempatTtd}</p>
                 <p style="margin: 0 0 6px 0;">Pada tanggal &nbsp;&nbsp;: ${tglSptIndo}</p>
                 <p style="font-weight: bold; margin: 0;">${cfg.pimpinan1}</p>
-                <div style="height: 48px;"></div>
+                <div style="height: ${isCompact ? '38px' : '46px'};"></div>
                 <p style="font-weight: bold; text-decoration: underline; margin: 0;">${cfg.namaPimpinan}</p>
                 <p style="margin: 0; font-size: 9.5pt;">${cfg.pangkatPimpinan}</p>
                 <p style="margin: 0; font-size: 9.5pt;">NIP. ${cfg.nipPimpinan}</p>
@@ -3473,12 +3731,12 @@
         const abjad = String.fromCharCode(97 + idx);
         rowsPetugas += `
           <tr>
-            <td style="border: 1px solid #000; padding: 3px 4px; vertical-align: top; width: 42%;">
-              <b>${abjad}. ${p.nama}</b><br><span style="font-size: 7.8pt;">NIP. ${p.nip}</span>
+            <td style="border: 1px solid #000; padding: 3px 4px; vertical-align: top; width: 36%;">
+              <b>${abjad}. ${p.nama}</b><br><span style="font-size: 7.6pt;">NIP. ${p.nip}</span>
             </td>
-            <td style="border: 1px solid #000; padding: 3px 4px; vertical-align: top; width: 22%;">${p.pangkat}</td>
-            <td style="border: 1px solid #000; padding: 3px 4px; vertical-align: top; width: 18%;">${p.jabatan}</td>
-            <td style="border: 1px solid #000; padding: 3px 4px; vertical-align: top; width: 18%; font-size: 7.3pt; font-family: monospace;">${p.noSpd || '-'}</td>
+            <td style="border: 1px solid #000; padding: 3px 4px; vertical-align: top; width: 20%;">${p.pangkat}</td>
+            <td style="border: 1px solid #000; padding: 3px 4px; vertical-align: top; width: 17%;">${p.jabatan}</td>
+            <td style="border: 1px solid #000; padding: 3px 4px; vertical-align: top; width: 27%; font-size: 7.2pt; font-family: monospace; word-break: break-all;">${p.noSpd || '-'}</td>
           </tr>
         `;
       });
@@ -3527,13 +3785,13 @@
                 <div style="padding: 2.5px 4px; font-weight: bold; border-bottom: 1px solid #000;">
                   Pegawai yang melaksanakan Perjalanan Dinas :
                 </div>
-                <table style="width: 100%; border-collapse: collapse; font-size: 8pt;">
+                <table style="width: 100%; border-collapse: collapse; border-style: hidden; font-size: 8pt;">
                   <thead>
                     <tr style="background-color: #f8fafc; font-weight: bold; text-align: center;">
-                      <th style="border: 1px solid #000; padding: 2.5px; width: 42%;">NAMA / NIP</th>
-                      <th style="border: 1px solid #000; padding: 2.5px; width: 22%;">PANGKAT dan GOLONGAN</th>
-                      <th style="border: 1px solid #000; padding: 2.5px; width: 18%;">JABATAN</th>
-                      <th style="border: 1px solid #000; padding: 2.5px; width: 18%;">NOMOR SPD</th>
+                      <th style="border: 1px solid #000; padding: 2.5px; width: 36%;">NAMA / NIP</th>
+                      <th style="border: 1px solid #000; padding: 2.5px; width: 20%;">PANGKAT dan GOLONGAN</th>
+                      <th style="border: 1px solid #000; padding: 2.5px; width: 17%;">JABATAN</th>
+                      <th style="border: 1px solid #000; padding: 2.5px; width: 27%;">NOMOR SPD</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -3654,45 +3912,53 @@
       const ketPenginapan = b.jmlMalam > 0
         ? (b.adaPenginapan ? 'Ada Penginapan (100%)' : 'Tidak Ada Penginapan (30%)')
         : '-';
+      const noBuktiSpd = extractNoUrutSpd(p.noSpd, idx + 1);
       return `
         <div class="print-sheet kwitansi-sheet" style="font-family: 'Times New Roman', Times, serif; font-size: 9pt; line-height: 1.24; color: #000; padding: 6mm 9mm; box-sizing: border-box;">
-          <div style="text-align: center; margin-bottom: 4px;">
+          <div style="text-align: center; margin-bottom: 6px;">
             <h3 style="text-decoration: underline; font-size: 11.5pt; font-weight: bold; margin: 0; letter-spacing: 0.5px;">TANDA TERIMA PEMBAYARAN</h3>
           </div>
-          <div style="float: right; border: 1.5px solid #000; width: 215px; font-size: 8pt; margin-bottom: 4px;">
-            <div style="padding: 2.5px 5px; border-bottom: 1px solid #000;"><b>No Bukti : ${idx + 1}</b></div>
-            <div style="padding: 2.5px 5px; border-bottom: 1px solid #000;">Lunas Bayar<br>Tanggal : .......................................</div>
-            <div style="padding: 3px 4px; text-align: center; line-height: 1.12;">
-              ${cfg.bendahara}<br>
-              ${cfg.namaUnit}
-              <div style="height: 28px;"></div>
-              <div style="font-weight: bold; text-decoration: underline;">${cfg.namaBendahara}</div>
-              <div style="font-size: 7.6pt;">${cfg.pangkatBendahara}<br>NIP. ${cfg.nipBendahara}</div>
-            </div>
-          </div>
-          <table style="width: 63%; border-collapse: collapse; margin-bottom: 3px; font-size: 8.6pt;">
+          <table style="width: 100%; border-collapse: collapse; margin-bottom: 4px;">
             <tr>
-              <td style="width: 34%; vertical-align: top; padding: 1.5px 0;">Kode Kegiatan</td>
-              <td style="width: 3%; vertical-align: top; padding: 1.5px 0;">:</td>
-              <td style="vertical-align: top; padding: 1.5px 0;">${kodeKeg} / ${uraianKeg}</td>
-            </tr>
-            <tr>
-              <td style="vertical-align: top; padding: 1.5px 0;">Kode Rekening</td>
-              <td style="vertical-align: top; padding: 1.5px 0;">:</td>
-              <td style="vertical-align: top; padding: 1.5px 0;">${kodeRek} / ${uraianRek}</td>
-            </tr>
-            <tr>
-              <td style="vertical-align: top; padding: 1.5px 0;">Sudah Terima Dari</td>
-              <td style="vertical-align: top; padding: 1.5px 0;">:</td>
-              <td style="vertical-align: top; padding: 1.5px 0;">Kuasa Pengguna Anggaran ${cfg.namaUnit}</td>
-            </tr>
-            <tr>
-              <td style="vertical-align: top; padding: 1.5px 0;">Banyaknya Uang</td>
-              <td style="vertical-align: top; padding: 1.5px 0;">:</td>
-              <td style="vertical-align: top; padding: 1.5px 0; font-weight: bold; font-style: italic; background: #f8fafc;">== ${terbilangTotal} ==</td>
+              <td style="width: 65%; vertical-align: top; padding-right: 10px;">
+                <table style="width: 100%; border-collapse: collapse; font-size: 8.6pt;">
+                  <tr>
+                    <td style="width: 31%; vertical-align: top; padding: 1.5px 0;">Kode Kegiatan</td>
+                    <td style="width: 3%; vertical-align: top; padding: 1.5px 0;">:</td>
+                    <td style="vertical-align: top; padding: 1.5px 0;">${kodeKeg} / ${uraianKeg}</td>
+                  </tr>
+                  <tr>
+                    <td style="vertical-align: top; padding: 1.5px 0;">Kode Rekening</td>
+                    <td style="vertical-align: top; padding: 1.5px 0;">:</td>
+                    <td style="vertical-align: top; padding: 1.5px 0;">${kodeRek} / ${uraianRek}</td>
+                  </tr>
+                  <tr>
+                    <td style="vertical-align: top; padding: 1.5px 0;">Sudah Terima Dari</td>
+                    <td style="vertical-align: top; padding: 1.5px 0;">:</td>
+                    <td style="vertical-align: top; padding: 1.5px 0;">Kuasa Pengguna Anggaran ${cfg.namaUnit}</td>
+                  </tr>
+                  <tr>
+                    <td style="vertical-align: top; padding: 1.5px 0;">Banyaknya Uang</td>
+                    <td style="vertical-align: top; padding: 1.5px 0;">:</td>
+                    <td style="vertical-align: top; padding: 1.5px 0; font-weight: bold; font-style: italic; background: #f8fafc;">== ${terbilangTotal} ==</td>
+                  </tr>
+                </table>
+              </td>
+              <td style="width: 35%; vertical-align: top;">
+                <div style="border: 1.5px solid #000; width: 100%; font-size: 8pt; box-sizing: border-box;">
+                  <div style="padding: 2.5px 6px; border-bottom: 1px solid #000;"><b>No Bukti : ${noBuktiSpd}</b></div>
+                  <div style="padding: 2.5px 6px; border-bottom: 1px solid #000;">Lunas Bayar<br>Tanggal : .......................................</div>
+                  <div style="padding: 3px 4px; text-align: center; line-height: 1.15;">
+                    ${cfg.bendahara}<br>
+                    ${cfg.namaUnit}
+                    <div style="height: 28px;"></div>
+                    <div style="font-weight: bold; text-decoration: underline;">${cfg.namaBendahara}</div>
+                    <div style="font-size: 7.6pt;">${cfg.pangkatBendahara}<br>NIP. ${cfg.nipBendahara}</div>
+                  </div>
+                </div>
+              </td>
             </tr>
           </table>
-          <div style="clear: both;"></div>
           <table style="width: 100%; border-collapse: collapse; margin-bottom: 6px; font-size: 8.8pt;">
             <tr>
               <td style="width: 21.5%; vertical-align: top; padding: 1.5px 0;">Untuk Pembayaran</td>
@@ -3841,18 +4107,18 @@
           </table>
           <table style="width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 8.8pt;">
             <tr>
-              <td style="width: 36%; vertical-align: top;">
-                <table style="width: 100%; border-collapse: collapse; border-top: 1.5px solid #000; border-bottom: 1.5px solid #000;">
+              <td style="width: 38%; vertical-align: top;">
+                <table style="width: 100%; border-collapse: collapse; border: 1.5px solid #000;">
                   <tr>
-                    <td style="padding: 4px; font-weight: bold; width: 38%;">Jumlah</td>
-                    <td style="padding: 4px 2px; font-weight: bold; width: 17%;">: Rp</td>
-                    <td style="padding: 4px; font-weight: bold; text-align: right; width: 45%;">${b.totalSemua.toLocaleString('id-ID')}</td>
+                    <td style="padding: 4px 6px; font-weight: bold; width: 38%; border-right: 1px solid #000;">Jumlah</td>
+                    <td style="padding: 4px 4px; font-weight: bold; width: 17%; border-right: 1px solid #000; text-align: center;">: Rp</td>
+                    <td style="padding: 4px 6px; font-weight: bold; text-align: right; width: 45%;">${b.totalSemua.toLocaleString('id-ID')}</td>
                   </tr>
                 </table>
               </td>
-              <td style="width: 64%; vertical-align: top; text-align: left; padding-left: 80px;">
+              <td style="width: 62%; vertical-align: top; text-align: left; padding-left: 28px;">
                 ${tempatTtd}, ${tglKwitansiIndo}<br>
-                Telah menerima sejumlah uang sebesar : <b>Rp. ${b.totalSemua.toLocaleString('id-ID')}</b>
+                Telah menerima sejumlah uang sebesar : <b>Rp ${b.totalSemua.toLocaleString('id-ID')}</b>
               </td>
             </tr>
           </table>
@@ -4664,6 +4930,154 @@
       downloadLink.click();
       document.body.removeChild(downloadLink);
     }
+    function previewBkuKwitansiInduk() {
+      const cfg = getCfg();
+      const tempatTtd = getTempatTtd();
+      const { rows, totalKredit, meta } = getBkuFilteredData();
+      if (!rows || rows.length === 0) {
+        alert('Tidak ada data BKU pada periode/filter yang dipilih untuk dicetak Kwitansi Induk.');
+        return;
+      }
+      setPrintOrientation('portrait');
+      hideKwitansiSelector();
+
+      const danaUpper = (meta.danaFilter || 'BOK').toUpperCase();
+      const isMixedDana = !meta.danaFilter;
+      const kodeKeg = danaUpper === 'BLUD' ? cfg.kodeKegiatanBlud : cfg.kodeKegiatanBok;
+      const uraianKeg = isMixedDana
+        ? `${cfg.uraianKegiatanBok} (${cfg.namaUnit})`
+        : (danaUpper === 'BLUD'
+            ? `${cfg.uraianKegiatanBlud} (${cfg.namaUnit})`
+            : `Bantuan Operasional Kesehatan (BOK) DAK Non Fisik ${cfg.namaUnit}`);
+      const kodeRek = danaUpper === 'BLUD' ? cfg.kodeRekeningBlud : cfg.kodeRekeningBok;
+      const uraianRek = danaUpper === 'BLUD' ? cfg.uraianRekeningBlud : cfg.uraianRekeningBok;
+      const kegiatanLabel = isMixedDana ? 'BOK & BLUD' : danaUpper;
+
+      const toTitleCase = (str) => String(str || '').toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
+      let periodeText = toTitleCase(meta.periodeLabel || 'Semua Periode');
+      const namaBlnMulai = meta.blnMulai ? (BULAN_INDO[parseInt(meta.blnMulai, 10) - 1] || '') : '';
+      const namaBlnSampai = meta.blnSampai ? (BULAN_INDO[parseInt(meta.blnSampai, 10) - 1] || '') : '';
+      let tglBulanTtd = '';
+      if (meta.blnMulai && meta.thnMulai && meta.blnSampai && meta.thnSampai) {
+        if (meta.startYm === meta.endYm) {
+          periodeText = `Bulan ${namaBlnMulai} ${meta.thnMulai}`;
+          tglBulanTtd = `${namaBlnMulai} ${meta.thnMulai}`;
+        } else {
+          periodeText = `Bulan ${namaBlnMulai} ${meta.thnMulai} s/d ${namaBlnSampai} ${meta.thnSampai}`;
+          tglBulanTtd = `${namaBlnSampai} ${meta.thnSampai}`;
+        }
+      } else if (meta.blnSampai && meta.thnSampai) {
+        tglBulanTtd = `${namaBlnSampai} ${meta.thnSampai}`;
+      } else if (meta.blnMulai && meta.thnMulai) {
+        tglBulanTtd = `${namaBlnMulai} ${meta.thnMulai}`;
+      } else {
+        const now = new Date();
+        tglBulanTtd = `${BULAN_INDO[now.getMonth()]} ${meta.thnSampai || meta.thnMulai || now.getFullYear()}`;
+      }
+
+      const terbilangTotal = (terbilang(totalKredit) + ' Rupiah').toUpperCase();
+      const jumlahFormatted = `${totalKredit.toLocaleString('id-ID')},00`;
+
+      const printHtml = `
+        <div class="print-sheet" style="font-family: 'Times New Roman', Times, serif; font-size: 9.5pt; line-height: 1.3; color: #000; padding: 10mm 12mm; box-sizing: border-box;">
+          <div style="text-align: center; margin-bottom: 14px;">
+            <h3 style="font-size: 12pt; font-weight: bold; margin: 0; letter-spacing: 0.5px;">TANDA TERIMA PEMBAYARAN</h3>
+          </div>
+
+          <table style="width: 100%; border-collapse: collapse; margin-bottom: 16px;">
+            <tr>
+              <td style="width: 66%; vertical-align: top; padding-right: 12px;">
+                <table style="width: 100%; border-collapse: collapse; font-size: 9.2pt;">
+                  <tr>
+                    <td style="width: 28%; vertical-align: top; padding: 3px 0;">Kode Kegiatan</td>
+                    <td style="width: 3%; vertical-align: top; padding: 3px 0;">:</td>
+                    <td style="vertical-align: top; padding: 3px 0;">${kodeKeg} / ${uraianKeg}</td>
+                  </tr>
+                  <tr>
+                    <td style="vertical-align: top; padding: 3px 0;">Kode Rekening</td>
+                    <td style="vertical-align: top; padding: 3px 0;">:</td>
+                    <td style="vertical-align: top; padding: 3px 0;">${kodeRek} / ${uraianRek}</td>
+                  </tr>
+                  <tr>
+                    <td style="vertical-align: top; padding: 3px 0;">Sudah Terima dari</td>
+                    <td style="vertical-align: top; padding: 3px 0;">:</td>
+                    <td style="vertical-align: top; padding: 3px 0;">Kuasa Pengguna Anggaran ${cfg.namaUnit}</td>
+                  </tr>
+                  <tr>
+                    <td style="vertical-align: top; padding: 3px 0;">Banyaknya Uang</td>
+                    <td style="vertical-align: top; padding: 3px 0;">:</td>
+                    <td style="vertical-align: top; padding: 3px 0; font-weight: bold; font-style: italic;">${terbilangTotal}</td>
+                  </tr>
+                  <tr>
+                    <td style="vertical-align: top; padding: 3px 0;">Untuk Pembayaran</td>
+                    <td style="vertical-align: top; padding: 3px 0;">:</td>
+                    <td style="vertical-align: top; padding: 3px 0; text-align: justify;">
+                      Belanja Perjalanan Dinas Dalam Kota Kegiatan ${kegiatanLabel} ${periodeText} (${rows.length} SPD)
+                    </td>
+                  </tr>
+                </table>
+              </td>
+              <td style="width: 34%; vertical-align: top;">
+                <div style="font-size: 8.8pt; margin-bottom: 3px;">No. Bukti :</div>
+                <div style="border: 1.5px solid #000; width: 100%; font-size: 8.5pt; box-sizing: border-box;">
+                  <div style="padding: 3px 6px;">Lunas Dibayar</div>
+                  <div style="padding: 3px 6px 5px 6px;">Tanggal :</div>
+                  <div style="padding: 2px 6px 6px 6px; text-align: center; line-height: 1.2;">
+                    ${cfg.bendahara}<br>
+                    ${cfg.namaUnit}
+                    <div style="height: 44px;"></div>
+                    <div style="font-weight: bold; text-decoration: underline;">${cfg.namaBendahara}</div>
+                    <div style="font-size: 8pt;">${cfg.pangkatBendahara}</div>
+                    <div style="font-size: 8pt;">NIP. ${cfg.nipBendahara}</div>
+                  </div>
+                </div>
+              </td>
+            </tr>
+          </table>
+
+          <table style="width: 340px; border-collapse: collapse; border: 1.5px solid #000; background: #dbe4f0; margin-bottom: 24px; font-size: 10pt;">
+            <tr>
+              <td style="padding: 4px 10px; font-weight: bold; width: 34%;">Jumlah</td>
+              <td style="padding: 4px 6px; font-weight: bold; width: 16%;">Rp</td>
+              <td style="padding: 4px 10px; font-weight: bold; text-align: right; width: 50%;">${jumlahFormatted}</td>
+            </tr>
+          </table>
+
+          <table style="width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 9.2pt;">
+            <tr>
+              <td style="width: 50%; vertical-align: top; text-align: center;">
+                <p style="margin: 0;">Telah diperiksa oleh,</p>
+                <p style="margin: 0 0 46px 0;">${cfg.pptk}</p>
+                <p style="font-weight: bold; text-decoration: underline; margin: 0;">${cfg.namaPptk}</p>
+                <p style="margin: 0; font-size: 8.6pt;">${cfg.pangkatPptk}</p>
+                <p style="margin: 0; font-size: 8.6pt;">NIP. ${cfg.nipPptk}</p>
+              </td>
+              <td style="width: 50%; vertical-align: top; text-align: center;">
+                <p style="margin: 0;">${tempatTtd}, &nbsp;&nbsp; ${tglBulanTtd}</p>
+                <p style="margin: 0 0 46px 0;">${cfg.bendahara}</p>
+                <p style="font-weight: bold; text-decoration: underline; margin: 0;">${cfg.namaBendahara}</p>
+                <p style="margin: 0; font-size: 8.6pt;">${cfg.pangkatBendahara}</p>
+                <p style="margin: 0; font-size: 8.6pt;">NIP. ${cfg.nipBendahara}</p>
+              </td>
+            </tr>
+          </table>
+
+          <div style="text-align: center; margin-top: 24px; font-size: 9.2pt;">
+            <p style="margin: 0;">Mengetahui / Setuju Dibayar :</p>
+            <p style="margin: 0;">Kuasa Pengguna Anggaran</p>
+            <p style="margin: 0 0 46px 0;">${cfg.namaUnit}</p>
+            <p style="font-weight: bold; text-decoration: underline; margin: 0;">${cfg.namaPimpinan}</p>
+            <p style="margin: 0; font-size: 8.6pt;">${cfg.pangkatPimpinan}</p>
+            <p style="margin: 0; font-size: 8.6pt;">NIP. ${cfg.nipPimpinan}</p>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('modalTitle').innerText = `Pratinjau Kwitansi Induk (${kegiatanLabel} - ${meta.periodeLabel})`;
+      document.getElementById('printArea').innerHTML = printHtml;
+      document.getElementById('printModal').classList.remove('hidden');
+    }
+
     function previewBkuPrint() {
       const cfg = getCfg();
       const tempatTtd = getTempatTtd();
@@ -5665,6 +6079,126 @@
       }
     }
 
+    let MP_MODAL_TRANSPORT_MAP = {};
+
+    function normalizeModalDesaKey(raw) {
+      return String(raw || '')
+        .trim()
+        .toLowerCase()
+        .replace(/^di\s+desa\s+/i, '')
+        .replace(/^desa\s+/i, '')
+        .replace(/^kelurahan\s+/i, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function renderModalDesaTransportList() {
+      const box = document.getElementById('mpDesaTransportList');
+      const badge = document.getElementById('mpDesaCountBadge');
+      const q = (document.getElementById('mpDesaSearch')?.value || '').trim().toLowerCase();
+      const keys = Object.keys(MP_MODAL_TRANSPORT_MAP).sort((a, b) => a.localeCompare(b));
+      if (badge) badge.textContent = `${keys.length} desa`;
+      if (!box) return;
+      const filtered = q ? keys.filter(k => k.includes(q)) : keys;
+      if (filtered.length === 0) {
+        box.innerHTML = `<div class="p-3 text-center text-slate-400">${keys.length === 0 ? 'Belum ada desa transport. Klik "Muat Desa dari Master" atau tambah desa di atas.' : 'Tidak ada desa yang cocok dengan pencarian.'}</div>`;
+        return;
+      }
+      box.innerHTML = filtered.map(k => {
+        const safeKey = k.replace(/"/g, '&quot;');
+        const val = Number(MP_MODAL_TRANSPORT_MAP[k]) || 0;
+        return `
+          <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 hover:bg-slate-50">
+            <span class="font-semibold text-slate-700 capitalize truncate flex-1">${k}</span>
+            <input type="number" min="0" value="${val}" data-desa="${safeKey}" oninput="MP_MODAL_TRANSPORT_MAP[this.dataset.desa] = Number(this.value) || 0" class="w-28 text-xs border border-slate-300 rounded px-2 py-1 text-right font-mono">
+            <button type="button" data-desa="${safeKey}" onclick="removeDesaTransportRow(this.dataset.desa)" class="px-2 py-1 bg-red-100 hover:bg-red-200 text-red-700 rounded text-[11px] font-bold" title="Hapus Desa">&times;</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function addSingleDesaTransportRow() {
+      const namaEl = document.getElementById('mpNewDesaNama');
+      const tarifEl = document.getElementById('mpNewDesaTarif');
+      const key = normalizeModalDesaKey(namaEl?.value || '');
+      if (!key) { alert('Masukkan nama desa terlebih dahulu.'); return; }
+      MP_MODAL_TRANSPORT_MAP[key] = Number(tarifEl?.value) || 0;
+      if (namaEl) namaEl.value = '';
+      if (tarifEl) tarifEl.value = '';
+      renderModalDesaTransportList();
+    }
+
+    function removeDesaTransportRow(desaKey) {
+      delete MP_MODAL_TRANSPORT_MAP[desaKey];
+      renderModalDesaTransportList();
+    }
+
+    function toggleBulkDesaBox() {
+      document.getElementById('mpBulkDesaBox')?.classList.toggle('hidden');
+    }
+
+    function applyBulkDesaPaste() {
+      const ta = document.getElementById('mpBulkDesaTextarea');
+      const lines = String(ta?.value || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      if (!lines.length) { alert('Tempel minimal 1 nama desa.'); return; }
+      let added = 0;
+      lines.forEach(line => {
+        const sep = line.includes(';') ? ';' : (line.includes('\t') ? '\t' : (line.includes(',') ? ',' : ''));
+        let rawName = line;
+        let rawTarif = 0;
+        if (sep) {
+          const parts = line.split(sep);
+          rawName = parts[0] || '';
+          rawTarif = Number(String(parts[1] || '0').replace(/[^0-9.-]/g, '')) || 0;
+        }
+        const key = normalizeModalDesaKey(rawName);
+        if (key) {
+          MP_MODAL_TRANSPORT_MAP[key] = rawTarif;
+          added++;
+        }
+      });
+      if (ta) ta.value = '';
+      document.getElementById('mpBulkDesaBox')?.classList.add('hidden');
+      renderModalDesaTransportList();
+      alert(`${added} desa ditambahkan ke daftar transport pegawai ini.`);
+    }
+
+    function collectAllKnownDesaKeys() {
+      const set = new Set();
+      (MASTER_RAW_LISTS.pegawaiRows || []).forEach(p => {
+        Object.keys(p.transport_desa || {}).forEach(k => {
+          const nk = normalizeModalDesaKey(k);
+          if (nk) set.add(nk);
+        });
+      });
+      (MASTER_RAW_LISTS.kegiatanRows || []).forEach(k => {
+        const nk = normalizeModalDesaKey(k.desa_lokasi_tujuan || '');
+        if (nk) set.add(nk);
+      });
+      (MASTER_RAW_LISTS.pejabatRows || []).forEach(pj => {
+        const nk = normalizeModalDesaKey(pj.nama_desa || '');
+        if (nk) set.add(nk);
+      });
+      return Array.from(set).sort((a, b) => a.localeCompare(b));
+    }
+
+    function loadDesaFromMasterIntoModal() {
+      const allDesa = collectAllKnownDesaKeys();
+      if (!allDesa.length) {
+        alert('Belum ada daftar desa di Master Kegiatan, Pejabat, atau Pegawai.');
+        return;
+      }
+      let added = 0;
+      allDesa.forEach(d => {
+        if (MP_MODAL_TRANSPORT_MAP[d] === undefined) {
+          MP_MODAL_TRANSPORT_MAP[d] = 0;
+          added++;
+        }
+      });
+      renderModalDesaTransportList();
+      alert(`Dimuat ${allDesa.length} desa dari Master (${added} desa baru ditambahkan).`);
+    }
+
     function renderMasterPegawaiTable() {
       const tbody = document.getElementById('tbodyMasterPegawai');
       if (!tbody) return;
@@ -5676,7 +6210,7 @@
       });
       tbody.innerHTML = '';
       if (list.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-6 text-center text-slate-400">Belum ada data master pegawai.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="8" class="px-4 py-6 text-center text-slate-400">Belum ada data master pegawai.</td></tr>`;
         return;
       }
       list.forEach((r, idx) => {
@@ -5684,6 +6218,7 @@
         const badge = st === 'AKTIF'
           ? '<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[10px]">AKTIF</span>'
           : '<span class="px-2 py-0.5 rounded bg-slate-200 text-slate-600 font-bold text-[10px]">NONAKTIF</span>';
+        const desaCount = Object.keys(r.transport_desa || {}).length;
         const safeId = String(r._id || '').replace(/'/g, "\'");
         tbody.innerHTML += `
           <tr class="hover:bg-slate-50">
@@ -5692,6 +6227,7 @@
             <td class="px-3 py-2 border border-slate-200 font-mono text-[11px]">${r.nip || '-'}</td>
             <td class="px-3 py-2 border border-slate-200">${r.pangkat || '-'}</td>
             <td class="px-3 py-2 border border-slate-200">${r.jabatan || '-'}</td>
+            <td class="px-3 py-2 border border-slate-200 text-center"><span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-bold text-[10px]">${desaCount} desa</span></td>
             <td class="px-3 py-2 border border-slate-200 text-center">${badge}</td>
             <td class="px-3 py-2 border border-slate-200 text-center whitespace-nowrap space-x-1">
               <button onclick="openMasterPegawaiModal('${safeId}')" class="px-2 py-1 bg-amber-500 hover:bg-amber-600 text-white rounded text-[11px] font-semibold">Edit</button>
@@ -5708,6 +6244,10 @@
       document.getElementById('mpEditMode').value = isEdit ? '1' : '0';
       document.getElementById('mpOriginalId').value = editId || '';
       document.getElementById('modalMasterPegawaiTitle').innerHTML = `<i class="fa-solid fa-user-plus text-blue-600 mr-2"></i> ${isEdit ? 'Edit Master Pegawai' : 'Tambah Master Pegawai'}`;
+      document.getElementById('mpBulkDesaBox')?.classList.add('hidden');
+      if (document.getElementById('mpDesaSearch')) document.getElementById('mpDesaSearch').value = '';
+      MP_MODAL_TRANSPORT_MAP = {};
+
       if (isEdit) {
         const found = (MASTER_RAW_LISTS.pegawaiRows || []).find(x => String(x._id) === String(editId));
         if (found) {
@@ -5716,10 +6256,25 @@
           document.getElementById('mpPangkat').value = found.pangkat || '';
           document.getElementById('mpJabatan').value = found.jabatan || '';
           document.getElementById('mpStatus').value = String(found.status || 'AKTIF').toUpperCase();
+          document.getElementById('mpUangPenginapan').value = found.uang_penginapan ?? 150000;
+          document.getElementById('mpUangSaku').value = found.uang_saku ?? 40000;
+          document.getElementById('mpUangMakan').value = found.uang_makan ?? 35000;
+          document.getElementById('mpAngkutanSetempat').value = found.angkutan_setempat ?? 37000;
+          const tMap = found.transport_desa || {};
+          Object.keys(tMap).forEach(k => {
+            const nk = normalizeModalDesaKey(k);
+            if (nk) MP_MODAL_TRANSPORT_MAP[nk] = Number(tMap[k]) || 0;
+          });
         }
       } else {
         document.getElementById('mpStatus').value = 'AKTIF';
+        document.getElementById('mpUangPenginapan').value = 150000;
+        document.getElementById('mpUangSaku').value = 40000;
+        document.getElementById('mpUangMakan').value = 35000;
+        document.getElementById('mpAngkutanSetempat').value = 37000;
+        collectAllKnownDesaKeys().forEach(k => { MP_MODAL_TRANSPORT_MAP[k] = 0; });
       }
+      renderModalDesaTransportList();
       document.getElementById('modalMasterPegawai').classList.remove('hidden');
     }
 
@@ -5733,6 +6288,7 @@
       if (btn) btn.disabled = true;
       const isEdit = document.getElementById('mpEditMode').value === '1';
       const origId = document.getElementById('mpOriginalId').value.trim();
+      const applyAll = Boolean(document.getElementById('mpApplyTransportToAll')?.checked);
       const payload = {
         isEdit,
         originalId: origId,
@@ -5740,13 +6296,18 @@
         nip: document.getElementById('mpNip').value.trim(),
         pangkat: document.getElementById('mpPangkat').value.trim(),
         jabatan: document.getElementById('mpJabatan').value.trim(),
-        status: document.getElementById('mpStatus').value
+        status: document.getElementById('mpStatus').value,
+        uang_penginapan: Number(document.getElementById('mpUangPenginapan')?.value) || 0,
+        uang_saku: Number(document.getElementById('mpUangSaku')?.value) || 0,
+        uang_makan: Number(document.getElementById('mpUangMakan')?.value) || 0,
+        angkutan_setempat: Number(document.getElementById('mpAngkutanSetempat')?.value) || 0,
+        transport_desa: { ...MP_MODAL_TRANSPORT_MAP }
       };
       try {
         const resp = await fetch(`${API_BASE_URL}/api/master/pegawai/upsert`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ item: payload })
+          body: JSON.stringify({ item: payload, applyTransportToAll: applyAll })
         });
         const res = await resp.json();
         if (res && res.success) {
@@ -5762,6 +6323,193 @@
       } finally {
         if (btn) btn.disabled = false;
       }
+    }
+
+    // --- MULTI-ROW BULK ADD: KEGIATAN & PEGAWAI ---
+    function openBulkKegiatanModal() {
+      const tbody = document.getElementById('tbodyBulkKegiatan');
+      if (tbody) tbody.innerHTML = '';
+      for (let i = 0; i < 3; i++) addBulkKegiatanRow();
+      document.getElementById('modalBulkKegiatan')?.classList.remove('hidden');
+    }
+    function closeBulkKegiatanModal() {
+      document.getElementById('modalBulkKegiatan')?.classList.add('hidden');
+    }
+    function addBulkKegiatanRow() {
+      const tbody = document.getElementById('tbodyBulkKegiatan');
+      if (!tbody) return;
+      const autoId = 'LOK-' + (Date.now() + tbody.children.length);
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td class="p-1.5 border border-slate-200"><input type="text" class="bk-id w-full text-xs border rounded p-1 font-mono" value="${autoId}"></td>
+        <td class="p-1.5 border border-slate-200"><input type="text" class="bk-nama w-full text-xs border rounded p-1" placeholder="Nama kegiatan..."></td>
+        <td class="p-1.5 border border-slate-200"><input type="text" class="bk-tempat w-full text-xs border rounded p-1" placeholder="Tempat kegiatan..."></td>
+        <td class="p-1.5 border border-slate-200"><input type="text" class="bk-desa w-full text-xs border rounded p-1" placeholder="di Desa ..."></td>
+        <td class="p-1.5 border border-slate-200">
+          <select class="bk-status w-full text-xs border rounded p-1 bg-white">
+            <option value="AKTIF">AKTIF</option>
+            <option value="NONAKTIF">NONAKTIF</option>
+          </select>
+        </td>
+        <td class="p-1.5 border border-slate-200 text-center"><button type="button" onclick="this.closest('tr').remove()" class="text-red-600 font-bold px-2">&times;</button></td>
+      `;
+      tbody.appendChild(tr);
+    }
+    async function submitBulkKegiatanForm() {
+      const rows = Array.from(document.querySelectorAll('#tbodyBulkKegiatan tr'));
+      const items = rows.map(tr => ({
+        id_lokasi: tr.querySelector('.bk-id')?.value.trim(),
+        nama_kegiatan: tr.querySelector('.bk-nama')?.value.trim(),
+        tempat_kegiatan: tr.querySelector('.bk-tempat')?.value.trim(),
+        desa_lokasi_tujuan: tr.querySelector('.bk-desa')?.value.trim(),
+        status: tr.querySelector('.bk-status')?.value || 'AKTIF'
+      })).filter(x => x.nama_kegiatan && x.tempat_kegiatan);
+      if (!items.length) { alert('Isi minimal 1 baris (Nama Kegiatan & Tempat Kegiatan wajib diisi).'); return; }
+      const btn = document.getElementById('btnSaveBulkKegiatan');
+      if (btn) btn.disabled = true;
+      try {
+        const resp = await fetch(`${API_BASE_URL}/api/master/kegiatan/upsert`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ items })
+        });
+        const res = await resp.json();
+        if (res && res.success) {
+          closeBulkKegiatanModal();
+          await loadMasterRawListsFromD1();
+          await loadInitialDataFromD1();
+          alert(res.message || `${items.length} kegiatan berhasil disimpan!`);
+        } else {
+          alert(res?.message || 'Gagal menyimpan data.');
+        }
+      } catch (err) {
+        alert('Gagal sinkron ke Worker: ' + err);
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    function openBulkPegawaiModal() {
+      const tbody = document.getElementById('tbodyBulkPegawai');
+      if (tbody) tbody.innerHTML = '';
+      for (let i = 0; i < 3; i++) addBulkPegawaiRow();
+      document.getElementById('modalBulkPegawai')?.classList.remove('hidden');
+    }
+    function closeBulkPegawaiModal() {
+      document.getElementById('modalBulkPegawai')?.classList.add('hidden');
+    }
+    function addBulkPegawaiRow() {
+      const tbody = document.getElementById('tbodyBulkPegawai');
+      if (!tbody) return;
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td class="p-1.5 border border-slate-200"><input type="text" class="bp-nama w-full text-xs border rounded p-1" placeholder="Nama lengkap & gelar..."></td>
+        <td class="p-1.5 border border-slate-200"><input type="text" class="bp-nip w-full text-xs border rounded p-1 font-mono" placeholder="NIP / -"></td>
+        <td class="p-1.5 border border-slate-200"><input type="text" class="bp-pangkat w-full text-xs border rounded p-1" placeholder="Pangkat / Gol..."></td>
+        <td class="p-1.5 border border-slate-200"><input type="text" class="bp-jabatan w-full text-xs border rounded p-1" placeholder="Jabatan..."></td>
+        <td class="p-1.5 border border-slate-200">
+          <select class="bp-status w-full text-xs border rounded p-1 bg-white">
+            <option value="AKTIF">AKTIF</option>
+            <option value="NONAKTIF">NONAKTIF</option>
+          </select>
+        </td>
+        <td class="p-1.5 border border-slate-200 text-center"><button type="button" onclick="this.closest('tr').remove()" class="text-red-600 font-bold px-2">&times;</button></td>
+      `;
+      tbody.appendChild(tr);
+    }
+    async function submitBulkPegawaiForm() {
+      const rows = Array.from(document.querySelectorAll('#tbodyBulkPegawai tr'));
+      const knownDesa = {};
+      collectAllKnownDesaKeys().forEach(k => { knownDesa[k] = 0; });
+      const items = rows.map(tr => ({
+        nama: tr.querySelector('.bp-nama')?.value.trim(),
+        nip: tr.querySelector('.bp-nip')?.value.trim() || '-',
+        pangkat: tr.querySelector('.bp-pangkat')?.value.trim() || '-',
+        jabatan: tr.querySelector('.bp-jabatan')?.value.trim() || '-',
+        status: tr.querySelector('.bp-status')?.value || 'AKTIF',
+        transport_desa: knownDesa
+      })).filter(x => x.nama);
+      if (!items.length) { alert('Isi minimal 1 nama pegawai.'); return; }
+      const btn = document.getElementById('btnSaveBulkPegawai');
+      if (btn) btn.disabled = true;
+      try {
+        const resp = await fetch(`${API_BASE_URL}/api/master/pegawai/upsert`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ items })
+        });
+        const res = await resp.json();
+        if (res && res.success) {
+          closeBulkPegawaiModal();
+          await loadMasterRawListsFromD1();
+          await loadInitialDataFromD1();
+          alert(res.message || `${items.length} pegawai berhasil disimpan!`);
+        } else {
+          alert(res?.message || 'Gagal menyimpan data.');
+        }
+      } catch (err) {
+        alert('Gagal sinkron ke Worker: ' + err);
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    function exportMasterCsv(type) {
+      const esc = (v) => {
+        const s = String(v ?? '').replace(/\r?\n/g, ' ');
+        return (s.includes(';') || s.includes('"')) ? `"${s.replace(/"/g, '""')}"` : s;
+      };
+      let csvLines = [];
+      let filename = 'export_master.csv';
+
+      if (type === 'MASTER_KEGIATAN') {
+        filename = 'export_MASTER_KEGIATAN.csv';
+        csvLines.push('ID_LOKASI;NAMA_KEGIATAN;TEMPAT_KEGIATAN;DESA_LOKASI_TUJUAN;STATUS');
+        (MASTER_RAW_LISTS.kegiatanRows || []).forEach(r => {
+          csvLines.push([r.id_lokasi, r.nama_kegiatan, r.tempat_kegiatan, r.desa_lokasi_tujuan, r.status || 'AKTIF'].map(esc).join(';'));
+        });
+      } else if (type === 'MASTER_PEGAWAI') {
+        filename = 'export_MASTER_PEGAWAI.csv';
+        const allDesa = collectAllKnownDesaKeys();
+        const headers = [
+          'ID_PEGAWAI', 'NAMA', 'JABATAN', 'NIP', 'PANGKAT GOLONGAN',
+          'UANG_PENGINAPAN', 'UANG_SAKU', 'UANG_MAKAN', 'ANGKUTAN_SETEMPAT', 'STATUS',
+          ...allDesa
+        ];
+        csvLines.push(headers.map(esc).join(';'));
+        (MASTER_RAW_LISTS.pegawaiRows || []).forEach(r => {
+          const tMap = r.transport_desa || {};
+          const row = [
+            r._id, r.nama, r.jabatan, r.nip, r.pangkat,
+            r.uang_penginapan ?? 150000, r.uang_saku ?? 40000, r.uang_makan ?? 35000, r.angkutan_setempat ?? 37000,
+            r.status || 'AKTIF',
+            ...allDesa.map(d => Number(tMap[d]) || 0)
+          ];
+          csvLines.push(row.map(esc).join(';'));
+        });
+      } else if (type === 'MASTER_PEJABAT') {
+        filename = 'export_MASTER_PEJABAT.csv';
+        csvLines.push('ID-PEJABAT;NAMA TEMPAT KEGIATAN;NAMA DESA;NAMA PEJABAT;NIP;JABATAN;STATUS');
+        (MASTER_RAW_LISTS.pejabatRows || []).forEach(r => {
+          csvLines.push([r.id_pejabat, r.nama_tempat_kegiatan, r.nama_desa, r.nama_pejabat, r.nip, r.jabatan, r.status || 'AKTIF'].map(esc).join(';'));
+        });
+      }
+
+      if (csvLines.length <= 1) {
+        alert('Belum ada data untuk diekspor.');
+        return;
+      }
+      const blob = new Blob(['\uFEFF' + csvLines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => {
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }, 200);
     }
 
     async function deleteMasterPegawaiItem(idVal) {
