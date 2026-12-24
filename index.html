@@ -642,6 +642,7 @@
               <tr>
                 <th rowspan="2" class="px-2.5 py-2 border border-slate-500 min-w-[140px]">KODE REKENING</th>
                 <th rowspan="2" class="px-3 py-2 border border-slate-500 min-w-[230px]">URAIAN BELANJA (RBA BLUD)</th>
+                <th rowspan="2" class="px-2 py-2 border border-slate-500 text-center">KATEGORI</th>
                 <th rowspan="2" class="px-2.5 py-2 border border-slate-500 text-right bg-blue-900">PAGU (Rp)</th>
                 <th colspan="12" class="px-2 py-1.5 border border-slate-500 text-center bg-sky-800">BULAN (1 - 12)</th>
                 <th rowspan="2" class="px-2.5 py-2 border border-slate-500 text-right bg-blue-900">REALISASI</th>
@@ -5602,7 +5603,7 @@
       if (!tbody || !tfoot) return;
       const blnFilter = document.getElementById(`filterBulan_${jenis}`)?.value || '';
       let rows = getMonFilteredRows(jenis);
-      if (jenis === 'MENU_BOK') {
+      if (jenis === 'MENU_BOK' || jenis === 'BLUD_RBA') {
         const menuOrderMap = new Map();
         rows.forEach((r, i) => {
           const mk = String(r.menu || '').trim().toLowerCase();
@@ -5613,8 +5614,8 @@
           const mb = String(b.menu || '').trim().toLowerCase();
           const na = String(a.noUrut || '');
           const nb = String(b.noUrut || '');
-          const ga = parseInt(na, 10) || (menuOrderMap.get(ma) ?? 999);
-          const gb = parseInt(nb, 10) || (menuOrderMap.get(mb) ?? 999);
+          const ga = parseFloat(na) || (menuOrderMap.get(ma) ?? 999);
+          const gb = parseFloat(nb) || (menuOrderMap.get(mb) ?? 999);
           if (ga !== gb) return ga - gb;
           if (ma !== mb) return ma.localeCompare(mb);
           return na.localeCompare(nb, undefined, { numeric: true });
@@ -5733,6 +5734,27 @@
           sumPph23 += tax.pph23;
           sumBpjs1 += tax.bpjs1;
           sumBpjs4 += tax.bpjs4;
+
+          if (jenis === 'BLUD_RBA') {
+            const bludGroupRaw = String(item.menu || '').trim();
+            const bludGroupKey = bludGroupRaw.toLowerCase();
+            if (bludGroupRaw && bludGroupKey !== lastMenuKey) {
+              lastMenuKey = bludGroupKey;
+              const groupTotal = rows
+                .filter(r => String(r.menu || '').trim().toLowerCase() === bludGroupKey)
+                .reduce((acc, r) => acc + getMonPaguItem('BLUD_RBA', r).pagu, 0);
+              const groupKode = item.kode || '';
+              tbody.innerHTML += `
+                <tr class="bg-emerald-100/80 border-t-2 border-emerald-400">
+                  <td class="px-2.5 py-2 border border-slate-300 font-mono text-[11px] font-black text-emerald-950">${groupKode}</td>
+                  <td colspan="2" class="px-3 py-2 border border-slate-300 font-black text-emerald-950 uppercase text-[11.5px] tracking-wide">${bludGroupRaw}</td>
+                  <td class="px-2.5 py-2 border border-slate-300 text-right font-mono font-black text-emerald-950 bg-emerald-200/70">${formatRpMon(groupTotal)}</td>
+                  <td colspan="22" class="px-2 py-2 border border-slate-300 bg-emerald-50/70"></td>
+                </tr>
+              `;
+            }
+          }
+
           tbody.innerHTML += `
             <tr class="hover:bg-slate-50">
               <td class="px-2.5 py-1.5 border border-slate-300 font-mono text-[11px] font-semibold">${item.kode || '-'}</td>
