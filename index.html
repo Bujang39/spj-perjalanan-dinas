@@ -5601,7 +5601,25 @@
       const tfoot = document.getElementById(`tfoot_${jenis}`);
       if (!tbody || !tfoot) return;
       const blnFilter = document.getElementById(`filterBulan_${jenis}`)?.value || '';
-      const rows = getMonFilteredRows(jenis);
+      let rows = getMonFilteredRows(jenis);
+      if (jenis === 'MENU_BOK') {
+        const menuOrderMap = new Map();
+        rows.forEach((r, i) => {
+          const mk = String(r.menu || '').trim().toLowerCase();
+          if (mk && !menuOrderMap.has(mk)) menuOrderMap.set(mk, i);
+        });
+        rows = [...rows].sort((a, b) => {
+          const ma = String(a.menu || '').trim().toLowerCase();
+          const mb = String(b.menu || '').trim().toLowerCase();
+          const na = String(a.noUrut || '');
+          const nb = String(b.noUrut || '');
+          const ga = parseInt(na, 10) || (menuOrderMap.get(ma) ?? 999);
+          const gb = parseInt(nb, 10) || (menuOrderMap.get(mb) ?? 999);
+          if (ga !== gb) return ga - gb;
+          if (ma !== mb) return ma.localeCompare(mb);
+          return na.localeCompare(nb, undefined, { numeric: true });
+        });
+      }
       const colSpanEmpty = jenis === 'MENU_BOK' ? 27 : 26;
       tbody.innerHTML = '';
       if (rows.length === 0) {
@@ -5619,6 +5637,8 @@
       let sumBulan = new Array(12).fill(0);
       let sumRealisasi = 0, sumSisa = 0;
       let sumPpn = 0, sumPph21 = 0, sumPph22 = 0, sumPph23 = 0, sumBpjs1 = 0, sumBpjs4 = 0;
+      let lastMenuKey = '__INIT__';
+      let menuGroupCounter = 0;
       rows.forEach((item, idx) => {
         const blnArr = getMonBulanArray(item);
         const realisasiRow = blnFilter
@@ -5653,14 +5673,34 @@
           sumBbmLainnya += p.bbmLainnya;
           sumTotalPagu += p.totalPagu;
           sumSisa += sisaRow;
+
+          const menuRaw = String(item.menu || '').trim();
+          const menuKey = menuRaw.toLowerCase();
+          if (menuRaw && menuKey !== lastMenuKey) {
+            menuGroupCounter++;
+            lastMenuKey = menuKey;
+            const groupTotal = rows
+              .filter(r => String(r.menu || '').trim().toLowerCase() === menuKey)
+              .reduce((acc, r) => acc + getMonPaguItem('MENU_BOK', r).totalPagu, 0);
+            tbody.innerHTML += `
+              <tr class="bg-emerald-100/80 border-t-2 border-emerald-400">
+                <td class="px-2 py-2 border border-slate-300 text-center font-black text-emerald-950">${menuGroupCounter}</td>
+                <td colspan="9" class="px-3 py-2 border border-slate-300 font-black text-emerald-950 uppercase text-[11.5px] tracking-wide">${menuRaw}</td>
+                <td class="px-2 py-2 border border-slate-300 text-right font-mono font-black text-emerald-950 bg-emerald-200/70">${formatRpMon(groupTotal)}</td>
+                <td colspan="16" class="px-2 py-2 border border-slate-300 bg-emerald-50/70"></td>
+              </tr>
+            `;
+          }
+
           const subLine = item.submenuKomponen
-            ? `<div class="text-[10.5px] font-semibold text-sky-800">${item.submenuKomponen}</div>`
+            ? `<div class="font-semibold text-slate-800">${item.submenuKomponen}</div>`
             : '';
-          const judulGabung = `
-            ${item.menu ? `<div class="text-[10px] font-bold text-blue-800 uppercase">${item.menu}</div>` : ''}
-            ${subLine}
-            <div class="font-semibold text-slate-800">${item.uraian || '-'}</div>
-          `;
+          const uraianLine = item.uraian
+            ? `<div class="text-[11px] text-slate-600">${item.uraian}</div>`
+            : '';
+          const judulGabung = (subLine || uraianLine)
+            ? `${subLine}${uraianLine}`
+            : `<div class="font-semibold text-slate-800">-</div>`;
           tbody.innerHTML += `
             <tr class="hover:bg-slate-50">
               <td class="px-2 py-1.5 border border-slate-300 text-center font-semibold">${item.noUrut || (idx + 1)}</td>
