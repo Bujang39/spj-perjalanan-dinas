@@ -55,8 +55,54 @@
       .no-print { display: none !important; }
     }
   </style>
+  <style id="viewerReadOnlyStyle">
+    /* Mode Lihat (Staf / Bukan Admin): Semua menu sidebar tampil, seluruh tombol edit/tambah/hapus/upload disembunyikan */
+    body.viewer-readonly-mode .admin-only-control,
+    body.viewer-readonly-mode button[onclick*="openLogoConfigModal"],
+    body.viewer-readonly-mode button[onclick*="openEditSuratTugas"],
+    body.viewer-readonly-mode button[onclick*="konfirmasiHapus"],
+    body.viewer-readonly-mode button[onclick*="openLaporanModal"],
+    body.viewer-readonly-mode button[onclick*="openMonModal"],
+    body.viewer-readonly-mode button[onclick*="hapusMonItem"],
+    body.viewer-readonly-mode button[onclick*="openBulkKegiatanModal"],
+    body.viewer-readonly-mode button[onclick*="openMasterKegiatanModal"],
+    body.viewer-readonly-mode button[onclick*="deleteMasterKegiatanItem"],
+    body.viewer-readonly-mode button[onclick*="openBulkPegawaiModal"],
+    body.viewer-readonly-mode button[onclick*="openMasterPegawaiModal"],
+    body.viewer-readonly-mode button[onclick*="deleteMasterPegawaiItem"],
+    body.viewer-readonly-mode button[onclick*="openMasterPejabatModal"],
+    body.viewer-readonly-mode button[onclick*="deleteMasterPejabatItem"],
+    body.viewer-readonly-mode button[onclick*="editMasterAdminRow"],
+    body.viewer-readonly-mode button[onclick*="deleteMasterAdminRow"],
+    body.viewer-readonly-mode button[onclick*="resetMasterAdminForm"],
+    body.viewer-readonly-mode button[onclick*="executeMasterCsvImport"],
+    body.viewer-readonly-mode button[onclick*="openBokMenuManagerModal"],
+    body.viewer-readonly-mode button[onclick*="openBokPoaRowModal"],
+    body.viewer-readonly-mode button[onclick*="openBokMultiRowModal"],
+    body.viewer-readonly-mode button[onclick*="openBokExcelUploadModal"],
+    body.viewer-readonly-mode button[onclick*="downloadBokPoaExcelTemplate"],
+    body.viewer-readonly-mode button[onclick*="openBokCopyMonthModal"],
+    body.viewer-readonly-mode button[onclick*="deleteSelectedBokPoaRows"],
+    body.viewer-readonly-mode button[onclick*="duplicateBokPoaRow"],
+    body.viewer-readonly-mode button[onclick*="deleteSingleBokPoaRow"],
+    body.viewer-readonly-mode #panelImportMasterCsv,
+    body.viewer-readonly-mode #formCutiIzin,
+    body.viewer-readonly-mode #formMasterAdminTab,
+    body.viewer-readonly-mode #btnSaveBokSptjm,
+    body.viewer-readonly-mode #btnSubmitForm,
+    body.viewer-readonly-mode #bokCheckAllMonth,
+    body.viewer-readonly-mode #tbodyBokPoa input[type="checkbox"] {
+      display: none !important;
+    }
+    body.viewer-readonly-mode .viewer-only-notice {
+      display: flex !important;
+    }
+    body:not(.viewer-readonly-mode) .viewer-only-notice {
+      display: none !important;
+    }
+  </style>
 </head>
-<body class="bg-slate-50 text-slate-800 antialiased font-sans min-h-screen flex flex-col">
+<body class="bg-slate-50 text-slate-800 antialiased font-sans min-h-screen flex flex-col viewer-readonly-mode">
 
   <!-- NAVBAR ATAS -->
   <header class="bg-gradient-to-r from-blue-950 via-blue-800 to-sky-700 text-white shadow-lg border-b border-blue-400/30 sticky top-0 z-30 no-print">
@@ -154,13 +200,13 @@
 
         <div id="sidebarAdminGroup" class="space-y-1 pt-2 border-t border-white/10">
           <p class="px-3 py-1 text-[10px] font-extrabold uppercase tracking-widest text-sky-300/80">Administrasi & Master</p>
-          <button onclick="switchTab('masterData'); closeSidebarDrawer();" id="btnTabMasterData" class="hidden w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold transition text-slate-200 hover:bg-white/10 hover:text-white">
+          <button onclick="switchTab('masterData'); closeSidebarDrawer();" id="btnTabMasterData" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold transition text-slate-200 hover:bg-white/10 hover:text-white">
             <i class="fa-solid fa-database w-4 text-center"></i> <span>Data Master</span>
           </button>
-          <button onclick="openCutiIzinModal(); closeSidebarDrawer();" id="btnTabCuti" class="hidden w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-bold transition text-amber-100 hover:bg-amber-500 bg-amber-600/90 shadow mt-1">
+          <button onclick="openCutiIzinModal(); closeSidebarDrawer();" id="btnTabCuti" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-bold transition text-amber-100 hover:bg-amber-500 bg-amber-600/90 shadow mt-1">
             <i class="fa-solid fa-calendar-minus w-4 text-center"></i> <span>+ Cuti / Izin</span>
           </button>
-          <button onclick="openCreateFormTab(); closeSidebarDrawer();" id="btnTabForm" class="hidden w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-bold transition text-white hover:bg-sky-600 bg-sky-700/90 shadow mt-1">
+          <button onclick="openCreateFormTab(); closeSidebarDrawer();" id="btnTabForm" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-bold transition text-white hover:bg-sky-600 bg-sky-700/90 shadow mt-1">
             <i class="fa-solid fa-plus-circle w-4 text-center"></i> <span>+ Buat SPT</span>
           </button>
         </div>
@@ -179,6 +225,16 @@
 
     <!-- KONTEN UTAMA -->
     <main class="w-full flex-1 min-w-0 px-3 sm:px-5 lg:px-7 py-5 no-print">
+      <!-- INFO MODE LIHAT (NON-ADMIN) -->
+      <div class="viewer-only-notice mb-4 px-3.5 py-2.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 text-xs flex-wrap items-center justify-between gap-2 shadow-sm">
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-eye text-amber-600"></i>
+          <span><b>Mode Lihat (Staf / Viewer):</b> Seluruh menu tersedia untuk dilihat &amp; dicetak. Tombol tambah, edit, upload, dan hapus dikunci sampai Anda Login Admin.</span>
+        </div>
+        <button type="button" onclick="openAdminAuthModal()" class="px-3 py-1 rounded-lg bg-blue-800 hover:bg-blue-900 text-white font-bold text-[11px] shadow transition">
+          <i class="fa-solid fa-key mr-1"></i> Login Admin
+        </button>
+      </div>
 
     <!-- TAB DASHBOARD -->
     <div id="tabDashboard" class="space-y-5">
@@ -704,7 +760,7 @@
     <div id="tabMasterData" class="hidden space-y-5">
       <div class="bg-white p-4 sm:p-5 rounded-xl border border-slate-200 shadow-sm space-y-4">
         <!-- PANEL IMPORT CSV & DOWNLOAD TEMPLATE MASTER -->
-        <div class="bg-blue-50/70 border border-blue-200 rounded-xl p-4 space-y-3">
+        <div id="panelImportMasterCsv" class="admin-only-control bg-blue-50/70 border border-blue-200 rounded-xl p-4 space-y-3">
           <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2">
             <div>
               <h3 class="text-xs sm:text-sm font-bold text-blue-950 flex items-center">
@@ -1464,6 +1520,9 @@
           <i class="fa-solid fa-calendar-minus text-amber-600 mr-2"></i> Input & Daftar Cuti / Izin Pegawai
         </h3>
         <button onclick="closeCutiIzinModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <div class="viewer-only-notice px-3 py-2 rounded-xl bg-sky-50 border border-sky-200 text-sky-950 text-xs items-center justify-between gap-2">
+        <span><i class="fa-solid fa-circle-info text-sky-600 mr-1.5"></i> <b>Mode Lihat:</b> Menampilkan daftar pegawai yang sedang cuti/izin. Login Admin untuk menambah atau menghapus data cuti.</span>
       </div>
       <form id="formCutiIzin" onsubmit="handleCutiIzinSubmit(event)" class="bg-amber-50/70 p-4 rounded-xl border border-amber-200 space-y-3">
         <p class="text-xs text-amber-900">
@@ -2249,11 +2308,7 @@
       SESSION_ADMIN_PASS = '';
       closeAdminAuthModal();
       updateUserRoleUI();
-      if (typeof switchTab === 'function') {
-        const formVisible = !document.getElementById('tabForm')?.classList.contains('hidden');
-        const masterVisible = !document.getElementById('tabMasterData')?.classList.contains('hidden');
-        if (formVisible || masterVisible) switchTab('dashboard');
-      }
+      if (typeof syncViewerReadOnlyMode === 'function') syncViewerReadOnlyMode();
       if (typeof applyFilters === 'function') applyFilters();
     }
 
@@ -2905,14 +2960,16 @@
       const btnSuperAdm = document.getElementById('btnOpenSuperadminMaster');
       const btnLogoutAdm = document.getElementById('btnLogoutAdmin');
       const btnModalLogoutAdm = document.getElementById('btnModalLogoutAdmin');
+      // Semua menu sidebar selalu tampil baik di Mode Admin maupun Mode Lihat (Viewer)
+      if (adminGroup) adminGroup.classList.remove('hidden');
+      if (btnTabForm) btnTabForm.classList.remove('hidden');
+      if (btnTabCuti) btnTabCuti.classList.remove('hidden');
+      if (btnTabMaster) btnTabMaster.classList.remove('hidden');
+
       if (APP_DATA.isAdmin) {
         badgeIcon.className = "fa-solid fa-user-shield text-amber-300";
         const roleLabel = APP_DATA.currentAdminRole === 'SUPERADMIN' ? "Login Superadmin" : "Login Admin";
         badgeText.innerText = `${roleLabel}: ${APP_DATA.currentUserEmail || 'Aktif'}`;
-        if (adminGroup) adminGroup.classList.remove('hidden');
-        btnTabForm.classList.remove('hidden');
-        if (btnTabCuti) btnTabCuti.classList.remove('hidden');
-        if (btnTabMaster) btnTabMaster.classList.remove('hidden');
         if (btnLogoutAdm) btnLogoutAdm.classList.remove('hidden');
         if (btnModalLogoutAdm) btnModalLogoutAdm.classList.remove('hidden');
         const lblSideAuth = document.getElementById('lblSidebarAuth');
@@ -2926,10 +2983,6 @@
       } else {
         badgeIcon.className = "fa-solid fa-eye text-sky-300";
         badgeText.innerText = "Mode: Staf / Viewer";
-        if (adminGroup) adminGroup.classList.add('hidden');
-        btnTabForm.classList.add('hidden');
-        if (btnTabCuti) btnTabCuti.classList.add('hidden');
-        if (btnTabMaster) btnTabMaster.classList.add('hidden');
         if (btnLogoutAdm) btnLogoutAdm.classList.add('hidden');
         if (btnModalLogoutAdm) btnModalLogoutAdm.classList.add('hidden');
         const lblSideAuth2 = document.getElementById('lblSidebarAuth');
@@ -2938,6 +2991,7 @@
         if (icoSideAuth2) icoSideAuth2.className = 'fa-solid fa-key';
         if (btnSuperAdm) btnSuperAdm.classList.add('hidden');
       }
+      if (typeof syncViewerReadOnlyMode === 'function') syncViewerReadOnlyMode();
       const selAdmin = document.getElementById('selectAdminEmail');
       selAdmin.innerHTML = '';
       const defOpt = document.createElement('option');
@@ -3167,7 +3221,6 @@
     }
 
     function switchTab(tab) {
-      if (tab === 'form' && !APP_DATA.isAdmin) { alert('Akses Ditolak: Khusus Admin!'); return; }
       ['tabDashboard', 'tabMatriks', 'tabBku', 'tabBokModule', 'tabMonMenuBok', 'tabMonDpaBok', 'tabMonBlud', 'tabMasterData', 'tabForm'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.classList.add('hidden');
@@ -3176,18 +3229,10 @@
         const btn = document.getElementById(id);
         if (btn) btn.className = 'w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold transition text-slate-200 hover:bg-white/10 hover:text-white';
       });
-      const adminGroupInSwitch = document.getElementById('sidebarAdminGroup');
-      if (APP_DATA.isAdmin) {
-        if (adminGroupInSwitch) adminGroupInSwitch.classList.remove('hidden');
-        document.getElementById('btnTabForm')?.classList.remove('hidden');
-        document.getElementById('btnTabCuti')?.classList.remove('hidden');
-        document.getElementById('btnTabMasterData')?.classList.remove('hidden');
-      } else {
-        if (adminGroupInSwitch) adminGroupInSwitch.classList.add('hidden');
-        document.getElementById('btnTabForm')?.classList.add('hidden');
-        document.getElementById('btnTabCuti')?.classList.add('hidden');
-        document.getElementById('btnTabMasterData')?.classList.add('hidden');
-      }
+      document.getElementById('sidebarAdminGroup')?.classList.remove('hidden');
+      document.getElementById('btnTabForm')?.classList.remove('hidden');
+      document.getElementById('btnTabCuti')?.classList.remove('hidden');
+      document.getElementById('btnTabMasterData')?.classList.remove('hidden');
       const activeClass = 'w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-bold transition bg-blue-700 text-white shadow';
       if (tab === 'dashboard') {
         document.getElementById('tabDashboard').classList.remove('hidden');
@@ -3221,7 +3266,6 @@
         if (typeof loadMonitoringDataFromServer === 'function') loadMonitoringDataFromServer();
         if (typeof renderMonTable === 'function') renderMonTable('BLUD_RBA');
       } else if (tab === 'masterData') {
-        if (!APP_DATA.isAdmin) { alert('Akses Ditolak: Khusus Admin!'); return; }
         document.getElementById('tabMasterData').classList.remove('hidden');
         document.getElementById('btnTabMasterData').className = activeClass;
         loadMasterRawListsFromD1();
@@ -3238,9 +3282,9 @@
         generateNomorPreview();
         refreshAvailableEmployees();
       }
+      if (typeof syncViewerReadOnlyMode === 'function') syncViewerReadOnlyMode();
     }
     function openCutiIzinModal() {
-      if (!APP_DATA.isAdmin) { alert('Akses Ditolak: Khusus Admin!'); return; }
       const selPeg = document.getElementById('cutiPegawaiId');
       if (selPeg) {
         selPeg.innerHTML = '<option value="">-- Pilih Pegawai --</option>';
@@ -3390,7 +3434,6 @@
       refreshAvailableEmployees();
     }
     function openCreateFormTab() {
-      if (!APP_DATA.isAdmin) { alert('Akses Ditolak: Khusus Admin!'); return; }
       resetFormModeToCreate();
       switchTab('form');
     }
@@ -8670,7 +8713,7 @@
             <td class="px-2 py-1.5 border border-slate-300 text-center font-mono text-[11px]">${pct > 0 ? pct.toFixed(2) + '%' : '-'}</td>
             <td class="px-2 py-1.5 border border-slate-300 text-center whitespace-nowrap">
               <button type="button" onclick="jumpToPoaActivity('${escBokHtml(m.kode_rincian)}')" class="px-2 py-0.5 rounded bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 text-[10.5px] font-bold">
-                ${rowCnt} row &bull; Edit
+                ${rowCnt} row &bull; ${APP_DATA.isAdmin ? 'Edit' : 'Lihat'}
               </button>
             </td>
           </tr>
@@ -11135,6 +11178,131 @@
         }
       }
     }
+  </script>
+
+  <script>
+    // =====================================================================
+    // KONTROL MODE LIHAT (STAF / NON-ADMIN) VS MODE ADMIN
+    // Semua menu sidebar dapat dibuka, namun seluruh aksi tambah/edit/hapus dikunci jika belum Login Admin
+    // =====================================================================
+    function requireAdminWriteAccess() {
+      if (APP_DATA && APP_DATA.isAdmin) return true;
+      alert('Mode Lihat Saja: Anda belum login sebagai Admin. Silakan Login Admin untuk menambah, mengedit, atau menghapus data.');
+      if (typeof openAdminAuthModal === 'function') openAdminAuthModal();
+      return false;
+    }
+
+    function syncViewerReadOnlyMode() {
+      const isAdm = Boolean(APP_DATA && APP_DATA.isAdmin);
+      document.body.classList.toggle('viewer-readonly-mode', !isAdm);
+
+      // Kunci / buka seluruh input form pada Tab Buat SPT (#formSuratTugas) & Form SPTJM (#formBokSptjm)
+      ['formSuratTugas', 'formBokSptjm'].forEach(formId => {
+        const frm = document.getElementById(formId);
+        if (!frm) return;
+        frm.querySelectorAll('input, select, textarea').forEach(el => {
+          // Pertahankan atribut readonly bawaan namun kunci interaksi di Mode Lihat
+          if (!isAdm) {
+            el.disabled = true;
+          } else {
+            // Untuk inputTempat di formSuratTugas, tetap ikuti apakah inputKegiatan sudah dipilih
+            if (el.id === 'inputTempat') {
+              el.disabled = !Boolean(document.getElementById('inputKegiatan')?.value);
+            } else {
+              el.disabled = false;
+            }
+          }
+        });
+      });
+
+      // Segarkan label tombol Realisasi BOK (Edit vs Lihat) bila sudah dimuat
+      if (typeof BOK_STATE !== 'undefined' && BOK_STATE.loaded && typeof renderBokRealisasiTable === 'function') {
+        renderBokRealisasiTable();
+      }
+    }
+
+    // Bungkus seluruh fungsi tulis / ubah / hapus / modal input dengan proteksi Admin
+    (function installAdminWriteGuards() {
+      const writeFunctionNames = [
+        'openLogoConfigModal',
+        'handleLogoFileUpload',
+        'clearSingleLogo',
+        'handleFormSubmit',
+        'openEditSuratTugas',
+        'konfirmasiHapus',
+        'openLaporanModal',
+        'submitLaporan',
+        'handleCutiIzinSubmit',
+        'konfirmasiHapusCuti',
+        'openMonModal',
+        'submitMonitoringForm',
+        'hapusMonItem',
+        'executeMasterCsvImport',
+        'openMasterKegiatanModal',
+        'submitMasterKegiatanForm',
+        'deleteMasterKegiatanItem',
+        'openBulkKegiatanModal',
+        'submitBulkKegiatanForm',
+        'openMasterPegawaiModal',
+        'submitMasterPegawaiForm',
+        'deleteMasterPegawaiItem',
+        'openBulkPegawaiModal',
+        'submitBulkPegawaiForm',
+        'openMasterPejabatModal',
+        'submitMasterPejabatForm',
+        'deleteMasterPejabatItem',
+        'editMasterAdminRow',
+        'submitMasterAdminTabForm',
+        'deleteMasterAdminRow',
+        'openBokMenuManagerModal',
+        'submitBokMenuEdit',
+        'deleteBokMenuRow',
+        'copyBokMenusToNextYear',
+        'openBokPoaRowModal',
+        'submitBokPoaRowForm',
+        'duplicateBokPoaRow',
+        'deleteSingleBokPoaRow',
+        'deleteSelectedBokPoaRows',
+        'openBokMultiRowModal',
+        'submitBokMultiRowForm',
+        'openBokExcelUploadModal',
+        'saveBokImportedRowsToD1',
+        'openBokCopyMonthModal',
+        'executeBokCopyMonth',
+        'saveBokSptjmConfig'
+      ];
+
+      writeFunctionNames.forEach(fnName => {
+        const origFn = window[fnName];
+        if (typeof origFn === 'function') {
+          window[fnName] = function(...args) {
+            if (!APP_DATA || !APP_DATA.isAdmin) {
+              if (args[0] && typeof args[0].preventDefault === 'function') {
+                args[0].preventDefault();
+              }
+              requireAdminWriteAccess();
+              return;
+            }
+            return origFn.apply(this, args);
+          };
+        }
+      });
+
+      // Pastikan refreshAvailableEmployees juga mengikuti status kunci saat merender dropdown petugas_nama_1..6
+      if (typeof window.refreshAvailableEmployees === 'function') {
+        const origRefreshEmp = window.refreshAvailableEmployees;
+        window.refreshAvailableEmployees = function(...args) {
+          const res = origRefreshEmp.apply(this, args);
+          if (!APP_DATA || !APP_DATA.isAdmin) {
+            const frm = document.getElementById('formSuratTugas');
+            if (frm) frm.querySelectorAll('input, select, textarea').forEach(el => { el.disabled = true; });
+          }
+          return res;
+        };
+      }
+
+      syncViewerReadOnlyMode();
+    })();
   </script>
 
   <!-- Footer Brand BYOH TM (Tidak ikut tercetak) -->
