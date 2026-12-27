@@ -71,7 +71,7 @@
         </div>
         <div class="min-w-0">
           <div class="flex items-center gap-2 min-w-0">
-            <span class="byoh-app-badge px-2 py-0.5 rounded bg-amber-400 text-slate-950 text-[10px] font-black tracking-wider uppercase shrink-0">BYOH TM</span>
+            <a href="https://byohtm.net/" target="_blank" rel="noopener noreferrer" title="Kunjungi Website Pengembang BYOH TM (https://byohtm.net/)" class="byoh-app-badge px-2 py-0.5 rounded bg-amber-400 hover:bg-amber-300 text-slate-950 text-[10px] font-black tracking-wider uppercase shrink-0 transition">BYOH TM</a>
             <h1 class="text-xs sm:text-base lg:text-lg font-extrabold tracking-wider uppercase text-white drop-shadow-sm leading-tight truncate">
               SISTEM PERJADIN DIGITAL PUSKESMAS
             </h1>
@@ -166,8 +166,14 @@
         </div>
       </div>
 
-      <div class="p-3 border-t border-white/10 text-[11px] text-slate-400">
-        <span class="font-bold text-amber-300">BYOH TM</span> &bull; Sistem Perjadin
+      <div class="p-3.5 border-t border-white/15 bg-blue-950/50 space-y-2.5">
+        <button type="button" id="btnSidebarLogout" onclick="if(APP_DATA.isAdmin){logoutAdminMode();}else{openAdminAuthModal();}" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg border border-white/45 hover:bg-white/10 text-white text-xs font-bold transition">
+          <i id="iconSidebarAuth" class="fa-solid fa-right-from-bracket"></i>
+          <span id="lblSidebarAuth">Keluar</span>
+        </button>
+        <a href="https://byohtm.net/" target="_blank" rel="noopener noreferrer" title="Kunjungi Website Pengembang BYOH TM — https://byohtm.net/" class="block text-center text-[11.5px] text-sky-300/85 hover:text-sky-200 transition">
+          UI by <span class="font-extrabold text-sky-300 hover:underline">BYOH TM</span>
+        </a>
       </div>
     </aside>
 
@@ -2909,6 +2915,10 @@
         if (btnTabMaster) btnTabMaster.classList.remove('hidden');
         if (btnLogoutAdm) btnLogoutAdm.classList.remove('hidden');
         if (btnModalLogoutAdm) btnModalLogoutAdm.classList.remove('hidden');
+        const lblSideAuth = document.getElementById('lblSidebarAuth');
+        const icoSideAuth = document.getElementById('iconSidebarAuth');
+        if (lblSideAuth) lblSideAuth.innerText = 'Keluar';
+        if (icoSideAuth) icoSideAuth.className = 'fa-solid fa-right-from-bracket';
         if (btnSuperAdm) {
           if (APP_DATA.currentAdminRole === 'SUPERADMIN') btnSuperAdm.classList.remove('hidden');
           else btnSuperAdm.classList.add('hidden');
@@ -2922,6 +2932,10 @@
         if (btnTabMaster) btnTabMaster.classList.add('hidden');
         if (btnLogoutAdm) btnLogoutAdm.classList.add('hidden');
         if (btnModalLogoutAdm) btnModalLogoutAdm.classList.add('hidden');
+        const lblSideAuth2 = document.getElementById('lblSidebarAuth');
+        const icoSideAuth2 = document.getElementById('iconSidebarAuth');
+        if (lblSideAuth2) lblSideAuth2.innerText = 'Login Admin';
+        if (icoSideAuth2) icoSideAuth2.className = 'fa-solid fa-key';
         if (btnSuperAdm) btnSuperAdm.classList.add('hidden');
       }
       const selAdmin = document.getElementById('selectAdminEmail');
@@ -9282,7 +9296,7 @@
       sel.innerHTML = buildBokActivityOptionsHtml(presetKode);
       if (presetKode) sel.value = presetKode;
       document.getElementById('tbodyBokMultiRows').innerHTML = '';
-      addBokMultiEmptyRows(3);
+      addBokMultiEmptyRows(1);
       document.getElementById('modalBokMultiRow').classList.remove('hidden');
     }
 
@@ -9416,10 +9430,10 @@
         jadwal,
         total_biaya: Number(tr.dataset.subtotal) || 0,
         manual_total: true
-      })).filter(it => it.total_biaya > 0 || it.lokasi);
+      })).filter(it => Boolean(it.lokasi || it.petugas));
 
       if (!items.length) {
-        alert('Isi minimal 1 baris kegiatan terlebih dahulu.');
+        alert('Isi Lokasi/Desa atau Nama Petugas minimal pada 1 baris terlebih dahulu.');
         return;
       }
 
@@ -9636,28 +9650,49 @@
       setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(a.href); }, 250);
     }
 
+    function isBokPoaWhiteRowFilled(it) {
+      if (!it || (Number(it.total_biaya) || 0) <= 0) return false;
+      const cleanTxt = (v) => {
+        const s = String(v ?? '').trim();
+        return s && s !== '-' ? s : '';
+      };
+      return Boolean(cleanTxt(it.lokasi) || cleanTxt(it.petugas) || cleanTxt(it.label_komponen));
+    }
+
     function buildBokPoaFormalHtml() {
       const cfg = getCfg();
       const metrics = getBokComputedMetrics();
       const sptjm = getActiveMonthSptjmMeta();
       const blnIdx = BOK_STATE.bulan - 1;
       const namaBulan = (BULAN_INDO[blnIdx] || 'JANUARI').toUpperCase();
-      const hideZero = Boolean(document.getElementById('bokPoaHideZero')?.checked);
       const menusSorted = [...(BOK_STATE.menus || [])].sort((a, b) => (Number(a.urutan) || 0) - (Number(b.urutan) || 0));
+
+      // Pre-filter white detail rows per kode_rincian: only show white rows that have real content
+      const filledByCode = {};
+      const filledSumByCode = {};
+      let grandFilledTotal = 0;
+      menusSorted.forEach(m => {
+        const e = metrics.byCode[m.kode_rincian];
+        const rawRows = e ? e.monthRows[blnIdx] : [];
+        const filled = rawRows.filter(isBokPoaWhiteRowFilled);
+        const sumFilled = filled.reduce((acc, r) => acc + (Number(r.total_biaya) || 0), 0);
+        filledByCode[m.kode_rincian] = filled;
+        filledSumByCode[m.kode_rincian] = sumFilled;
+        grandFilledTotal += sumFilled;
+      });
 
       let rowsHtml = '';
       let lastMenu = '';
 
       menusSorted.forEach(m => {
-        const e = metrics.byCode[m.kode_rincian];
-        const actRows = e ? e.monthRows[blnIdx] : [];
-        if (hideZero && actRows.length === 0) return;
+        const actRows = filledByCode[m.kode_rincian] || [];
 
+        // Always show Green Menu row & Yellow Submenu row; only show White detail rows when actRows has filled items
         if (m.kode_menu !== lastMenu) {
           lastMenu = m.kode_menu;
           const menuSum = menusSorted
             .filter(x => x.kode_menu === m.kode_menu)
-            .reduce((acc, x) => acc + (metrics.byCode[x.kode_rincian]?.monthSums[blnIdx] || 0), 0);
+            .reduce((acc, x) => acc + (filledSumByCode[x.kode_rincian] || 0), 0);
           rowsHtml += `
             <tr style="background:#92d050;font-weight:bold;page-break-inside:avoid;">
               <td colspan="10" style="border:1px solid #000;padding:4px 6px;">${escBokHtml(m.kode_menu)} - ${escBokHtml(m.nama_menu)}</td>
@@ -9667,7 +9702,7 @@
           `;
         }
 
-        const actSum = e ? e.monthSums[blnIdx] : 0;
+        const actSum = filledSumByCode[m.kode_rincian] || 0;
         const subNum = String(m.kode_rincian || '').split('.')[1] || m.kode_rincian;
         rowsHtml += `
           <tr style="background:#ffff99;font-weight:bold;page-break-inside:avoid;">
@@ -9732,7 +9767,7 @@
             <tbody>
               <tr style="background:#fac090;font-weight:bold;">
                 <td colspan="10" style="border:1px solid #000;padding:4px 6px;">JUMLAH PAGU SERAPAN BULAN ${escBokHtml(namaBulan)} ${BOK_STATE.tahun}</td>
-                <td style="border:1px solid #000;padding:4px 6px;text-align:right;">${fmtBokRp(metrics.totalIni, false)}</td>
+                <td style="border:1px solid #000;padding:4px 6px;text-align:right;">${fmtBokRp(grandFilledTotal, false)}</td>
                 <td style="border:1px solid #000;padding:4px;"></td>
               </tr>
               ${rowsHtml}
@@ -9740,7 +9775,7 @@
             <tfoot>
               <tr style="background:#fac090;font-weight:bold;">
                 <td colspan="10" style="border:1px solid #000;padding:5px 8px;text-align:right;">JUMLAH TOTAL :</td>
-                <td style="border:1px solid #000;padding:5px 6px;text-align:right;">${fmtBokRp(metrics.totalIni, false)}</td>
+                <td style="border:1px solid #000;padding:5px 6px;text-align:right;">${fmtBokRp(grandFilledTotal, false)}</td>
                 <td style="border:1px solid #000;padding:5px;"></td>
               </tr>
             </tfoot>
@@ -11037,7 +11072,12 @@
           });
         }
 
-        const payloadItems = BOK_IMPORT_ROWS.map(r => {
+        const validRowsToSave = BOK_IMPORT_ROWS.filter(isBokPoaWhiteRowFilled);
+        if (!validRowsToSave.length) {
+          throw new Error('Tidak ada baris yang memiliki isi (Lokasi / Nama Petugas / Label Komponen & Total Biaya > 0).');
+        }
+
+        const payloadItems = validRowsToSave.map(r => {
           const b = Math.max(1, Math.min(12, Number(r.bulan) || BOK_STATE.bulan || 1));
           const k = `${b}|${r.kode_rincian}`;
           baseOrderMap[k] = (baseOrderMap[k] || 0) + 1;
@@ -11100,7 +11140,7 @@
   <!-- Footer Brand BYOH TM (Tidak ikut tercetak) -->
   <footer class="w-full px-3 sm:px-5 lg:px-8 py-4 mt-8 border-t border-slate-200/80 text-center text-xs text-slate-500 print:hidden">
     <p>
-      Dikembangkan oleh <span class="font-bold text-slate-700 tracking-wider">BYOH TM</span> &bull; Inovasi Digital Puskesmas
+      Dikembangkan oleh <a href="https://byohtm.net/" target="_blank" rel="noopener noreferrer" class="font-extrabold text-blue-700 hover:text-blue-900 hover:underline tracking-wider transition">BYOH TM</a> &bull; Inovasi Digital Puskesmas
     </p>
   </footer>
 </body>
