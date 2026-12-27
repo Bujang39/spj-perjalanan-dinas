@@ -1171,21 +1171,38 @@
               <button type="button" onclick="openBokMultiRowModal()" class="px-3.5 py-2 bg-blue-700 hover:bg-blue-800 text-white rounded-xl text-xs font-bold shadow transition flex items-center">
                 <i class="fa-solid fa-layer-group mr-1.5"></i> + Tambah Banyak Baris / 11 Desa
               </button>
-              <button type="button" onclick="openBokCopyMonthModal()" class="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold shadow transition flex items-center">
-                <i class="fa-solid fa-copy mr-1.5"></i> Salin dari Bulan Lain
+              <button type="button" onclick="openBokExcelUploadModal()" class="px-3.5 py-2 bg-amber-400 hover:bg-amber-500 text-slate-950 rounded-xl text-xs font-extrabold shadow transition flex items-center ring-1 ring-amber-500/50">
+                <i class="fa-solid fa-file-arrow-up mr-1.5 text-amber-950"></i> Input &amp; Upload Excel POA
+              </button>
+              <button type="button" onclick="downloadBokPoaExcelTemplate(false)" class="px-3 py-2 bg-teal-700 hover:bg-teal-800 text-white rounded-xl text-xs font-bold shadow transition flex items-center" title="Unduh template Excel (.xlsx) untuk diisi lalu di-upload kembali">
+                <i class="fa-solid fa-file-arrow-down mr-1.5"></i> Template Excel (.xlsx)
+              </button>
+              <button type="button" onclick="openBokCopyMonthModal()" class="px-3 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold shadow transition flex items-center">
+                <i class="fa-solid fa-copy mr-1.5"></i> Salin Bulan Lain
               </button>
               <button type="button" id="btnBokDeleteSelected" onclick="deleteSelectedBokPoaRows()" class="hidden px-3.5 py-2 bg-red-600 hover:bg-red-700 text-white rounded-xl text-xs font-bold shadow transition flex items-center">
-                <i class="fa-solid fa-trash-can mr-1.5"></i> Hapus Baris Terpilih (<span id="lblBokSelectedCount">0</span>)
+                <i class="fa-solid fa-trash-can mr-1.5"></i> Hapus Terpilih (<span id="lblBokSelectedCount">0</span>)
               </button>
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <button type="button" onclick="previewBokPoaPrint()" class="px-3.5 py-2 bg-slate-800 hover:bg-slate-900 text-white rounded-xl text-xs font-bold shadow transition flex items-center">
-                <i class="fa-solid fa-print mr-1.5 text-amber-300"></i> Cetak POA (F4 Landscape)
+                <i class="fa-solid fa-print mr-1.5 text-amber-300"></i> Cetak POA (F4)
               </button>
               <button type="button" onclick="exportBokPoaExcel()" class="px-3.5 py-2 bg-emerald-800 hover:bg-emerald-900 text-white rounded-xl text-xs font-bold shadow transition flex items-center">
-                <i class="fa-solid fa-file-excel mr-1.5"></i> Ekspor Excel POA (.xls)
+                <i class="fa-solid fa-file-excel mr-1.5"></i> Ekspor POA (.xls)
               </button>
             </div>
+          </div>
+
+          <!-- INFO SINKRONISASI OTOMATIS POA -> REALISASI BULANAN (R) & SPTJM -->
+          <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 px-3 py-2 rounded-xl bg-emerald-50/90 border border-emerald-200 text-[11.5px] text-emerald-950">
+            <div class="flex items-center gap-2">
+              <i class="fa-solid fa-link text-emerald-600"></i>
+              <span><b>Terkoneksi Otomatis per Bulan:</b> Setiap input manual, upload Excel, edit, atau hapus baris POA otomatis menghitung ulang <b>Realisasi Bulanan (R)</b>, <b>SPTJM Bulanan</b>, dan <b>Rekap 12 Bulan</b> sesuai bulannya.</span>
+            </div>
+            <button type="button" onclick="switchTab('bokRealisasi')" class="shrink-0 px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-[11px] transition">
+              Lihat Realisasi Bulan Ini <i class="fa-solid fa-arrow-right ml-1"></i>
+            </button>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-12 gap-3 pt-2 border-t border-slate-100 items-center">
@@ -7907,6 +7924,188 @@
     </div>
   </div>
 
+  <!-- MODAL 5: INPUT TABEL SPREADSHEET & UPLOAD EXCEL POA (.XLSX / .XLS / .CSV) -->
+  <div id="modalBokExcelUpload" class="hidden fixed inset-0 bg-black/65 z-50 flex items-center justify-center p-2.5 sm:p-4 no-print overflow-y-auto">
+    <div class="bg-white rounded-2xl w-full max-w-7xl shadow-2xl p-4 sm:p-6 space-y-4 my-4 max-h-[95vh] flex flex-col">
+      <!-- Header Modal -->
+      <div class="flex flex-wrap justify-between items-start gap-3 border-b border-slate-200 pb-3">
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 text-[10px] font-black uppercase">Excel &amp; Spreadsheet</span>
+            <h3 class="font-extrabold text-slate-800 text-sm sm:text-base flex items-center">
+              <i class="fa-solid fa-file-excel text-emerald-600 mr-2"></i> Input Tabel Cepat &amp; Upload Excel POA BOK
+            </h3>
+          </div>
+          <p class="text-xs text-slate-500 mt-0.5">Mendukung upload <b>Template Excel (.xlsx / .csv)</b>, <b>File Excel Format Asli POA Puskesmas (Sheet P)</b>, <b>Copy-Paste dari Excel</b>, maupun input/edit langsung di tabel bawah. Otomatis tersambung ke <b>Realisasi Bulanan (R)</b> &amp; <b>SPTJM</b> sesuai bulannya.</p>
+        </div>
+        <button type="button" onclick="closeBokExcelUploadModal()" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600">
+          <i class="fa-solid fa-xmark text-base"></i>
+        </button>
+      </div>
+
+      <!-- Baris 1: Upload File + Pilih Sheet + Unduh Template + Copy-Paste -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 text-xs">
+        <!-- Dropzone / Pilih File Excel -->
+        <div class="lg:col-span-5 bg-emerald-50/70 border-2 border-dashed border-emerald-400 rounded-xl p-3 flex flex-col justify-between gap-2">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <p class="font-extrabold text-emerald-950 flex items-center">
+                <i class="fa-solid fa-cloud-arrow-up text-emerald-600 mr-1.5"></i> 1. Upload File Excel POA (.xlsx / .xls / .csv)
+              </p>
+              <p id="beuFileStatus" class="text-[11px] text-slate-600 mt-0.5">Pilih file Excel untuk memuat baris POA ke tabel pratinjau.</p>
+            </div>
+            <span id="beuFormatBadge" class="hidden px-2 py-0.5 rounded-full bg-emerald-200 text-emerald-950 text-[10px] font-extrabold whitespace-nowrap"></span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <input type="file" id="beuFileInput" accept=".xlsx,.xls,.csv,.tsv" onchange="onBokExcelFileInputChange(event)" class="block w-full text-xs text-slate-700 file:mr-2.5 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-emerald-600 file:text-white hover:file:bg-emerald-700 cursor-pointer">
+          </div>
+          <!-- Pemilih Sheet jika file Excel memiliki banyak Sheet -->
+          <div id="beuSheetPickerWrap" class="hidden flex items-center gap-2 pt-1 border-t border-emerald-200">
+            <label for="beuSheetSelect" class="font-bold text-emerald-950 whitespace-nowrap">Pilih Sheet:</label>
+            <select id="beuSheetSelect" onchange="onBokExcelSheetSelectChange()" class="flex-1 border border-emerald-400 rounded-lg px-2 py-1 bg-white font-bold text-emerald-950"></select>
+          </div>
+        </div>
+
+        <!-- Unduh Template & Edit POA Bulan Ini via Excel -->
+        <div class="lg:col-span-4 bg-slate-50 border border-slate-200 rounded-xl p-3 flex flex-col justify-between gap-2">
+          <div>
+            <p class="font-extrabold text-slate-800 flex items-center">
+              <i class="fa-solid fa-download text-teal-700 mr-1.5"></i> 2. Template &amp; Edit via Excel
+            </p>
+            <p class="text-[11px] text-slate-500 mt-0.5">Unduh template kosong lengkap dengan daftar 27 kode kegiatan &amp; 11 desa, atau unduh isi POA bulan aktif untuk diedit di Excel lalu upload ulang.</p>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" onclick="downloadBokPoaExcelTemplate(false)" class="px-2.5 py-1.5 bg-teal-700 hover:bg-teal-800 text-white rounded-lg font-bold shadow-sm flex items-center">
+              <i class="fa-solid fa-file-excel mr-1.5"></i> Template Kosong (.xlsx)
+            </button>
+            <button type="button" onclick="downloadBokPoaExcelTemplate(true)" class="px-2.5 py-1.5 bg-blue-700 hover:bg-blue-800 text-white rounded-lg font-bold shadow-sm flex items-center">
+              <i class="fa-solid fa-pen-to-square mr-1.5"></i> Unduh POA Bulan Ini (.xlsx)
+            </button>
+            <button type="button" onclick="toggleBokPasteBox()" class="px-2.5 py-1.5 bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 rounded-lg font-bold flex items-center">
+              <i class="fa-solid fa-paste mr-1.5"></i> Copy-Paste Excel
+            </button>
+          </div>
+        </div>
+
+        <!-- Pengaturan Bulan Tujuan & Mode Simpan -->
+        <div class="lg:col-span-3 bg-blue-50/70 border border-blue-200 rounded-xl p-3 space-y-2">
+          <div>
+            <label for="beuTargetBulan" class="block font-extrabold text-blue-950 mb-1">3. Bulan Tujuan &amp; Mode Simpan</label>
+            <select id="beuTargetBulan" onchange="onBeuTargetMonthChange()" class="w-full border border-blue-300 rounded-lg px-2 py-1.5 bg-white font-extrabold text-blue-950">
+              <option value="1">1 - Januari</option>
+              <option value="2">2 - Februari</option>
+              <option value="3">3 - Maret</option>
+              <option value="4">4 - April</option>
+              <option value="5">5 - Mei</option>
+              <option value="6">6 - Juni</option>
+              <option value="7">7 - Juli</option>
+              <option value="8">8 - Agustus</option>
+              <option value="9">9 - September</option>
+              <option value="10">10 - Oktober</option>
+              <option value="11">11 - November</option>
+              <option value="12">12 - Desember</option>
+            </select>
+          </div>
+          <label class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-blue-950 cursor-pointer">
+            <input type="checkbox" id="beuForceTargetBulan" checked onchange="onBeuForceMonthToggle()" class="rounded border-blue-400">
+            <span>Masukkan semua baris ke Bulan Tujuan di atas</span>
+          </label>
+          <div>
+            <select id="beuSaveMode" onchange="renderBokImportSummaryOnly()" class="w-full border border-blue-300 rounded-lg px-2 py-1.5 bg-white font-bold text-slate-800 text-[11.5px]">
+              <option value="APPEND">Mode: Tambahkan ke POA yang Sudah Ada (+)</option>
+              <option value="REPLACE_ACTIVITY">Mode: Timpa Kegiatan yang Diupload Saja</option>
+              <option value="REPLACE_MONTH">Mode: Ganti Seluruh POA Bulan Tujuan</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Kotak Copy-Paste Cepat dari Excel (Opsional, Toggle) -->
+      <div id="beuPastePanel" class="hidden bg-amber-50/80 border border-amber-300 rounded-xl p-3 space-y-2 text-xs">
+        <div class="flex flex-wrap justify-between items-center gap-2">
+          <p class="font-bold text-amber-950">
+            <i class="fa-solid fa-paste mr-1"></i> Blok &amp; Copy (Ctrl+C) baris dari Excel, lalu Paste (Ctrl+V) di bawah ini:
+            <span class="font-normal text-slate-600">(Urutan kolom fleksibel: bisa langsung dari Template Excel atau urutan: Kode Kegiatan | Lokasi | Petugas | Jml ASN | Jml Non | Vol1 | Sat1 | Vol2 | Sat2 | Tarif ASN | Tarif Non | Transport | Jadwal | Total)</span>
+          </p>
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="processBokClipboardPaste()" class="px-3 py-1 bg-amber-600 hover:bg-amber-700 text-white rounded-lg font-bold shadow">
+              Masukkan ke Tabel Pratinjau
+            </button>
+            <button type="button" onclick="toggleBokPasteBox()" class="px-2.5 py-1 bg-white border border-slate-300 rounded-lg font-semibold text-slate-600">Tutup</button>
+          </div>
+        </div>
+        <textarea id="beuPasteTextarea" rows="3" placeholder="Paste (Ctrl+V) baris-baris dari Microsoft Excel / Google Sheets di sini..." class="w-full border border-amber-300 rounded-lg p-2 font-mono text-[11px] bg-white"></textarea>
+      </div>
+
+      <!-- Toolbar Input Tabel Spreadsheet Cepat -->
+      <div class="flex flex-wrap justify-between items-center gap-2 bg-slate-100 px-3 py-2 rounded-xl border border-slate-200 text-xs">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="font-extrabold text-slate-700 mr-1"><i class="fa-solid fa-table-cells text-blue-700 mr-1"></i> Input Tabel Cepat:</span>
+          <select id="beuQuickKode" class="border border-slate-300 rounded-lg px-2 py-1 bg-white font-semibold max-w-[270px]"></select>
+          <button type="button" onclick="addBokImportManualRows(1)" class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-bold">+ 1 Baris</button>
+          <button type="button" onclick="addBokImportManualRows(5)" class="px-2.5 py-1 bg-blue-700 hover:bg-blue-800 text-white rounded-lg font-bold">+ 5 Baris</button>
+          <button type="button" onclick="fillBokImport11Desa()" class="px-2.5 py-1 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-bold">+ 11 Desa</button>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="clearBokImportRows()" class="px-2.5 py-1 bg-white hover:bg-red-50 text-red-600 border border-red-200 rounded-lg font-bold">
+            <i class="fa-solid fa-eraser mr-1"></i> Kosongkan Tabel
+          </button>
+        </div>
+      </div>
+
+      <!-- Tabel Spreadsheet Editor & Pratinjau Impor -->
+      <div class="overflow-auto flex-1 border border-slate-300 rounded-xl max-h-[44vh]">
+        <table class="w-full text-[11px] border-collapse">
+          <thead class="bg-slate-800 text-white sticky top-0 z-10">
+            <tr>
+              <th class="p-1.5 border border-slate-700 w-8 text-center">NO</th>
+              <th class="p-1.5 border border-slate-700 w-16 text-center">BLN</th>
+              <th class="p-1.5 border border-slate-700 min-w-[185px]">KODE &amp; KEGIATAN BOK</th>
+              <th class="p-1.5 border border-slate-700 w-24">JENIS</th>
+              <th class="p-1.5 border border-slate-700 min-w-[105px]">LABEL / URAIAN</th>
+              <th class="p-1.5 border border-slate-700 w-12 text-center">ASN</th>
+              <th class="p-1.5 border border-slate-700 w-12 text-center">NON</th>
+              <th class="p-1.5 border border-slate-700 w-14 text-center">VOL 1</th>
+              <th class="p-1.5 border border-slate-700 w-16 text-center">SAT 1</th>
+              <th class="p-1.5 border border-slate-700 w-14 text-center">VOL 2</th>
+              <th class="p-1.5 border border-slate-700 w-14 text-center">SAT 2</th>
+              <th class="p-1.5 border border-slate-700 w-20 text-right">TARIF ASN</th>
+              <th class="p-1.5 border border-slate-700 w-20 text-right">TARIF NON</th>
+              <th class="p-1.5 border border-slate-700 w-20 text-right">TRANSPORT</th>
+              <th class="p-1.5 border border-slate-700 min-w-[135px]">LOKASI / DESA</th>
+              <th class="p-1.5 border border-slate-700 min-w-[170px]">PETUGAS PELAKSANA</th>
+              <th class="p-1.5 border border-slate-700 min-w-[95px]">JADWAL</th>
+              <th class="p-1.5 border border-slate-700 w-28 text-right bg-emerald-900">TOTAL (Rp)</th>
+              <th class="p-1.5 border border-slate-700 w-9 text-center">-</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyBokExcelPreview" class="divide-y divide-slate-200 bg-white"></tbody>
+        </table>
+      </div>
+
+      <!-- Footer Ringkasan Koneksi Realisasi & Tombol Simpan -->
+      <div class="flex flex-col lg:flex-row justify-between items-stretch lg:items-center gap-3 pt-2 border-t border-slate-200">
+        <div class="bg-emerald-50 border border-emerald-200 rounded-xl px-3.5 py-2 text-xs space-y-0.5 flex-1">
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <span class="font-bold text-slate-700">Baris Siap Simpan: <b id="beuSummaryCount" class="text-blue-800">0</b> baris</span>
+            <span class="font-bold text-slate-700">Total Nilai Tabel Ini: <b id="beuSummaryTotal" class="text-emerald-800 font-mono">Rp 0</b></span>
+          </div>
+          <div id="beuRealisasiImpact" class="text-[11px] text-emerald-900 font-semibold">
+            Otomatis terhubung ke Realisasi Bulanan (R) &amp; SPTJM sesuai bulan masing-masing baris.
+          </div>
+        </div>
+        <div class="flex justify-end items-center gap-2">
+          <button type="button" onclick="closeBokExcelUploadModal()" class="px-4 py-2.5 border border-slate-300 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100">
+            Batal
+          </button>
+          <button type="button" id="btnSaveBokExcelImport" onclick="saveBokImportedRowsToD1()" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-extrabold shadow-md flex items-center">
+            <i class="fa-solid fa-cloud-arrow-up mr-1.5"></i> Simpan ke POA &amp; Update Realisasi
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
     // =====================================================================
     // CONTROLLER MODUL POA BULANAN (P), REALISASI (R), SPTJM & REKAP BOK
@@ -9794,6 +9993,1107 @@
         </table>
       `;
       downloadExcelHtmlBlob(`Rekap_Realisasi_12Bulan_BOK_${BOK_STATE.tahun}.xls`, tableHtml);
+    }
+
+    // =====================================================================
+    // INPUT TABEL SPREADSHEET & UPLOAD EXCEL POA (.XLSX / .XLS / .CSV)
+    // =====================================================================
+    let BOK_EXCEL_WORKBOOK = null;
+    let BOK_IMPORT_ROWS = [];
+
+    function ensureBokXlsxLoaded() {
+      if (window.XLSX) return Promise.resolve(window.XLSX);
+      return new Promise((resolve, reject) => {
+        const tryLoad = (src, fallbackSrc) => {
+          const s = document.createElement('script');
+          s.src = src;
+          s.onload = () => window.XLSX ? resolve(window.XLSX) : reject(new Error('XLSX tidak tersedia'));
+          s.onerror = () => {
+            if (fallbackSrc) tryLoad(fallbackSrc, null);
+            else reject(new Error('Gagal memuat pustaka Excel (SheetJS). Pastikan koneksi internet aktif.'));
+          };
+          document.head.appendChild(s);
+        };
+        tryLoad(
+          'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js',
+          'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'
+        );
+      });
+    }
+
+    function parseBokMonthToken(val, fallbackMonth) {
+      if (val === undefined || val === null || String(val).trim() === '') return fallbackMonth;
+      const s = String(val).trim().toLowerCase();
+      const n = parseInt(s, 10);
+      if (!isNaN(n) && n >= 1 && n <= 12 && /^\d+$/.test(s)) return n;
+      for (let i = 0; i < BULAN_INDO.length; i++) {
+        const bLow = BULAN_INDO[i].toLowerCase();
+        if (s.includes(bLow) || s === bLow.slice(0, 3)) return i + 1;
+      }
+      if (!isNaN(n) && n >= 1 && n <= 12) return n;
+      return fallbackMonth;
+    }
+
+    function cleanBokMoneyNumber(val) {
+      if (typeof val === 'number' && Number.isFinite(val)) return Math.round(val);
+      const s = String(val ?? '').trim();
+      if (!s || s === '-') return 0;
+      // Handle Indonesian formatted numbers like "Rp 1.250.000,00" or "450,000"
+      let cleaned = s.replace(/rp/gi, '').replace(/\s+/g, '');
+      if (/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(cleaned)) {
+        cleaned = cleaned.replace(/\./g, '').replace(',', '.');
+      } else if (/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(cleaned)) {
+        cleaned = cleaned.replace(/,/g, '');
+      } else {
+        cleaned = cleaned.replace(/[^0-9.-]/g, '');
+      }
+      const n = Number(cleaned);
+      return Number.isFinite(n) ? Math.round(n) : 0;
+    }
+
+    function resolveBokKodeRincian(rawVal) {
+      const s = String(rawVal ?? '').trim();
+      if (!s) return '';
+      const codeMatch = s.match(/(\d{1,2})\.(\d{1,2})/);
+      if (codeMatch) {
+        let mPart = codeMatch[1].padStart(2, '0');
+        let rPart = codeMatch[2].padStart(2, '0');
+        if (mPart === '02' && rPart === '12') rPart = '11';
+        return `${mPart}.${rPart}`;
+      }
+      const sLow = s.toLowerCase();
+      const menus = BOK_STATE.menus || [];
+      const exactOrSub = menus.find(m => sLow.includes(String(m.nama_rincian || '').toLowerCase().slice(0, 28)));
+      if (exactOrSub) return exactOrSub.kode_rincian;
+      return '';
+    }
+
+    function parseBokVolumeText(volStr) {
+      const s = String(volStr ?? '').trim();
+      if (!s) return { vol_1: 1, satuan_1: 'Desa', vol_2: 1, satuan_2: 'kali' };
+      const m2 = s.match(/([0-9]+(?:[.,][0-9]+)?)\s*([^xX*0-9]+?)\s*[xX*]\s*([0-9]+(?:[.,][0-9]+)?)\s*(.*)/);
+      if (m2) {
+        return {
+          vol_1: Number(m2[1].replace(',', '.')) || 1,
+          satuan_1: m2[2].trim() || 'Desa',
+          vol_2: Number(m2[3].replace(',', '.')) || 1,
+          satuan_2: m2[4].trim() || 'kali'
+        };
+      }
+      const m1 = s.match(/([0-9]+(?:[.,][0-9]+)?)\s*(.*)/);
+      if (m1) {
+        return {
+          vol_1: Number(m1[1].replace(',', '.')) || 1,
+          satuan_1: m1[2].trim() || 'Paket',
+          vol_2: 1,
+          satuan_2: 'kali'
+        };
+      }
+      return { vol_1: 1, satuan_1: 'Desa', vol_2: 1, satuan_2: 'kali' };
+    }
+
+    function computeBokImportRowAutoTotal(r) {
+      const jenis = String(r.jenis_komponen || 'PERJADIN').toUpperCase();
+      const asn = Number(r.jml_asn) || 0;
+      const non = Number(r.jml_non_asn) || 0;
+      const v1 = Number(r.vol_1) || 0;
+      const v2 = Number(r.vol_2) || 0;
+      const tAsn = Number(r.tarif_asn) || 0;
+      const tNon = Number(r.tarif_non_asn) || 0;
+      const trs = Number(r.tarif_transport) || 0;
+      if (jenis === 'PERJADIN' && (asn > 0 || non > 0)) {
+        return Math.round((asn * v1 * v2 * tAsn) + (asn * trs) + (non * v1 * v2 * tNon) + (non * trs));
+      }
+      if (tAsn > 0 && v1 > 0) {
+        return Math.round(v1 * (v2 || 1) * tAsn);
+      }
+      return Math.round(Number(r.total_biaya) || 0);
+    }
+
+    async function downloadBokPoaExcelTemplate(includeCurrentMonthData = false) {
+      try {
+        if (!BOK_STATE.loaded) await loadBokDataFromServer(true);
+        const XLSX = await ensureBokXlsxLoaded();
+        const bln = BOK_STATE.bulan;
+        const namaBulan = BULAN_INDO[bln - 1] || 'Januari';
+        const namaBulanUpper = namaBulan.toUpperCase();
+        const menusSorted = [...(BOK_STATE.menus || [])].sort((a, b) => (Number(a.urutan) || 0) - (Number(b.urutan) || 0));
+        const menuMap = {};
+        menusSorted.forEach(m => { menuMap[m.kode_rincian] = m.nama_rincian; });
+
+        const headers = [
+          'BULAN', 'KODE_RINCIAN', 'NAMA_KEGIATAN_REFERENSI', 'JENIS_KOMPONEN', 'SUB_LABEL',
+          'JML_ASN', 'JML_NON_ASN', 'SATUAN_ORG', 'VOL_1', 'SATUAN_1', 'VOL_2', 'SATUAN_2',
+          'TARIF_ASN', 'TARIF_NON_ASN', 'TARIF_TRANSPORT', 'LOKASI', 'PETUGAS', 'JADWAL', 'TOTAL_BIAYA'
+        ];
+
+        const aoa = [headers];
+        if (includeCurrentMonthData) {
+          const monthRows = (BOK_STATE.poaItems || [])
+            .filter(it => Number(it.bulan) === Number(bln))
+            .sort((a, b) => String(a.kode_rincian).localeCompare(String(b.kode_rincian)) || ((Number(a.urutan) || 0) - (Number(b.urutan) || 0)));
+          monthRows.forEach(it => {
+            aoa.push([
+              Number(it.bulan) || bln,
+              it.kode_rincian || '01.01',
+              menuMap[it.kode_rincian] || '',
+              it.jenis_komponen || 'PERJADIN',
+              it.label_komponen || '',
+              Number(it.jml_asn) || 0,
+              Number(it.jml_non_asn) || 0,
+              it.satuan_org || 'org',
+              Number(it.vol_1) || 1,
+              it.satuan_1 || 'Desa',
+              Number(it.vol_2) || 1,
+              it.satuan_2 || 'kali',
+              Number(it.tarif_asn) || 0,
+              Number(it.tarif_non_asn) || 0,
+              Number(it.tarif_transport) || 0,
+              it.lokasi || '',
+              it.petugas || '',
+              it.jadwal || `${namaBulanUpper} ${BOK_STATE.tahun}`,
+              Number(it.total_biaya) || 0
+            ]);
+          });
+        }
+
+        if (aoa.length === 1) {
+          // Provide 3 clear example rows
+          aoa.push(
+            [bln, '01.01', menuMap['01.01'] || 'Fasilitasi pelaksanaan First Aider P3LP di sekolah', 'PERJADIN', '', 2, 0, 'org', 1, 'Sekolah', 1, 'kali', 150000, 120000, 0, 'SMPN 01 Binjai Hulu', 'dr. EDY, TRI PIRAWATI, SKM', `${namaBulanUpper} ${BOK_STATE.tahun}`, 300000],
+            [bln, '01.02', menuMap['01.02'] || 'Pelacakan dan pengawasan minum obat untuk ODGJ berat', 'PERJADIN', '', 2, 0, 'org', 1, 'Desa', 1, 'kali', 150000, 120000, 25000, 'Desa Mensiku', 'YOHANES, S. Tr. Kes', `${namaBulanUpper} ${BOK_STATE.tahun}`, 350000],
+            [bln, '04.01', menuMap['04.01'] || 'Pelaksanaan lokakarya mini bulanan puskesmas', 'MAMI', 'Konsumsi Lokmin', 0, 0, '', 55, 'kotak', 1, 'kali', 35000, 0, 0, 'Puskesmas Mensiku', '-', `${namaBulanUpper} ${BOK_STATE.tahun}`, 1925000]
+          );
+        }
+
+        const wb = XLSX.utils.book_new();
+        const wsInput = XLSX.utils.aoa_to_sheet(aoa);
+        wsInput['!cols'] = [
+          { wch: 7 }, { wch: 13 }, { wch: 38 }, { wch: 15 }, { wch: 18 },
+          { wch: 9 }, { wch: 11 }, { wch: 10 }, { wch: 8 }, { wch: 10 }, { wch: 8 }, { wch: 9 },
+          { wch: 12 }, { wch: 13 }, { wch: 15 }, { wch: 24 }, { wch: 34 }, { wch: 16 }, { wch: 15 }
+        ];
+        XLSX.utils.book_append_sheet(wb, wsInput, 'INPUT_POA');
+
+        // Sheet 2: Reference of 27 Kegiatan & 11 Desa
+        const refAoa = [
+          ['DAFTAR REFERENSI 27 KODE RINCIAN KEGIATAN BOK & STANDAR TRANSPORT 11 DESA'],
+          [],
+          ['KODE_RINCIAN', 'KODE_MENU', 'UPAYA KESEHATAN / MENU', 'NAMA RINCIAN KEGIATAN BOK', 'PAGU TAHUNAN (Rp)']
+        ];
+        menusSorted.forEach(m => {
+          refAoa.push([m.kode_rincian, m.kode_menu, m.nama_menu, m.nama_rincian, Number(m.total_pagu) || 0]);
+        });
+        refAoa.push([], ['DAFTAR 11 DESA WILAYAH KERJA & STANDAR TRANSPORT BOK'], ['NAMA DESA / LOKASI', 'STANDAR TRANSPORT (Rp)']);
+        BOK_DESA_STANDAR.forEach(d => {
+          refAoa.push([d.nama, d.transport]);
+        });
+        refAoa.push(['Puskesmas Mensiku', 0]);
+
+        const wsRef = XLSX.utils.aoa_to_sheet(refAoa);
+        wsRef['!cols'] = [{ wch: 26 }, { wch: 16 }, { wch: 42 }, { wch: 58 }, { wch: 18 }];
+        XLSX.utils.book_append_sheet(wb, wsRef, 'REFERENSI_KODE_DESA');
+
+        const fileName = includeCurrentMonthData
+          ? `POA_BOK_Edit_${namaBulan}_${BOK_STATE.tahun}.xlsx`
+          : `Template_Upload_POA_BOK_${BOK_STATE.tahun}.xlsx`;
+        XLSX.writeFile(wb, fileName);
+      } catch (err) {
+        alert('Gagal membuat file Excel (.xlsx): ' + (err?.message || err));
+      }
+    }
+
+    async function openBokExcelUploadModal() {
+      if (!BOK_STATE.loaded) await loadBokDataFromServer(true);
+      BOK_EXCEL_WORKBOOK = null;
+      BOK_IMPORT_ROWS = [];
+
+      const fileInput = document.getElementById('beuFileInput');
+      if (fileInput) fileInput.value = '';
+      const st = document.getElementById('beuFileStatus');
+      if (st) st.innerText = 'Pilih file Excel (.xlsx / .xls / .csv) atau gunakan tombol + Baris / Copy-Paste di bawah.';
+      document.getElementById('beuFormatBadge')?.classList.add('hidden');
+      document.getElementById('beuSheetPickerWrap')?.classList.add('hidden');
+      document.getElementById('beuPastePanel')?.classList.add('hidden');
+
+      const selBln = document.getElementById('beuTargetBulan');
+      if (selBln) selBln.value = String(BOK_STATE.bulan || 1);
+      const chkForce = document.getElementById('beuForceTargetBulan');
+      if (chkForce) chkForce.checked = true;
+      const selMode = document.getElementById('beuSaveMode');
+      if (selMode) selMode.value = 'APPEND';
+
+      const selQuick = document.getElementById('beuQuickKode');
+      if (selQuick) {
+        const menusSorted = [...(BOK_STATE.menus || [])].sort((a, b) => (Number(a.urutan) || 0) - (Number(b.urutan) || 0));
+        selQuick.innerHTML = menusSorted
+          .map(m => `<option value="${escBokHtml(m.kode_rincian)}">${escBokHtml(m.kode_rincian)} - ${escBokHtml(m.nama_rincian)}</option>`)
+          .join('');
+      }
+
+      renderBokImportPreviewTable();
+      document.getElementById('modalBokExcelUpload')?.classList.remove('hidden');
+      // Preload SheetJS in background so file selection is instant
+      ensureBokXlsxLoaded().catch(() => {});
+    }
+
+    function closeBokExcelUploadModal() {
+      document.getElementById('modalBokExcelUpload')?.classList.add('hidden');
+    }
+
+    function toggleBokPasteBox() {
+      document.getElementById('beuPastePanel')?.classList.toggle('hidden');
+    }
+
+    function onBeuTargetMonthChange() {
+      const force = document.getElementById('beuForceTargetBulan')?.checked;
+      const targetBln = Number(document.getElementById('beuTargetBulan')?.value || BOK_STATE.bulan || 1);
+      if (force && BOK_IMPORT_ROWS.length) {
+        BOK_IMPORT_ROWS.forEach(r => { r.bulan = targetBln; });
+        renderBokImportPreviewTable();
+      } else {
+        renderBokImportSummaryOnly();
+      }
+    }
+
+    function onBeuForceMonthToggle() {
+      onBeuTargetMonthChange();
+    }
+
+    async function onBokExcelFileInputChange(e) {
+      const file = e?.target?.files?.[0];
+      if (!file) return;
+      const st = document.getElementById('beuFileStatus');
+      if (st) st.innerText = `Membaca file "${file.name}"...`;
+      try {
+        const XLSX = await ensureBokXlsxLoaded();
+        const buf = await file.arrayBuffer();
+        const wb = XLSX.read(buf, { type: 'array', cellFormula: true });
+        BOK_EXCEL_WORKBOOK = wb;
+
+        const sheetNames = wb.SheetNames || [];
+        if (!sheetNames.length) throw new Error('File Excel tidak memiliki sheet.');
+
+        const pickerWrap = document.getElementById('beuSheetPickerWrap');
+        const selSheet = document.getElementById('beuSheetSelect');
+        // Filter out pure reference sheet by default when selecting initial sheet
+        let bestSheet = sheetNames.find(n => /^INPUT_POA$/i.test(n))
+          || sheetNames.find(n => /^P(\b|\s|\(|\d)/i.test(n.trim()))
+          || sheetNames[0];
+
+        if (selSheet && pickerWrap) {
+          selSheet.innerHTML = sheetNames
+            .map(n => `<option value="${escBokHtml(n)}" ${n === bestSheet ? 'selected' : ''}>${escBokHtml(n)}</option>`)
+            .join('');
+          // Show sheet selector whenever there is >1 non-reference sheet or >1 sheet
+          pickerWrap.classList.toggle('hidden', sheetNames.length <= 1);
+        }
+
+        loadParsedRowsFromWorkbookSheet(bestSheet, file.name);
+      } catch (err) {
+        console.error(err);
+        if (st) st.innerText = 'Gagal membaca file Excel: ' + (err?.message || err);
+        alert('Gagal membaca file Excel: ' + (err?.message || err));
+      }
+    }
+
+    function onBokExcelSheetSelectChange() {
+      const sheetName = document.getElementById('beuSheetSelect')?.value;
+      if (!BOK_EXCEL_WORKBOOK || !sheetName) return;
+      loadParsedRowsFromWorkbookSheet(sheetName, sheetName);
+    }
+
+    function loadParsedRowsFromWorkbookSheet(sheetName, sourceLabel) {
+      const ws = BOK_EXCEL_WORKBOOK?.Sheets?.[sheetName];
+      if (!ws) return;
+      const targetBln = Number(document.getElementById('beuTargetBulan')?.value || BOK_STATE.bulan || 1);
+      const forceMonth = Boolean(document.getElementById('beuForceTargetBulan')?.checked);
+      const parsed = parseBokWorksheetSmart(ws, sheetName, targetBln);
+
+      // If sheet header explicitly mentions a month (e.g. "BULAN : DESEMBER 2026") and user hasn't forced a different month, sync dropdown
+      if (parsed.detectedMonth && !parsed.hasPerRowMonthCol) {
+        const selBln = document.getElementById('beuTargetBulan');
+        if (selBln) selBln.value = String(parsed.detectedMonth);
+        parsed.rows.forEach(r => { r.bulan = parsed.detectedMonth; });
+      } else if (forceMonth) {
+        const curTarget = Number(document.getElementById('beuTargetBulan')?.value || targetBln);
+        parsed.rows.forEach(r => { r.bulan = curTarget; });
+      }
+
+      BOK_IMPORT_ROWS = parsed.rows;
+      const badge = document.getElementById('beuFormatBadge');
+      if (badge) {
+        badge.innerText = parsed.formatLabel;
+        badge.classList.remove('hidden');
+      }
+      const st = document.getElementById('beuFileStatus');
+      if (st) {
+        st.innerHTML = parsed.rows.length > 0
+          ? `Berhasil memuat <b>${parsed.rows.length} baris POA</b> dari sheet <b>${escBokHtml(sheetName)}</b>.`
+          : `Tidak ditemukan baris rincian kegiatan berbiaya pada sheet <b>${escBokHtml(sheetName)}</b>. Jika file memiliki banyak sheet, pilih sheet POA (misal P / INPUT_POA).`;
+      }
+      renderBokImportPreviewTable();
+    }
+
+    // Smart 3-Format Excel Worksheet Parser:
+    // 1) Template Standar / Tabel Kolom Fleksibel (INPUT_POA)
+    // 2) Format Asli 25-Kolom Sheet POA Puskesmas (Sheet P, P (2), P7..P12)
+    // 3) Format 12-Kolom Hasil Ekspor POA F4 (.xls)
+    function parseBokWorksheetSmart(ws, sheetName, defaultMonth) {
+      const XLSX = window.XLSX;
+      const aoa = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+      let detectedMonth = null;
+
+      // Scan top 12 rows for "BULAN : <NAMA BULAN>"
+      for (let r = 0; r < Math.min(12, aoa.length); r++) {
+        const lineStr = (aoa[r] || []).slice(0, 12).join(' ');
+        const bm = lineStr.match(/BULAN\s*:\s*([A-Za-z]+)/i);
+        if (bm) {
+          const mNum = parseBokMonthToken(bm[1], 0);
+          if (mNum >= 1 && mNum <= 12) { detectedMonth = mNum; break; }
+        }
+      }
+
+      // Check Format 1: Structured Header Row with KODE_RINCIAN / KODE KEGIATAN
+      let headerRowIdx = -1;
+      let colMap = {};
+      for (let r = 0; r < Math.min(15, aoa.length); r++) {
+        const rowCells = (aoa[r] || []).map(c => String(c ?? '').trim().toUpperCase().replace(/[^A-Z0-9]+/g, '_'));
+        const kodeIdx = rowCells.findIndex(c => c === 'KODE_RINCIAN' || c === 'KODE_KEGIATAN' || c === 'KODE_MENU_RINCIAN');
+        if (kodeIdx !== -1) {
+          headerRowIdx = r;
+          rowCells.forEach((key, idx) => { if (key) colMap[key] = idx; });
+          break;
+        }
+      }
+
+      if (headerRowIdx !== -1) {
+        const pick = (row, ...keys) => {
+          for (const k of keys) {
+            if (colMap[k] !== undefined && row[colMap[k]] !== undefined && String(row[colMap[k]]).trim() !== '') {
+              return row[colMap[k]];
+            }
+          }
+          return '';
+        };
+        const rows = [];
+        const hasPerRowMonthCol = colMap['BULAN'] !== undefined || colMap['BLN'] !== undefined;
+        for (let r = headerRowIdx + 1; r < aoa.length; r++) {
+          const row = aoa[r] || [];
+          const rawKode = pick(row, 'KODE_RINCIAN', 'KODE_KEGIATAN', 'KODE_MENU_RINCIAN', 'NAMA_KEGIATAN_REFERENSI');
+          const kode = resolveBokKodeRincian(rawKode);
+          if (!kode) continue;
+
+          const lokasi = String(pick(row, 'LOKASI', 'DESA', 'LOKASI_DESA', 'TEMPAT')).trim();
+          const jenisRaw = String(pick(row, 'JENIS_KOMPONEN', 'JENIS', 'KOMPONEN')).trim().toUpperCase() || 'PERJADIN';
+          const jenis = ['PERJADIN', 'MAMI', 'PMT', 'INSENTIF', 'OPERASIONAL', 'PAKET'].includes(jenisRaw) ? jenisRaw : 'PERJADIN';
+          const jmlAsn = cleanBokMoneyNumber(pick(row, 'JML_ASN', 'ASN', 'TENAGA_ASN'));
+          const jmlNon = cleanBokMoneyNumber(pick(row, 'JML_NON_ASN', 'NON_ASN', 'NON'));
+          const vol1 = Number(String(pick(row, 'VOL_1', 'VOL1', 'VOLUME_1') || '1').replace(',', '.')) || 1;
+          const sat1 = String(pick(row, 'SATUAN_1', 'SAT1', 'SAT_1') || 'Desa').trim();
+          const vol2 = Number(String(pick(row, 'VOL_2', 'VOL2', 'VOLUME_2', 'FREKUENSI') || '1').replace(',', '.')) || 1;
+          const sat2 = String(pick(row, 'SATUAN_2', 'SAT2', 'SAT_2') || 'kali').trim();
+          const tAsn = cleanBokMoneyNumber(pick(row, 'TARIF_ASN', 'BIAYA_ASN'));
+          const tNon = cleanBokMoneyNumber(pick(row, 'TARIF_NON_ASN', 'BIAYA_NON_ASN', 'TARIF_NON'));
+          let trs = cleanBokMoneyNumber(pick(row, 'TARIF_TRANSPORT', 'TRANSPORT', 'TRANS'));
+          if (trs === 0 && jenis === 'PERJADIN' && lokasi) trs = detectBokTransportByLokasi(lokasi);
+
+          const blnRow = parseBokMonthToken(pick(row, 'BULAN', 'BLN'), detectedMonth || defaultMonth);
+          const jadwalDefault = `${(BULAN_INDO[blnRow - 1] || 'JANUARI').toUpperCase()} ${BOK_STATE.tahun}`;
+          const rawTotal = cleanBokMoneyNumber(pick(row, 'TOTAL_BIAYA', 'TOTAL', 'JUMLAH_BIAYA', 'TOTAL_RP'));
+
+          const item = {
+            bulan: blnRow,
+            kode_rincian: kode,
+            jenis_komponen: jenis,
+            label_komponen: String(pick(row, 'SUB_LABEL', 'LABEL_KOMPONEN', 'LABEL', 'URAIAN')).trim(),
+            jml_asn: jmlAsn,
+            jml_non_asn: jmlNon,
+            satuan_org: String(pick(row, 'SATUAN_ORG', 'SAT_ORG') || 'org').trim(),
+            vol_1: vol1,
+            satuan_1: sat1,
+            vol_2: vol2,
+            satuan_2: sat2,
+            tarif_asn: tAsn,
+            tarif_non_asn: tNon,
+            tarif_transport: trs,
+            lokasi,
+            petugas: String(pick(row, 'PETUGAS', 'NAMA_PETUGAS', 'PELAKSANA')).trim(),
+            jadwal: String(pick(row, 'JADWAL', 'WAKTU') || jadwalDefault).trim(),
+            total_biaya: rawTotal,
+            manual_total: false
+          };
+          const autoCalc = computeBokImportRowAutoTotal(item);
+          if (rawTotal > 0 && rawTotal !== autoCalc) {
+            item.total_biaya = rawTotal;
+            item.manual_total = true;
+          } else {
+            item.total_biaya = autoCalc || rawTotal;
+            item.manual_total = jenis !== 'PERJADIN';
+          }
+          if (item.total_biaya > 0 || item.lokasi || item.petugas) {
+            rows.push(item);
+          }
+        }
+        return { rows, formatLabel: 'Template Standar POA', detectedMonth, hasPerRowMonthCol };
+      }
+
+      // Check Format 3: 12-Column Exported POA F4 Table (NO | UPAYA KESEHATAN | ASN | NON | VOLUME | ASN | NON ASN | TRANS | LOKASI | NAMA PETUGAS | TOTAL BIAYA | JADWAL)
+      let f4HeaderRow = -1;
+      for (let r = 0; r < Math.min(15, aoa.length); r++) {
+        const c0 = String(aoa[r]?.[0] ?? '').trim().toUpperCase();
+        const c1 = String(aoa[r]?.[1] ?? '').trim().toUpperCase();
+        const c8 = String(aoa[r]?.[8] ?? '').trim().toUpperCase();
+        if (c0 === 'NO' && c1.includes('UPAYA KESEHATAN') && c8.includes('LOKASI')) {
+          f4HeaderRow = r;
+          break;
+        }
+      }
+
+      if (f4HeaderRow !== -1) {
+        const rows = [];
+        let curKode = '01.01';
+        const blnUse = detectedMonth || defaultMonth;
+        for (let r = f4HeaderRow + 2; r < aoa.length; r++) {
+          const row = aoa[r] || [];
+          const c0 = String(row[0] ?? '').trim();
+          const c1 = String(row[1] ?? '').trim();
+          if (c0.toUpperCase().startsWith('JUMLAH TOTAL') || c1.toUpperCase().startsWith('JUMLAH TOTAL')) break;
+          if (/^\d{2}\.\d{2}$/.test(c0)) {
+            curKode = resolveBokKodeRincian(c0) || curKode;
+            continue;
+          }
+          if (/^\d{2}$/.test(c0) || c0.toUpperCase().startsWith('JUMLAH PAGU')) continue;
+          const totVal = cleanBokMoneyNumber(row[10]);
+          if (totVal <= 0) continue;
+          const volParsed = parseBokVolumeText(row[4]);
+          const jmlAsn = cleanBokMoneyNumber(row[2]);
+          const jmlNon = cleanBokMoneyNumber(row[3]);
+          const tAsn = cleanBokMoneyNumber(row[5]);
+          const tNon = cleanBokMoneyNumber(row[6]);
+          const trs = cleanBokMoneyNumber(row[7]);
+          const label = c1 === '-' ? '' : c1;
+          let jenis = 'PERJADIN';
+          if (curKode === '05.01') jenis = 'INSENTIF';
+          else if (curKode === '03.01' || curKode === '03.02') jenis = 'PMT';
+          else if (curKode === '04.02') jenis = 'OPERASIONAL';
+          else if (label.toUpperCase().includes('KONSUMSI') || label.toUpperCase().includes('SNACK')) jenis = 'MAMI';
+          else if (jmlAsn === 0 && jmlNon === 0 && trs === 0) jenis = 'PAKET';
+
+          const item = {
+            bulan: blnUse,
+            kode_rincian: curKode,
+            jenis_komponen: jenis,
+            label_komponen: label,
+            jml_asn: jmlAsn,
+            jml_non_asn: jmlNon,
+            satuan_org: 'org',
+            vol_1: volParsed.vol_1,
+            satuan_1: volParsed.satuan_1,
+            vol_2: volParsed.vol_2,
+            satuan_2: volParsed.satuan_2,
+            tarif_asn: tAsn,
+            tarif_non_asn: tNon,
+            tarif_transport: trs,
+            lokasi: String(row[8] ?? '').trim(),
+            petugas: String(row[9] ?? '').trim(),
+            jadwal: String(row[11] ?? '').trim() || `${(BULAN_INDO[blnUse - 1] || 'JANUARI').toUpperCase()} ${BOK_STATE.tahun}`,
+            total_biaya: totVal,
+            manual_total: false
+          };
+          const autoCalc = computeBokImportRowAutoTotal(item);
+          item.manual_total = (jenis !== 'PERJADIN' || autoCalc !== totVal);
+          rows.push(item);
+        }
+        return { rows, formatLabel: 'Format Tabel Ekspor POA', detectedMonth, hasPerRowMonthCol: false };
+      }
+
+      // Format 2: Original Puskesmas 25-Column Sheet POA (Sheet P, P (2), P EPUS, P7..P12)
+      const cellVal = (col, r1Based) => {
+        const c = ws[`${col}${r1Based}`];
+        return c && c.v !== undefined ? c.v : '';
+      };
+      const cellFormula = (col, r1Based) => {
+        const c = ws[`${col}${r1Based}`];
+        return c && c.f ? String(c.f) : '';
+      };
+
+      const range = ws['!ref'] ? XLSX.utils.decode_range(ws['!ref']) : { s: { r: 0 }, e: { r: aoa.length } };
+      const maxRow1Based = range.e.r + 1;
+      let curMenu = '01';
+      let curRincian = '01.01';
+      let curSubLabel = '';
+      const puskesmasRows = [];
+      const blnUse = detectedMonth || defaultMonth;
+
+      for (let r = 9; r <= maxRow1Based; r++) {
+        const aStr = String(cellVal('A', r) ?? '').trim();
+        if (aStr.toUpperCase().startsWith('JUMLAH TOTAL')) break;
+        if (aStr === '06') break;
+        const bStr = String(cellVal('B', r) ?? '').trim();
+
+        if (aStr && /^\d+\s*-/.test(aStr)) {
+          const mm = aStr.match(/^(\d+)\s*-/);
+          if (mm) curMenu = mm[1].padStart(2, '0');
+          curSubLabel = '';
+          continue;
+        }
+        if (bStr && /^\d+\s*-/.test(bStr)) {
+          const rm = bStr.match(/^(\d+)\s*-/);
+          if (rm) {
+            let subNum = rm[1].padStart(2, '0');
+            if (curMenu === '02' && subNum === '12') subNum = '11';
+            curRincian = `${curMenu}.${subNum}`;
+          }
+          curSubLabel = '';
+          continue;
+        }
+
+        const hStr = String(cellVal('H', r) ?? '').trim();
+        const cStr = String(cellVal('C', r) ?? '').trim();
+        const jRaw = cellVal('J', r);
+        const yVal = cleanBokMoneyNumber(cellVal('Y', r));
+        const yForm = cellFormula('Y', r).toUpperCase();
+
+        if (hStr && yVal === 0 && !cellVal('L', r)) {
+          curSubLabel = hStr;
+          continue;
+        }
+
+        // Skip subtotal/header summary rows whose Y formula is SUM(...) or +Y... or row 10 summary
+        if (aStr.toUpperCase().includes('JUMLAH PAGU')) continue;
+        if (yVal > 0 && !yForm.startsWith('SUM(') && !yForm.includes('+Y')) {
+          const jIsText = typeof jRaw === 'string' && jRaw.trim() !== '' && isNaN(Number(jRaw));
+          const itemLabel = cStr || (jIsText ? jRaw.trim() : '') || curSubLabel || '';
+          const jmlAsn = !jIsText ? cleanBokMoneyNumber(jRaw) : 0;
+          const jmlNonAsn = cleanBokMoneyNumber(cellVal('K', r));
+          const satOrg = String(cellVal('L', r) || 'org').trim();
+          const vol1 = Number(cellVal('N', r)) || 1;
+          const sat1 = String(cellVal('O', r) || (jIsText ? 'org' : 'Desa')).trim();
+          const vol2 = Number(cellVal('Q', r)) || 1;
+          const sat2 = String(cellVal('R', r) || 'kali').trim();
+          const tarifAsn = cleanBokMoneyNumber(cellVal('S', r));
+          const tarifNonAsn = cleanBokMoneyNumber(cellVal('T', r));
+          const tarifTransport = cleanBokMoneyNumber(cellVal('U', r));
+          const lokasi = String(cellVal('V', r) ?? '').trim();
+          const petugas = String(cellVal('W', r) ?? '').split(',').map(s => s.trim()).filter(Boolean).join(', ');
+          const jadwal = String(cellVal('X', r) ?? '').trim() || `${(BULAN_INDO[blnUse - 1] || 'JANUARI').toUpperCase()} ${BOK_STATE.tahun}`;
+
+          let jenisKomponen = 'PERJADIN';
+          if (curRincian === '05.01' || cStr.toUpperCase().includes('INSENTIF')) jenisKomponen = 'INSENTIF';
+          else if (curRincian === '03.01' || curRincian === '03.02') jenisKomponen = 'PMT';
+          else if (curRincian === '04.02') jenisKomponen = 'OPERASIONAL';
+          else if (jIsText || /KONSUMSI|SNACK|MAKAN/i.test(itemLabel)) jenisKomponen = 'MAMI';
+          else if (jmlAsn === 0 && jmlNonAsn === 0 && tarifTransport === 0) jenisKomponen = 'PAKET';
+
+          const item = {
+            bulan: blnUse,
+            kode_rincian: curRincian,
+            jenis_komponen: jenisKomponen,
+            label_komponen: itemLabel,
+            jml_asn: jmlAsn,
+            jml_non_asn: jmlNonAsn,
+            satuan_org: satOrg,
+            vol_1: vol1,
+            satuan_1: sat1,
+            vol_2: vol2,
+            satuan_2: sat2,
+            tarif_asn: tarifAsn,
+            tarif_non_asn: tarifNonAsn,
+            tarif_transport: tarifTransport,
+            lokasi,
+            petugas,
+            jadwal,
+            total_biaya: yVal,
+            manual_total: false
+          };
+          const autoCalc = computeBokImportRowAutoTotal(item);
+          item.manual_total = (jenisKomponen !== 'PERJADIN' || autoCalc !== yVal);
+          puskesmasRows.push(item);
+        }
+      }
+
+      return {
+        rows: puskesmasRows,
+        formatLabel: puskesmasRows.length ? 'Format Asli Sheet POA Puskesmas' : 'Sheet Kosong / Non-POA',
+        detectedMonth,
+        hasPerRowMonthCol: false
+      };
+    }
+
+    function processBokClipboardPaste() {
+      const raw = document.getElementById('beuPasteTextarea')?.value || '';
+      if (!raw.trim()) {
+        alert('Silakan paste (Ctrl+V) baris dari Excel terlebih dahulu.');
+        return;
+      }
+      const targetBln = Number(document.getElementById('beuTargetBulan')?.value || BOK_STATE.bulan || 1);
+      const defaultKode = document.getElementById('beuQuickKode')?.value || '01.01';
+      const lines = raw.split(/\r?\n/).filter(l => l.trim() !== '');
+      if (!lines.length) return;
+
+      // If user pasted including template headers, delegate to XLSX sheet parser!
+      if (window.XLSX && /KODE_RINCIAN|KODE KEGIATAN/i.test(lines[0])) {
+        const aoa = lines.map(l => l.split('\t'));
+        const ws = window.XLSX.utils.aoa_to_sheet(aoa);
+        const parsed = parseBokWorksheetSmart(ws, 'Paste', targetBln);
+        if (parsed.rows.length) {
+          BOK_IMPORT_ROWS.push(...parsed.rows);
+          document.getElementById('beuPasteTextarea').value = '';
+          renderBokImportPreviewTable();
+          return;
+        }
+      }
+
+      const namaBulanUpper = (BULAN_INDO[targetBln - 1] || 'JANUARI').toUpperCase();
+      let added = 0;
+      lines.forEach(line => {
+        const cols = line.split('\t').map(c => c.trim());
+        if (!cols.some(Boolean)) return;
+        // Skip header-like line
+        if (/^(NO|BULAN|KODE)/i.test(cols[0]) && /KEGIATAN|LOKASI/i.test(line)) return;
+
+        // Detect whether cols[0] is month or kode_rincian, or cols[1] is kode_rincian
+        let c0Kode = resolveBokKodeRincian(cols[0]);
+        let c1Kode = resolveBokKodeRincian(cols[1]);
+        let item;
+
+        if (c1Kode && cols.length >= 15) {
+          // Matches 19-column template row without header
+          const lokasi = cols[15] || '';
+          const jenis = ['PERJADIN', 'MAMI', 'PMT', 'INSENTIF', 'OPERASIONAL', 'PAKET'].includes((cols[3] || '').toUpperCase())
+            ? cols[3].toUpperCase() : 'PERJADIN';
+          item = {
+            bulan: document.getElementById('beuForceTargetBulan')?.checked ? targetBln : parseBokMonthToken(cols[0], targetBln),
+            kode_rincian: c1Kode,
+            jenis_komponen: jenis,
+            label_komponen: cols[4] || '',
+            jml_asn: cleanBokMoneyNumber(cols[5]),
+            jml_non_asn: cleanBokMoneyNumber(cols[6]),
+            satuan_org: cols[7] || 'org',
+            vol_1: Number((cols[8] || '1').replace(',', '.')) || 1,
+            satuan_1: cols[9] || 'Desa',
+            vol_2: Number((cols[10] || '1').replace(',', '.')) || 1,
+            satuan_2: cols[11] || 'kali',
+            tarif_asn: cleanBokMoneyNumber(cols[12]) || 150000,
+            tarif_non_asn: cleanBokMoneyNumber(cols[13]) || 120000,
+            tarif_transport: cleanBokMoneyNumber(cols[14]) || detectBokTransportByLokasi(lokasi),
+            lokasi,
+            petugas: cols[16] || '',
+            jadwal: cols[17] || `${namaBulanUpper} ${BOK_STATE.tahun}`,
+            total_biaya: cleanBokMoneyNumber(cols[18]),
+            manual_total: false
+          };
+        } else {
+          // Compact paste: Kode (or default) | Lokasi | Petugas | Jml ASN | Jml Non | Vol1 | Sat1 | Vol2 | Sat2 | Tarif ASN | Tarif Non | Transport | Jadwal | Total
+          const offset = c0Kode ? 1 : 0;
+          const lokasi = cols[offset] || '';
+          const petugas = cols[offset + 1] || '';
+          const jmlAsn = cols[offset + 2] !== undefined && cols[offset + 2] !== '' ? cleanBokMoneyNumber(cols[offset + 2]) : 2;
+          const jmlNon = cleanBokMoneyNumber(cols[offset + 3]);
+          const vol1 = Number((cols[offset + 4] || '1').replace(',', '.')) || 1;
+          const sat1 = cols[offset + 5] || 'Desa';
+          const vol2 = Number((cols[offset + 6] || '1').replace(',', '.')) || 1;
+          const sat2 = cols[offset + 7] || 'kali';
+          const tAsn = cols[offset + 8] ? cleanBokMoneyNumber(cols[offset + 8]) : 150000;
+          const tNon = cols[offset + 9] ? cleanBokMoneyNumber(cols[offset + 9]) : 120000;
+          const trs = cols[offset + 10] !== undefined && cols[offset + 10] !== '' ? cleanBokMoneyNumber(cols[offset + 10]) : detectBokTransportByLokasi(lokasi);
+          const jadwal = cols[offset + 11] || `${namaBulanUpper} ${BOK_STATE.tahun}`;
+          const tot = cleanBokMoneyNumber(cols[offset + 12]);
+          item = {
+            bulan: targetBln,
+            kode_rincian: c0Kode || defaultKode,
+            jenis_komponen: 'PERJADIN',
+            label_komponen: '',
+            jml_asn: jmlAsn,
+            jml_non_asn: jmlNon,
+            satuan_org: 'org',
+            vol_1: vol1,
+            satuan_1: sat1,
+            vol_2: vol2,
+            satuan_2: sat2,
+            tarif_asn: tAsn,
+            tarif_non_asn: tNon,
+            tarif_transport: trs,
+            lokasi,
+            petugas,
+            jadwal,
+            total_biaya: tot,
+            manual_total: false
+          };
+        }
+        const autoCalc = computeBokImportRowAutoTotal(item);
+        if (item.total_biaya > 0 && item.total_biaya !== autoCalc) {
+          item.manual_total = true;
+        } else {
+          item.total_biaya = autoCalc;
+        }
+        BOK_IMPORT_ROWS.push(item);
+        added++;
+      });
+
+      if (added > 0) {
+        document.getElementById('beuPasteTextarea').value = '';
+        renderBokImportPreviewTable();
+      }
+    }
+
+    function addBokImportManualRows(count = 1) {
+      const targetBln = Number(document.getElementById('beuTargetBulan')?.value || BOK_STATE.bulan || 1);
+      const kode = document.getElementById('beuQuickKode')?.value || '01.01';
+      const namaBulanUpper = (BULAN_INDO[targetBln - 1] || 'JANUARI').toUpperCase();
+      for (let i = 0; i < count; i++) {
+        const row = {
+          bulan: targetBln,
+          kode_rincian: kode,
+          jenis_komponen: kode === '05.01' ? 'INSENTIF' : (kode.startsWith('03.') ? 'PMT' : 'PERJADIN'),
+          label_komponen: '',
+          jml_asn: kode === '05.01' || kode.startsWith('03.') ? 0 : 2,
+          jml_non_asn: 0,
+          satuan_org: 'org',
+          vol_1: 1,
+          satuan_1: 'Desa',
+          vol_2: 1,
+          satuan_2: 'kali',
+          tarif_asn: kode === '05.01' || kode.startsWith('03.') ? 0 : 150000,
+          tarif_non_asn: kode === '05.01' || kode.startsWith('03.') ? 0 : 120000,
+          tarif_transport: 0,
+          lokasi: '',
+          petugas: '',
+          jadwal: `${namaBulanUpper} ${BOK_STATE.tahun}`,
+          total_biaya: 0,
+          manual_total: kode === '05.01' || kode.startsWith('03.')
+        };
+        row.total_biaya = computeBokImportRowAutoTotal(row);
+        BOK_IMPORT_ROWS.push(row);
+      }
+      renderBokImportPreviewTable();
+    }
+
+    function fillBokImport11Desa() {
+      const targetBln = Number(document.getElementById('beuTargetBulan')?.value || BOK_STATE.bulan || 1);
+      const kode = document.getElementById('beuQuickKode')?.value || '01.02';
+      const namaBulanUpper = (BULAN_INDO[targetBln - 1] || 'JANUARI').toUpperCase();
+      BOK_DESA_STANDAR.forEach(d => {
+        const row = {
+          bulan: targetBln,
+          kode_rincian: kode,
+          jenis_komponen: 'PERJADIN',
+          label_komponen: '',
+          jml_asn: 2,
+          jml_non_asn: 0,
+          satuan_org: 'org',
+          vol_1: 1,
+          satuan_1: 'Desa',
+          vol_2: 1,
+          satuan_2: 'kali',
+          tarif_asn: 150000,
+          tarif_non_asn: 120000,
+          tarif_transport: d.transport,
+          lokasi: d.nama,
+          petugas: '',
+          jadwal: `${namaBulanUpper} ${BOK_STATE.tahun}`,
+          total_biaya: 0,
+          manual_total: false
+        };
+        row.total_biaya = computeBokImportRowAutoTotal(row);
+        BOK_IMPORT_ROWS.push(row);
+      });
+      renderBokImportPreviewTable();
+    }
+
+    function removeBokImportRow(idx) {
+      BOK_IMPORT_ROWS.splice(idx, 1);
+      renderBokImportPreviewTable();
+    }
+
+    function clearBokImportRows() {
+      BOK_IMPORT_ROWS = [];
+      renderBokImportPreviewTable();
+    }
+
+    function updateBokImportCell(idx, field, val) {
+      const r = BOK_IMPORT_ROWS[idx];
+      if (!r) return;
+      if (['bulan', 'jml_asn', 'jml_non_asn', 'tarif_asn', 'tarif_non_asn', 'tarif_transport', 'total_biaya'].includes(field)) {
+        r[field] = cleanBokMoneyNumber(val);
+      } else if (field === 'vol_1' || field === 'vol_2') {
+        r[field] = Number(String(val || '0').replace(',', '.')) || 0;
+      } else {
+        r[field] = String(val ?? '');
+      }
+
+      if (field === 'lokasi' && r.jenis_komponen === 'PERJADIN') {
+        r.tarif_transport = detectBokTransportByLokasi(val);
+        const trInput = document.getElementById(`beuTrs_${idx}`);
+        if (trInput) trInput.value = r.tarif_transport;
+      }
+
+      if (field === 'total_biaya') {
+        r.manual_total = true;
+      } else {
+        if (!r.manual_total) {
+          r.total_biaya = computeBokImportRowAutoTotal(r);
+          const totEl = document.getElementById(`beuTot_${idx}`);
+          if (totEl) totEl.value = r.total_biaya;
+        }
+      }
+      renderBokImportSummaryOnly();
+    }
+
+    function renderBokImportPreviewTable() {
+      const tbody = document.getElementById('tbodyBokExcelPreview');
+      if (!tbody) return;
+      if (!BOK_IMPORT_ROWS.length) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="19" class="p-8 text-center text-slate-400">
+              Belum ada baris POA di tabel pratinjau. Silakan <b>Upload File Excel (.xlsx / .xls / .csv)</b> di atas, <b>Copy-Paste dari Excel</b>, atau klik <b>+ 1 Baris / + 5 Baris / + 11 Desa</b> untuk mulai menginput.
+            </td>
+          </tr>
+        `;
+        renderBokImportSummaryOnly();
+        return;
+      }
+
+      const menusSorted = [...(BOK_STATE.menus || [])].sort((a, b) => (Number(a.urutan) || 0) - (Number(b.urutan) || 0));
+      const jenisList = ['PERJADIN', 'MAMI', 'PMT', 'INSENTIF', 'OPERASIONAL', 'PAKET'];
+
+      tbody.innerHTML = BOK_IMPORT_ROWS.map((r, idx) => {
+        const kodeOpts = menusSorted.map(m =>
+          `<option value="${escBokHtml(m.kode_rincian)}" ${m.kode_rincian === r.kode_rincian ? 'selected' : ''}>${escBokHtml(m.kode_rincian)} - ${escBokHtml(String(m.nama_rincian || '').slice(0, 32))}</option>`
+        ).join('');
+        const blnOpts = BULAN_INDO.map((b, bi) =>
+          `<option value="${bi + 1}" ${Number(r.bulan) === (bi + 1) ? 'selected' : ''}>${bi + 1} - ${b.slice(0, 3)}</option>`
+        ).join('');
+        const jenisOpts = jenisList.map(j =>
+          `<option value="${j}" ${r.jenis_komponen === j ? 'selected' : ''}>${j}</option>`
+        ).join('');
+
+        return `
+          <tr class="hover:bg-amber-50/40">
+            <td class="p-1 border border-slate-200 text-center font-bold text-slate-500">${idx + 1}</td>
+            <td class="p-1 border border-slate-200">
+              <select onchange="updateBokImportCell(${idx}, 'bulan', this.value)" class="w-full border border-slate-300 rounded px-1 py-0.5 bg-white font-bold">${blnOpts}</select>
+            </td>
+            <td class="p-1 border border-slate-200">
+              <select onchange="updateBokImportCell(${idx}, 'kode_rincian', this.value)" class="w-full border border-slate-300 rounded px-1 py-0.5 bg-white font-semibold">${kodeOpts}</select>
+            </td>
+            <td class="p-1 border border-slate-200">
+              <select onchange="updateBokImportCell(${idx}, 'jenis_komponen', this.value)" class="w-full border border-slate-300 rounded px-1 py-0.5 bg-white font-semibold">${jenisOpts}</select>
+            </td>
+            <td class="p-1 border border-slate-200">
+              <input type="text" value="${escBokHtml(r.label_komponen)}" oninput="updateBokImportCell(${idx}, 'label_komponen', this.value)" placeholder="Sub-label" class="w-full border border-slate-300 rounded px-1.5 py-0.5">
+            </td>
+            <td class="p-1 border border-slate-200">
+              <input type="number" min="0" value="${Number(r.jml_asn) || 0}" oninput="updateBokImportCell(${idx}, 'jml_asn', this.value)" class="w-12 text-center border border-slate-300 rounded px-1 py-0.5 font-bold">
+            </td>
+            <td class="p-1 border border-slate-200">
+              <input type="number" min="0" value="${Number(r.jml_non_asn) || 0}" oninput="updateBokImportCell(${idx}, 'jml_non_asn', this.value)" class="w-12 text-center border border-slate-300 rounded px-1 py-0.5">
+            </td>
+            <td class="p-1 border border-slate-200">
+              <input type="number" min="0" step="any" value="${Number(r.vol_1) || 0}" oninput="updateBokImportCell(${idx}, 'vol_1', this.value)" class="w-12 text-center border border-slate-300 rounded px-1 py-0.5 font-bold">
+            </td>
+            <td class="p-1 border border-slate-200">
+              <input type="text" value="${escBokHtml(r.satuan_1)}" oninput="updateBokImportCell(${idx}, 'satuan_1', this.value)" class="w-14 text-center border border-slate-300 rounded px-1 py-0.5">
+            </td>
+            <td class="p-1 border border-slate-200">
+              <input type="number" min="0" step="any" value="${Number(r.vol_2) || 0}" oninput="updateBokImportCell(${idx}, 'vol_2', this.value)" class="w-12 text-center border border-slate-300 rounded px-1 py-0.5 font-bold">
+            </td>
+            <td class="p-1 border border-slate-200">
+              <input type="text" value="${escBokHtml(r.satuan_2)}" oninput="updateBokImportCell(${idx}, 'satuan_2', this.value)" class="w-12 text-center border border-slate-300 rounded px-1 py-0.5">
+            </td>
+            <td class="p-1 border border-slate-200">
+              <input type="number" min="0" step="any" value="${Number(r.tarif_asn) || 0}" oninput="updateBokImportCell(${idx}, 'tarif_asn', this.value)" class="w-20 text-right border border-slate-300 rounded px-1 py-0.5 font-mono">
+            </td>
+            <td class="p-1 border border-slate-200">
+              <input type="number" min="0" step="any" value="${Number(r.tarif_non_asn) || 0}" oninput="updateBokImportCell(${idx}, 'tarif_non_asn', this.value)" class="w-20 text-right border border-slate-300 rounded px-1 py-0.5 font-mono">
+            </td>
+            <td class="p-1 border border-slate-200">
+              <input type="number" id="beuTrs_${idx}" min="0" step="any" value="${Number(r.tarif_transport) || 0}" oninput="updateBokImportCell(${idx}, 'tarif_transport', this.value)" class="w-20 text-right border border-emerald-300 rounded px-1 py-0.5 font-mono font-bold text-emerald-900">
+            </td>
+            <td class="p-1 border border-slate-200">
+              <input type="text" list="bokLokasiDatalist" value="${escBokHtml(r.lokasi)}" oninput="updateBokImportCell(${idx}, 'lokasi', this.value)" placeholder="Desa / Lokasi" class="w-full border border-slate-300 rounded px-1.5 py-0.5 font-semibold">
+            </td>
+            <td class="p-1 border border-slate-200">
+              <input type="text" value="${escBokHtml(r.petugas)}" oninput="updateBokImportCell(${idx}, 'petugas', this.value)" placeholder="Nama petugas..." class="w-full border border-slate-300 rounded px-1.5 py-0.5">
+            </td>
+            <td class="p-1 border border-slate-200">
+              <input type="text" value="${escBokHtml(r.jadwal)}" oninput="updateBokImportCell(${idx}, 'jadwal', this.value)" class="w-full border border-slate-300 rounded px-1.5 py-0.5">
+            </td>
+            <td class="p-1 border border-slate-200 bg-emerald-50/60">
+              <input type="number" id="beuTot_${idx}" min="0" step="any" value="${Number(r.total_biaya) || 0}" oninput="updateBokImportCell(${idx}, 'total_biaya', this.value)" class="w-24 text-right border border-emerald-400 rounded px-1.5 py-0.5 font-mono font-extrabold text-emerald-950 bg-white">
+            </td>
+            <td class="p-1 border border-slate-200 text-center">
+              <button type="button" onclick="removeBokImportRow(${idx})" class="px-1.5 py-0.5 bg-red-600 hover:bg-red-700 text-white rounded font-bold" title="Hapus baris">
+                <i class="fa-solid fa-minus"></i>
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      renderBokImportSummaryOnly();
+    }
+
+    function renderBokImportSummaryOnly() {
+      const cntEl = document.getElementById('beuSummaryCount');
+      const totEl = document.getElementById('beuSummaryTotal');
+      const impEl = document.getElementById('beuRealisasiImpact');
+      const mode = document.getElementById('beuSaveMode')?.value || 'APPEND';
+
+      const sumImport = BOK_IMPORT_ROWS.reduce((s, r) => s + (Number(r.total_biaya) || 0), 0);
+      if (cntEl) cntEl.innerText = String(BOK_IMPORT_ROWS.length);
+      if (totEl) totEl.innerText = 'Rp ' + fmtBokRp(sumImport, false);
+      if (!impEl) return;
+
+      if (!BOK_IMPORT_ROWS.length) {
+        impEl.innerHTML = 'Otomatis terhubung ke <b>Realisasi Bulanan (R)</b> &amp; <b>SPTJM</b> sesuai bulan masing-masing baris.';
+        return;
+      }
+
+      // Group imported totals by month to show real-time impact on Realisasi Bulanan (R)
+      const importByMonth = {};
+      const codesByMonth = {};
+      BOK_IMPORT_ROWS.forEach(r => {
+        const b = Math.max(1, Math.min(12, Number(r.bulan) || 1));
+        importByMonth[b] = (importByMonth[b] || 0) + (Number(r.total_biaya) || 0);
+        if (!codesByMonth[b]) codesByMonth[b] = new Set();
+        codesByMonth[b].add(r.kode_rincian);
+      });
+
+      const parts = Object.keys(importByMonth).sort((a, b) => Number(a) - Number(b)).map(bKey => {
+        const b = Number(bKey);
+        const existingMonthRows = (BOK_STATE.poaItems || []).filter(it => Number(it.bulan) === b);
+        const beforeSum = existingMonthRows.reduce((s, it) => s + (Number(it.total_biaya) || 0), 0);
+        let afterSum = beforeSum + importByMonth[b];
+        if (mode === 'REPLACE_MONTH') {
+          afterSum = importByMonth[b];
+        } else if (mode === 'REPLACE_ACTIVITY') {
+          const keptSum = existingMonthRows
+            .filter(it => !codesByMonth[b].has(it.kode_rincian))
+            .reduce((s, it) => s + (Number(it.total_biaya) || 0), 0);
+          afterSum = keptSum + importByMonth[b];
+        }
+        return `<b>${BULAN_INDO[b - 1]}</b>: Rp ${fmtBokRp(beforeSum, false)} &rarr; <b class="text-blue-900">Rp ${fmtBokRp(afterSum, false)}</b>`;
+      });
+
+      impEl.innerHTML = `<i class="fa-solid fa-bolt text-amber-600 mr-1"></i> Pratinjau Realisasi Bulanan (R) &amp; SPTJM setelah disimpan: ${parts.join(' | ')}`;
+    }
+
+    async function saveBokImportedRowsToD1() {
+      if (!BOK_IMPORT_ROWS.length) {
+        alert('Tabel pratinjau masih kosong. Upload file Excel atau tambahkan baris terlebih dahulu.');
+        return;
+      }
+      const mode = document.getElementById('beuSaveMode')?.value || 'APPEND';
+      const affectedMonths = [...new Set(BOK_IMPORT_ROWS.map(r => Math.max(1, Math.min(12, Number(r.bulan) || 1))))].sort((a, b) => a - b);
+      const monthNames = affectedMonths.map(b => BULAN_INDO[b - 1]).join(', ');
+
+      if (mode === 'REPLACE_MONTH') {
+        if (!confirm(`Mode "Ganti Seluruh POA Bulan Tujuan" aktif.\nSeluruh baris POA lama pada bulan [${monthNames}] Tahun ${BOK_STATE.tahun} akan diganti dengan ${BOK_IMPORT_ROWS.length} baris baru ini.\n\nLanjutkan simpan?`)) return;
+      } else if (mode === 'REPLACE_ACTIVITY') {
+        if (!confirm(`Baris lama pada kode kegiatan yang sama di bulan [${monthNames}] akan ditimpa dengan ${BOK_IMPORT_ROWS.length} baris baru ini.\n\nLanjutkan simpan?`)) return;
+      }
+
+      const btn = document.getElementById('btnSaveBokExcelImport');
+      const origHtml = btn ? btn.innerHTML : '';
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1.5"></i> Menyimpan ke D1 & Sinkron Realisasi...';
+      }
+
+      try {
+        // 1. Delete replaced rows first if mode is REPLACE_MONTH or REPLACE_ACTIVITY
+        let idsToDelete = [];
+        if (mode === 'REPLACE_MONTH') {
+          const mSet = new Set(affectedMonths);
+          idsToDelete = (BOK_STATE.poaItems || [])
+            .filter(it => mSet.has(Number(it.bulan)))
+            .map(it => it.id);
+        } else if (mode === 'REPLACE_ACTIVITY') {
+          const pairSet = new Set(BOK_IMPORT_ROWS.map(r => `${Number(r.bulan)}|${r.kode_rincian}`));
+          idsToDelete = (BOK_STATE.poaItems || [])
+            .filter(it => pairSet.has(`${Number(it.bulan)}|${it.kode_rincian}`))
+            .map(it => it.id);
+        }
+
+        for (let i = 0; i < idsToDelete.length; i += 100) {
+          const chunkIds = idsToDelete.slice(i, i + 100);
+          const delResp = await fetch(`${API_BASE_URL}/api/bok/poa/delete`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ ids: chunkIds })
+          }).then(r => r.json());
+          if (!delResp?.success) throw new Error(delResp?.message || 'Gagal menghapus baris lama sebelum timpa.');
+        }
+
+        // 2. Prepare items with clean sequential urutan per (bulan, kode_rincian)
+        const baseOrderMap = {};
+        if (mode === 'APPEND') {
+          (BOK_STATE.poaItems || []).forEach(it => {
+            const k = `${Number(it.bulan)}|${it.kode_rincian}`;
+            baseOrderMap[k] = Math.max(baseOrderMap[k] || 0, Number(it.urutan) || 0);
+          });
+        }
+
+        const payloadItems = BOK_IMPORT_ROWS.map(r => {
+          const b = Math.max(1, Math.min(12, Number(r.bulan) || BOK_STATE.bulan || 1));
+          const k = `${b}|${r.kode_rincian}`;
+          baseOrderMap[k] = (baseOrderMap[k] || 0) + 1;
+          return {
+            tahun: BOK_STATE.tahun,
+            bulan: b,
+            urutan: baseOrderMap[k],
+            kode_rincian: r.kode_rincian || '01.01',
+            jenis_komponen: r.jenis_komponen || 'PERJADIN',
+            label_komponen: r.label_komponen || '',
+            jml_asn: Number(r.jml_asn) || 0,
+            jml_non_asn: Number(r.jml_non_asn) || 0,
+            satuan_org: r.satuan_org || 'org',
+            vol_1: Number(r.vol_1) || 1,
+            satuan_1: r.satuan_1 || 'Desa',
+            vol_2: Number(r.vol_2) || 1,
+            satuan_2: r.satuan_2 || 'kali',
+            tarif_asn: Number(r.tarif_asn) || 0,
+            tarif_non_asn: Number(r.tarif_non_asn) || 0,
+            tarif_transport: Number(r.tarif_transport) || 0,
+            lokasi: r.lokasi || '',
+            petugas: r.petugas || '',
+            jadwal: r.jadwal || `${(BULAN_INDO[b - 1] || 'JANUARI').toUpperCase()} ${BOK_STATE.tahun}`,
+            total_biaya: Number(r.total_biaya) || 0,
+            manual_total: true
+          };
+        });
+
+        // 3. Upsert in chunks of 100 rows so large multi-hundred-row Excel uploads succeed smoothly
+        for (let i = 0; i < payloadItems.length; i += 100) {
+          const chunk = payloadItems.slice(i, i + 100);
+          const upResp = await fetch(`${API_BASE_URL}/api/bok/poa/upsert`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ items: chunk })
+          }).then(r => r.json());
+          if (!upResp?.success) throw new Error(upResp?.message || 'Gagal menyimpan baris POA ke D1.');
+        }
+
+        // Switch active filter month to the first affected month & reload fresh D1 data
+        if (affectedMonths.length === 1) {
+          BOK_STATE.bulan = affectedMonths[0];
+          const selMainBln = document.getElementById('bokFilterBulan');
+          if (selMainBln) selMainBln.value = String(BOK_STATE.bulan);
+        }
+        closeBokExcelUploadModal();
+        await loadBokDataFromServer(true);
+        alert(`Berhasil menyimpan ${payloadItems.length} baris POA (${monthNames} ${BOK_STATE.tahun})!\n\nRealisasi Bulanan (R), SPTJM Bulanan, dan Rekap 12 Bulan sudah otomatis terupdate sesuai bulannya.`);
+      } catch (err) {
+        alert('Gagal menyimpan data Excel POA: ' + (err?.message || err));
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = origHtml;
+        }
+      }
     }
   </script>
 
