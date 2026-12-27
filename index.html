@@ -118,6 +118,27 @@
           </button>
         </div>
 
+        <!-- MODUL_BOK_POA_REALISASI_SPTJM_START -->
+        <div class="space-y-1 pt-2 border-t border-white/10">
+          <div class="flex items-center justify-between px-3 py-1">
+            <p class="text-[10px] font-extrabold uppercase tracking-widest text-emerald-300/90">POA &amp; Realisasi BOK</p>
+            <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[9px] font-black">BARU</span>
+          </div>
+          <button onclick="switchTab('bokPoa'); closeSidebarDrawer();" id="btnTabBokPoa" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold transition text-slate-200 hover:bg-white/10 hover:text-white">
+            <i class="fa-solid fa-list-check w-4 text-center text-emerald-300"></i> <span>POA Bulanan (P)</span>
+          </button>
+          <button onclick="switchTab('bokRealisasi'); closeSidebarDrawer();" id="btnTabBokRealisasi" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold transition text-slate-200 hover:bg-white/10 hover:text-white">
+            <i class="fa-solid fa-table-list w-4 text-center text-sky-300"></i> <span>Realisasi BOK (R)</span>
+          </button>
+          <button onclick="switchTab('bokSptjm'); closeSidebarDrawer();" id="btnTabBokSptjm" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold transition text-slate-200 hover:bg-white/10 hover:text-white">
+            <i class="fa-solid fa-file-shield w-4 text-center text-amber-300"></i> <span>SPTJM Bulanan</span>
+          </button>
+          <button onclick="switchTab('bokRekap'); closeSidebarDrawer();" id="btnTabBokRekap" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold transition text-slate-200 hover:bg-white/10 hover:text-white">
+            <i class="fa-solid fa-calculator w-4 text-center text-purple-300"></i> <span>Rekap 12 Bln &amp; Pajak</span>
+          </button>
+        </div>
+        <!-- MODUL_BOK_POA_REALISASI_SPTJM_END -->
+
         <div class="space-y-1 pt-2 border-t border-white/10">
           <p class="px-3 py-1 text-[10px] font-extrabold uppercase tracking-widest text-sky-300/80">Monitoring Anggaran</p>
           <button onclick="switchTab('monMenuBok'); closeSidebarDrawer();" id="btnTabMonMenuBok" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold transition text-slate-200 hover:bg-white/10 hover:text-white">
@@ -1039,6 +1060,373 @@
             <button type="submit" id="btnSubmitForm" class="px-7 py-2.5 bg-blue-700 hover:bg-blue-800 text-white rounded-xl font-bold shadow-md">Terbitkan & Simpan</button>
           </div>
         </form>
+      </div>
+    </div>
+
+    <!-- TAB MODUL BOK DAK NON FISIK: POA (P), REALISASI (R), SPTJM & REKAP -->
+    <div id="tabBokModule" class="hidden space-y-5">
+      <!-- HEADER & FILTER PER BULAN TERPADU -->
+      <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+        <div class="flex flex-col xl:flex-row justify-between items-start xl:items-center gap-3 pb-3 border-b border-slate-100">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-extrabold uppercase tracking-wide">DAK Non Fisik BOK</span>
+              <h2 class="font-extrabold text-slate-800 text-base sm:text-lg">POA Bulanan, Realisasi &amp; SPTJM BOK — UPTD Puskesmas Mensiku</h2>
+            </div>
+            <p class="text-xs text-slate-500 mt-0.5">Filter per bulan otomatis menyinkronkan Rincian POA (P), Tabel Realisasi Bulanan (R), dan Surat Pernyataan Tanggung Jawab Mutlak (SPTJM). Mendukung tambah &amp; kurangi baris kegiatan secara dinamis.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="openBokMenuManagerModal()" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold border border-slate-300 transition flex items-center">
+              <i class="fa-solid fa-sliders mr-1.5 text-blue-700"></i> Kelola Pagu 27 Kegiatan
+            </button>
+            <button type="button" onclick="loadBokDataFromServer(true)" class="px-3 py-2 bg-blue-50 hover:bg-blue-100 text-blue-800 rounded-xl text-xs font-bold border border-blue-200 transition flex items-center">
+              <i class="fa-solid fa-arrows-rotate mr-1.5" id="bokSyncSpinner"></i> Segarkan Data D1
+            </button>
+          </div>
+        </div>
+
+        <!-- BARIS TAB SUB-MODUL + FILTER TAHUN & BULAN -->
+        <div class="flex flex-col lg:flex-row justify-between items-stretch lg:items-center gap-3">
+          <div class="flex flex-wrap items-center gap-1.5 bg-slate-100 p-1.5 rounded-xl border border-slate-200">
+            <button type="button" id="subBtnBokPoa" onclick="switchTab('bokPoa')" class="px-3.5 py-2 rounded-lg text-xs font-bold transition bg-blue-700 text-white shadow flex items-center gap-1.5">
+              <i class="fa-solid fa-list-check"></i> <span>1. POA Bulanan (P)</span>
+            </button>
+            <button type="button" id="subBtnBokRealisasi" onclick="switchTab('bokRealisasi')" class="px-3.5 py-2 rounded-lg text-xs font-bold transition text-slate-700 hover:bg-white flex items-center gap-1.5">
+              <i class="fa-solid fa-table-list"></i> <span>2. Realisasi Bulanan (R)</span>
+            </button>
+            <button type="button" id="subBtnBokSptjm" onclick="switchTab('bokSptjm')" class="px-3.5 py-2 rounded-lg text-xs font-bold transition text-slate-700 hover:bg-white flex items-center gap-1.5">
+              <i class="fa-solid fa-file-shield"></i> <span>3. SPTJM Bulanan</span>
+            </button>
+            <button type="button" id="subBtnBokRekap" onclick="switchTab('bokRekap')" class="px-3.5 py-2 rounded-lg text-xs font-bold transition text-slate-700 hover:bg-white flex items-center gap-1.5">
+              <i class="fa-solid fa-calculator"></i> <span>4. Rekap 12 Bln &amp; Pajak</span>
+            </button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="flex items-center gap-1.5 bg-blue-50/80 border border-blue-200 px-3 py-1.5 rounded-xl">
+              <label for="bokFilterTahun" class="text-xs font-bold text-blue-950 whitespace-nowrap">Tahun:</label>
+              <select id="bokFilterTahun" onchange="onBokYearChange()" class="text-xs sm:text-sm font-extrabold text-blue-900 bg-white border border-blue-300 rounded-lg px-2.5 py-1 outline-none">
+                <option value="2026" selected>2026</option>
+                <option value="2027">2027</option>
+              </select>
+            </div>
+            <div class="flex items-center gap-1.5 bg-emerald-50 border border-emerald-300 px-3 py-1.5 rounded-xl">
+              <label for="bokFilterBulan" class="text-xs font-bold text-emerald-950 whitespace-nowrap"><i class="fa-solid fa-calendar-check mr-1 text-emerald-700"></i>Filter Bulan:</label>
+              <select id="bokFilterBulan" onchange="onBokMonthChange(this.value)" class="text-xs sm:text-sm font-extrabold text-emerald-950 bg-white border border-emerald-400 rounded-lg px-2.5 py-1 outline-none">
+                <option value="1">1 - Januari</option>
+                <option value="2">2 - Februari</option>
+                <option value="3">3 - Maret</option>
+                <option value="4">4 - April</option>
+                <option value="5">5 - Mei</option>
+                <option value="6">6 - Juni</option>
+                <option value="7">7 - Juli</option>
+                <option value="8">8 - Agustus</option>
+                <option value="9">9 - September</option>
+                <option value="10">10 - Oktober</option>
+                <option value="11">11 - November</option>
+                <option value="12">12 - Desember</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- PILLS NAVIGASI CEPAT 12 BULAN -->
+        <div id="bokMonthPillsBar" class="grid grid-cols-3 sm:grid-cols-6 xl:grid-cols-12 gap-1.5 pt-1"></div>
+      </div>
+
+      <!-- 4 KARTU RINGKASAN BULAN AKTIF -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
+        <div class="bg-gradient-to-br from-blue-900 to-blue-700 text-white p-4 rounded-xl shadow-sm">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-sky-200">Total Pagu BOK Tahunan</p>
+          <h3 id="bokCardPagu" class="text-lg sm:text-xl font-black mt-1 font-mono">Rp 0</h3>
+          <p id="bokCardPaguSub" class="text-[11px] text-sky-100/90 mt-1">27 Rincian Kegiatan (5 Menu)</p>
+        </div>
+        <div class="bg-gradient-to-br from-emerald-600 to-teal-700 text-white p-4 rounded-xl shadow-sm">
+          <p id="bokCardBulanIniLabel" class="text-[11px] font-bold uppercase tracking-wider text-emerald-100">POA / Realisasi Bulan Ini</p>
+          <h3 id="bokCardBulanIni" class="text-lg sm:text-xl font-black mt-1 font-mono">Rp 0</h3>
+          <p id="bokCardBulanIniRows" class="text-[11px] text-emerald-100 mt-1 font-semibold">0 Baris Rincian POA</p>
+        </div>
+        <div class="bg-gradient-to-br from-indigo-600 to-violet-700 text-white p-4 rounded-xl shadow-sm">
+          <p id="bokCardKumulatifLabel" class="text-[11px] font-bold uppercase tracking-wider text-indigo-100">Realisasi s.d. Bulan Ini</p>
+          <h3 id="bokCardKumulatif" class="text-lg sm:text-xl font-black mt-1 font-mono">Rp 0</h3>
+          <p id="bokCardLaluSub" class="text-[11px] text-indigo-100 mt-1">Bulan Lalu: Rp 0</p>
+        </div>
+        <div class="bg-gradient-to-br from-amber-500 to-orange-600 text-white p-4 rounded-xl shadow-sm">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-amber-100">Sisa Pagu s.d. Bulan Ini</p>
+          <h3 id="bokCardSisa" class="text-lg sm:text-xl font-black mt-1 font-mono">Rp 0</h3>
+          <p id="bokCardPersen" class="text-[11px] font-bold bg-white/20 px-2 py-0.5 rounded inline-block mt-1">Serapan: 0,00%</p>
+        </div>
+      </div>
+
+      <!-- ========================================================= -->
+      <!-- SUB-VIEW 1: POA BULANAN (P) — TAMBAH & KURANGI ROW DINAMIS -->
+      <!-- ========================================================= -->
+      <div id="bokViewPoa" class="space-y-4">
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-3">
+          <div class="flex flex-col xl:flex-row justify-between items-start xl:items-center gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="openBokPoaRowModal()" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow transition flex items-center">
+                <i class="fa-solid fa-plus mr-1.5"></i> + Tambah 1 Baris POA
+              </button>
+              <button type="button" onclick="openBokMultiRowModal()" class="px-3.5 py-2 bg-blue-700 hover:bg-blue-800 text-white rounded-xl text-xs font-bold shadow transition flex items-center">
+                <i class="fa-solid fa-layer-group mr-1.5"></i> + Tambah Banyak Baris / 11 Desa
+              </button>
+              <button type="button" onclick="openBokCopyMonthModal()" class="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold shadow transition flex items-center">
+                <i class="fa-solid fa-copy mr-1.5"></i> Salin dari Bulan Lain
+              </button>
+              <button type="button" id="btnBokDeleteSelected" onclick="deleteSelectedBokPoaRows()" class="hidden px-3.5 py-2 bg-red-600 hover:bg-red-700 text-white rounded-xl text-xs font-bold shadow transition flex items-center">
+                <i class="fa-solid fa-trash-can mr-1.5"></i> Hapus Baris Terpilih (<span id="lblBokSelectedCount">0</span>)
+              </button>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="previewBokPoaPrint()" class="px-3.5 py-2 bg-slate-800 hover:bg-slate-900 text-white rounded-xl text-xs font-bold shadow transition flex items-center">
+                <i class="fa-solid fa-print mr-1.5 text-amber-300"></i> Cetak POA (F4 Landscape)
+              </button>
+              <button type="button" onclick="exportBokPoaExcel()" class="px-3.5 py-2 bg-emerald-800 hover:bg-emerald-900 text-white rounded-xl text-xs font-bold shadow transition flex items-center">
+                <i class="fa-solid fa-file-excel mr-1.5"></i> Ekspor Excel POA (.xls)
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-3 pt-2 border-t border-slate-100 items-center">
+            <div class="md:col-span-4">
+              <select id="bokPoaFilterMenu" onchange="renderBokPoaTable()" class="w-full text-xs sm:text-sm border border-slate-300 rounded-lg p-2 bg-white font-semibold">
+                <option value="">Semua Upaya Kesehatan / Menu (01 - 05)</option>
+                <option value="01">01 - Peningkatan Layanan Kesehatan Sesuai Siklus Hidup</option>
+                <option value="02">02 - Surveilans, respons penyakit dan kesehatan lingkungan</option>
+                <option value="03">03 - Pemberian Makanan Tambahan (PMT) Berbahan Pangan Lokal</option>
+                <option value="04">04 - Manajemen Puskesmas</option>
+                <option value="05">05 - Insentif UKM</option>
+              </select>
+            </div>
+            <div class="md:col-span-5">
+              <input type="text" id="bokPoaSearch" oninput="renderBokPoaTable()" placeholder="Cari kegiatan, desa/lokasi, atau nama petugas..." class="w-full text-xs sm:text-sm border border-slate-300 rounded-lg p-2">
+            </div>
+            <div class="md:col-span-3 flex items-center justify-between md:justify-end gap-2">
+              <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer select-none">
+                <input type="checkbox" id="bokPoaHideZero" onchange="renderBokPoaTable()" class="rounded border-slate-300 text-blue-600 focus:ring-blue-500">
+                <span>Hanya Kegiatan Terisi</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="overflow-x-auto max-h-[74vh]">
+            <table class="w-full text-left text-xs text-slate-700 border-collapse border border-slate-300">
+              <thead class="bg-blue-950 text-white uppercase font-bold sticky top-0 z-20 text-[11px]">
+                <tr>
+                  <th rowspan="2" class="px-2 py-2 border border-slate-600 text-center w-9">
+                    <input type="checkbox" id="bokCheckAllMonth" onchange="toggleSelectAllBokMonth(this.checked)" title="Pilih semua baris bulan ini">
+                  </th>
+                  <th rowspan="2" class="px-2 py-2 border border-slate-600 text-center w-12">NO</th>
+                  <th rowspan="2" class="px-3 py-2 border border-slate-600 min-w-[230px]">UPAYA KESEHATAN / MENU / SUBMENU / KOMPONEN</th>
+                  <th colspan="2" class="px-2 py-1 border border-slate-600 text-center bg-blue-900">JML TENAGA</th>
+                  <th rowspan="2" class="px-2 py-2 border border-slate-600 text-center min-w-[115px]">VOLUME</th>
+                  <th colspan="3" class="px-2 py-1 border border-slate-600 text-center bg-sky-900">STANDAR BIAYA (Rp)</th>
+                  <th rowspan="2" class="px-2.5 py-2 border border-slate-600 min-w-[140px]">LOKASI / DESA</th>
+                  <th rowspan="2" class="px-2.5 py-2 border border-slate-600 min-w-[220px]">NAMA PETUGAS PELAKSANA</th>
+                  <th rowspan="2" class="px-2 py-2 border border-slate-600 text-center min-w-[95px]">JADWAL</th>
+                  <th rowspan="2" class="px-2.5 py-2 border border-slate-600 text-right bg-emerald-900 min-w-[115px]">TOTAL BIAYA (Rp)</th>
+                  <th rowspan="2" class="px-2 py-2 border border-slate-600 text-center min-w-[125px]">AKSI (+ / - ROW)</th>
+                </tr>
+                <tr>
+                  <th class="px-2 py-1 border border-slate-600 text-center bg-blue-900">ASN</th>
+                  <th class="px-2 py-1 border border-slate-600 text-center bg-blue-900">NON</th>
+                  <th class="px-2 py-1 border border-slate-600 text-right bg-sky-900">ASN</th>
+                  <th class="px-2 py-1 border border-slate-600 text-right bg-sky-900">NON ASN</th>
+                  <th class="px-2 py-1 border border-slate-600 text-right bg-sky-900">TRANSPORT</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyBokPoa" class="divide-y divide-slate-200"></tbody>
+              <tfoot id="tfootBokPoa" class="bg-amber-50 font-extrabold border-t-2 border-slate-500"></tfoot>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========================================================= -->
+      <!-- SUB-VIEW 2: REALISASI BULANAN (R)                         -->
+      <!-- ========================================================= -->
+      <div id="bokViewRealisasi" class="hidden space-y-4">
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+          <div>
+            <h3 id="bokRealisasiHeading" class="font-extrabold text-slate-800 text-sm sm:text-base">
+              <i class="fa-solid fa-table-list text-blue-700 mr-1.5"></i> Laporan Realisasi BOK DAK Non Fisik — Bulan Januari 2026
+            </h3>
+            <p class="text-xs text-slate-500 mt-0.5">Nilai Realisasi Bulan Ini otomatis dihitung dari total baris POA pada bulan terpilih, dan Realisasi Bulan Lalu terakumulasi otomatis dari bulan-bulan sebelumnya.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="previewBokRealisasiPrint()" class="px-3.5 py-2 bg-blue-700 hover:bg-blue-800 text-white rounded-xl text-xs font-bold shadow transition flex items-center">
+              <i class="fa-solid fa-print mr-1.5"></i> Cetak Realisasi Bulanan (PDF)
+            </button>
+            <button type="button" onclick="exportBokRealisasiExcel()" class="px-3.5 py-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl text-xs font-bold shadow transition flex items-center">
+              <i class="fa-solid fa-file-excel mr-1.5"></i> Ekspor Excel Realisasi (.xls)
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="overflow-x-auto max-h-[74vh]">
+            <table class="w-full text-left text-xs text-slate-700 border-collapse border border-slate-300">
+              <thead class="bg-orange-700 text-white uppercase font-bold sticky top-0 z-20 text-[11px]">
+                <tr>
+                  <th class="px-2.5 py-2.5 border border-orange-900 text-center w-20">KODE</th>
+                  <th class="px-3 py-2.5 border border-orange-900 min-w-[260px]">MENU / RINCIAN MENU / KOMPONEN</th>
+                  <th class="px-2.5 py-2.5 border border-orange-900 text-right min-w-[115px]">TOTAL PAGU</th>
+                  <th class="px-2.5 py-2.5 border border-orange-900 text-right min-w-[115px]">REALISASI BULAN LALU</th>
+                  <th class="px-2.5 py-2.5 border border-orange-900 text-right min-w-[125px] bg-orange-800">REALISASI BULAN INI</th>
+                  <th class="px-2.5 py-2.5 border border-orange-900 text-right min-w-[125px]">REALISASI S.D BULAN INI</th>
+                  <th class="px-2.5 py-2.5 border border-orange-900 text-right min-w-[115px]">SISA PAGU</th>
+                  <th class="px-2 py-2.5 border border-orange-900 text-center w-20">%</th>
+                  <th class="px-2.5 py-2.5 border border-orange-900 text-center w-28">KELOLA ROW</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyBokRealisasi" class="divide-y divide-slate-200"></tbody>
+              <tfoot id="tfootBokRealisasi" class="bg-orange-50 font-extrabold border-t-2 border-slate-500"></tfoot>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========================================================= -->
+      <!-- SUB-VIEW 3: SPTJM BULANAN                                 -->
+      <!-- ========================================================= -->
+      <div id="bokViewSptjm" class="hidden grid grid-cols-1 xl:grid-cols-12 gap-5">
+        <div class="xl:col-span-4 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4 h-fit">
+          <div class="border-b pb-3">
+            <h3 class="font-extrabold text-slate-800 text-sm sm:text-base flex items-center">
+              <i class="fa-solid fa-pen-nib text-amber-600 mr-2"></i> Pengaturan SPTJM &amp; TTD Bulan Ini
+            </h3>
+            <p class="text-xs text-slate-500 mt-0.5">Ubah tanggal surat atau pejabat penandatangan untuk bulan terpilih lalu klik Simpan.</p>
+          </div>
+          <form id="formBokSptjm" onsubmit="saveBokSptjmConfig(event)" class="space-y-3 text-xs">
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Tempat TTD</label>
+                <input type="text" id="sptjmTempat" value="Binjai Hulu" oninput="renderBokSptjmPreview()" class="w-full border border-slate-300 rounded-lg p-2">
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Tanggal Surat SPTJM</label>
+                <input type="text" id="sptjmTanggal" placeholder="Contoh: 13 Juli 2026" oninput="renderBokSptjmPreview()" class="w-full border border-slate-300 rounded-lg p-2 font-semibold">
+              </div>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Label Bulan TTD POA &amp; Realisasi</label>
+              <input type="text" id="sptjmTanggalPoa" placeholder="Contoh: Januari 2026" oninput="renderBokSptjmPreview()" class="w-full border border-slate-300 rounded-lg p-2">
+            </div>
+            <div class="pt-2 border-t space-y-2">
+              <p class="font-extrabold text-blue-900 uppercase text-[11px]">Kuasa Pengguna Anggaran (KPA)</p>
+              <input type="text" id="sptjmNamaKpa" placeholder="Nama KPA" oninput="renderBokSptjmPreview()" class="w-full border border-slate-300 rounded-lg p-2 font-bold">
+              <div class="grid grid-cols-2 gap-2">
+                <input type="text" id="sptjmNipKpa" placeholder="NIP KPA" oninput="renderBokSptjmPreview()" class="w-full border border-slate-300 rounded-lg p-2">
+                <input type="text" id="sptjmPangkatKpa" placeholder="Pangkat / Gol" oninput="renderBokSptjmPreview()" class="w-full border border-slate-300 rounded-lg p-2">
+              </div>
+              <input type="text" id="sptjmJabatanKpa" placeholder="Jabatan KPA" oninput="renderBokSptjmPreview()" class="w-full border border-slate-300 rounded-lg p-2">
+            </div>
+            <div class="pt-2 border-t space-y-2">
+              <p class="font-extrabold text-emerald-900 uppercase text-[11px]">Pengelola BOK Puskesmas</p>
+              <input type="text" id="sptjmNamaPengelola" placeholder="Nama Pengelola BOK" oninput="renderBokSptjmPreview()" class="w-full border border-slate-300 rounded-lg p-2 font-bold">
+              <div class="grid grid-cols-2 gap-2">
+                <input type="text" id="sptjmNipPengelola" placeholder="NIP Pengelola" oninput="renderBokSptjmPreview()" class="w-full border border-slate-300 rounded-lg p-2">
+                <input type="text" id="sptjmPangkatPengelola" placeholder="Pangkat / Gol" oninput="renderBokSptjmPreview()" class="w-full border border-slate-300 rounded-lg p-2">
+              </div>
+              <input type="text" id="sptjmJabatanPengelola" placeholder="Jabatan Pengelola" oninput="renderBokSptjmPreview()" class="w-full border border-slate-300 rounded-lg p-2">
+            </div>
+            <div class="pt-3 border-t flex flex-wrap gap-2">
+              <button type="submit" id="btnSaveBokSptjm" class="flex-1 py-2.5 px-3 bg-blue-700 hover:bg-blue-800 text-white rounded-xl font-bold shadow">
+                <i class="fa-solid fa-floppy-disk mr-1"></i> Simpan ke D1
+              </button>
+              <button type="button" onclick="previewBokSptjmPrint()" class="py-2.5 px-3.5 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl font-bold shadow">
+                <i class="fa-solid fa-print mr-1"></i> Cetak / PDF
+              </button>
+              <button type="button" onclick="exportBokSptjmWord()" class="py-2.5 px-3 bg-indigo-700 hover:bg-indigo-800 text-white rounded-xl font-bold shadow" title="Unduh format Word (.doc)">
+                <i class="fa-solid fa-file-word mr-1"></i> Word
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div class="xl:col-span-8 bg-slate-200/70 p-4 sm:p-6 rounded-2xl border border-slate-300 flex justify-center overflow-x-auto">
+          <div id="bokSptjmLivePaper" class="bg-white w-full max-w-[210mm] shadow-lg border border-slate-300 p-6 sm:p-10 text-black"></div>
+        </div>
+      </div>
+
+      <!-- ========================================================= -->
+      <!-- SUB-VIEW 4: REKAP MATRIKS 12 BULAN & PAJAK MAMI           -->
+      <!-- ========================================================= -->
+      <div id="bokViewRekap" class="hidden space-y-5">
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+          <div>
+            <h3 class="font-extrabold text-slate-800 text-sm sm:text-base">
+              <i class="fa-solid fa-table-cells text-purple-700 mr-1.5"></i> Matriks Rekapitulasi Realisasi BOK 12 Bulan (Otomatis dari POA)
+            </h3>
+            <p class="text-xs text-slate-500 mt-0.5">Klik angka bulan pada baris manapun untuk langsung membuka dan mengedit baris-baris POA bulan tersebut.</p>
+          </div>
+          <button type="button" onclick="exportBokRekap12Excel()" class="px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl text-xs font-bold shadow flex items-center">
+            <i class="fa-solid fa-file-excel mr-1.5"></i> Ekspor Rekap 12 Bulan (.xls)
+          </button>
+        </div>
+
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="overflow-x-auto max-h-[68vh]">
+            <table class="w-full text-left text-xs text-slate-700 border-collapse border border-slate-300">
+              <thead class="bg-slate-900 text-white uppercase font-bold sticky top-0 z-20 text-[10.5px]">
+                <tr>
+                  <th class="px-2 py-2 border border-slate-600 text-center">KODE</th>
+                  <th class="px-3 py-2 border border-slate-600 min-w-[230px]">UPAYA KESEHATAN / RINCIAN KEGIATAN</th>
+                  <th class="px-2 py-2 border border-slate-600 text-center">DPA</th>
+                  <th class="px-2.5 py-2 border border-slate-600 text-right bg-blue-950">TOTAL PAGU</th>
+                  <th class="px-2 py-2 border border-slate-600 text-right">JAN</th>
+                  <th class="px-2 py-2 border border-slate-600 text-right">FEB</th>
+                  <th class="px-2 py-2 border border-slate-600 text-right">MAR</th>
+                  <th class="px-2 py-2 border border-slate-600 text-right">APR</th>
+                  <th class="px-2 py-2 border border-slate-600 text-right">MEI</th>
+                  <th class="px-2 py-2 border border-slate-600 text-right">JUN</th>
+                  <th class="px-2 py-2 border border-slate-600 text-right">JUL</th>
+                  <th class="px-2 py-2 border border-slate-600 text-right">AGU</th>
+                  <th class="px-2 py-2 border border-slate-600 text-right">SEP</th>
+                  <th class="px-2 py-2 border border-slate-600 text-right">OKT</th>
+                  <th class="px-2 py-2 border border-slate-600 text-right">NOV</th>
+                  <th class="px-2 py-2 border border-slate-600 text-right">DES</th>
+                  <th class="px-2.5 py-2 border border-slate-600 text-right bg-emerald-950">TOTAL REALISASI</th>
+                  <th class="px-2.5 py-2 border border-slate-600 text-right bg-amber-950">SISA PAGU</th>
+                  <th class="px-2 py-2 border border-slate-600 text-center">%</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyBokRekap12" class="divide-y divide-slate-200"></tbody>
+              <tfoot id="tfootBokRekap12" class="bg-slate-100 font-extrabold border-t-2 border-slate-500"></tfoot>
+            </table>
+          </div>
+        </div>
+
+        <!-- KALKULATOR OTOMATIS REKAP PAJAK MAKAN MINUM (PHR 10% & PPh 22 1,5%) -->
+        <div class="bg-white p-4 sm:p-5 rounded-xl border border-slate-200 shadow-sm space-y-3">
+          <div>
+            <h3 class="font-extrabold text-slate-800 text-sm sm:text-base flex items-center">
+              <i class="fa-solid fa-utensils text-amber-600 mr-2"></i> Rekap Otomatis Pajak Makan &amp; Minum (MAMI) — PHR 10% &amp; PPh Pasal 22 (1,5%)
+            </h3>
+            <p class="text-xs text-slate-500 mt-0.5">Dihitung otomatis dari seluruh baris POA berkomponen Makan Minum / Konsumsi / Snack dengan rumus sesuai Excel: <code>DPP = 100/110 &times; Nilai Bruto</code>, <code>PHR = 10% &times; DPP</code>, dan <code>PPh 22 = 1,5% &times; DPP</code>.</p>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs text-slate-700 border-collapse border border-slate-300">
+              <thead class="bg-amber-800 text-white uppercase font-bold text-[11px]">
+                <tr>
+                  <th class="px-3 py-2 border border-amber-950 text-center w-12">NO</th>
+                  <th class="px-3 py-2 border border-amber-950">BULAN</th>
+                  <th class="px-3 py-2 border border-amber-950">KEGIATAN &amp; URAIAN MAKAN MINUM</th>
+                  <th class="px-3 py-2 border border-amber-950 text-right">NILAI BRUTO (Rp)</th>
+                  <th class="px-3 py-2 border border-amber-950 text-right">DPP (100/110)</th>
+                  <th class="px-3 py-2 border border-amber-950 text-right">PAJAK DAERAH / PHR (10%)</th>
+                  <th class="px-3 py-2 border border-amber-950 text-right">PPh PASAL 22 (1,5%)</th>
+                  <th class="px-3 py-2 border border-amber-950 text-right">TOTAL PAJAK</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyBokPajakMami" class="divide-y divide-slate-200"></tbody>
+              <tfoot id="tfootBokPajakMami" class="bg-amber-50 font-extrabold border-t-2 border-amber-400"></tfoot>
+            </table>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -2749,11 +3137,11 @@
 
     function switchTab(tab) {
       if (tab === 'form' && !APP_DATA.isAdmin) { alert('Akses Ditolak: Khusus Admin!'); return; }
-      ['tabDashboard', 'tabMatriks', 'tabBku', 'tabMonMenuBok', 'tabMonDpaBok', 'tabMonBlud', 'tabMasterData', 'tabForm'].forEach(id => {
+      ['tabDashboard', 'tabMatriks', 'tabBku', 'tabBokModule', 'tabMonMenuBok', 'tabMonDpaBok', 'tabMonBlud', 'tabMasterData', 'tabForm'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.classList.add('hidden');
       });
-      ['btnTabDashboard', 'btnTabMatriks', 'btnTabBku', 'btnTabMonMenuBok', 'btnTabMonDpaBok', 'btnTabMonBlud', 'btnTabMasterData', 'btnTabForm'].forEach(id => {
+      ['btnTabDashboard', 'btnTabMatriks', 'btnTabBku', 'btnTabBokPoa', 'btnTabBokRealisasi', 'btnTabBokSptjm', 'btnTabBokRekap', 'btnTabMonMenuBok', 'btnTabMonDpaBok', 'btnTabMonBlud', 'btnTabMasterData', 'btnTabForm'].forEach(id => {
         const btn = document.getElementById(id);
         if (btn) btn.className = 'w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold transition text-slate-200 hover:bg-white/10 hover:text-white';
       });
@@ -2806,6 +3194,12 @@
         document.getElementById('tabMasterData').classList.remove('hidden');
         document.getElementById('btnTabMasterData').className = activeClass;
         loadMasterRawListsFromD1();
+      } else if (tab === 'bokPoa' || tab === 'bokRealisasi' || tab === 'bokSptjm' || tab === 'bokRekap') {
+        document.getElementById('tabBokModule')?.classList.remove('hidden');
+        const btnMap = { bokPoa: 'btnTabBokPoa', bokRealisasi: 'btnTabBokRealisasi', bokSptjm: 'btnTabBokSptjm', bokRekap: 'btnTabBokRekap' };
+        const targetBtn = document.getElementById(btnMap[tab]);
+        if (targetBtn) targetBtn.className = activeClass;
+        if (typeof openBokSubView === 'function') openBokSubView(tab);
       } else if (tab === 'form') {
         document.getElementById('tabForm').classList.remove('hidden');
         document.getElementById('btnTabForm').className = activeClass;
@@ -7165,6 +7559,2243 @@
       }
     }
 </script>
+
+  <style id="bokMultiPagePrintFix">
+    @media print {
+      html, body {
+        display: block !important;
+        min-height: 0 !important;
+        height: auto !important;
+        overflow: visible !important;
+      }
+      body > *:not(#printModal) {
+        display: none !important;
+      }
+      #printModal, #printModalCard, #printModalCard > div:not(.no-print) {
+        position: static !important;
+        display: block !important;
+        width: 100% !important;
+        max-width: none !important;
+        max-height: none !important;
+        height: auto !important;
+        overflow: visible !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        background: transparent !important;
+        box-shadow: none !important;
+        border: none !important;
+      }
+      #printModal .no-print {
+        display: none !important;
+      }
+      #printArea {
+        position: static !important;
+        width: 100% !important;
+        min-height: 0 !important;
+        overflow: visible !important;
+      }
+      .bok-multi-page-sheet table { page-break-inside: auto; }
+      .bok-multi-page-sheet tr { page-break-inside: avoid; break-inside: avoid; }
+      .bok-multi-page-sheet thead { display: table-header-group; }
+    }
+  </style>
+
+  <!-- =================================================================== -->
+  <!-- MODALS MODUL POA, REALISASI & SPTJM BOK                             -->
+  <!-- =================================================================== -->
+
+  <!-- MODAL 1: TAMBAH / EDIT 1 BARIS POA -->
+  <div id="modalBokPoaRow" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-3 sm:p-4 no-print overflow-y-auto">
+    <div class="bg-white rounded-2xl w-full max-w-3xl shadow-2xl p-5 sm:p-6 space-y-4 my-6 max-h-[93vh] overflow-y-auto">
+      <div class="flex justify-between items-center border-b pb-3">
+        <h3 id="modalBokPoaRowTitle" class="font-extrabold text-slate-800 text-base flex items-center">
+          <i class="fa-solid fa-plus-circle text-emerald-600 mr-2"></i> Tambah Baris Rincian POA
+        </h3>
+        <button type="button" onclick="closeBokPoaRowModal()" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <form id="formBokPoaRow" onsubmit="submitBokPoaRowForm(event)" class="space-y-3.5 text-xs">
+        <input type="hidden" id="bprId">
+        <input type="hidden" id="bprUrutan" value="1">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="sm:col-span-2">
+            <label class="block font-bold text-slate-700 mb-1">Rincian Kegiatan BOK <span class="text-red-500">*</span></label>
+            <select id="bprKodeRincian" required onchange="onBprActivityChange()" class="w-full border border-slate-300 rounded-lg p-2 bg-white font-semibold"></select>
+            <p id="bprSisaInfo" class="text-[11px] text-emerald-700 font-semibold mt-1"></p>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Jenis Komponen Belanja</label>
+            <select id="bprJenisKomponen" onchange="onBprJenisChange()" class="w-full border border-slate-300 rounded-lg p-2 bg-white font-bold">
+              <option value="PERJADIN">PERJADIN (Uang Harian + Transport)</option>
+              <option value="MAMI">MAKAN MINUM (Konsumsi / Snack)</option>
+              <option value="PMT">BAHAN PMT LOKAL</option>
+              <option value="INSENTIF">INSENTIF UKM</option>
+              <option value="OPERASIONAL">OPERASIONAL / SIMPUS / INTERNET</option>
+              <option value="PAKET">PAKET / ATK / LAINNYA</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Sub-Label / Komponen (Opsional)</label>
+            <input type="text" id="bprLabelKomponen" placeholder="Misal: Konsumsi / Snack / PPOM / HPV DNA" class="w-full border border-slate-300 rounded-lg p-2">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Lokasi / Desa Tujuan</label>
+            <input type="text" id="bprLokasi" list="bokLokasiDatalist" oninput="onBprLokasiInput(this.value)" placeholder="Pilih atau ketik Desa / Sekolah / Posyandu" class="w-full border border-slate-300 rounded-lg p-2 font-semibold">
+            <datalist id="bokLokasiDatalist"></datalist>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Jadwal Pelaksanaan</label>
+            <input type="text" id="bprJadwal" placeholder="Contoh: JANUARI 2026" class="w-full border border-slate-300 rounded-lg p-2 font-semibold">
+          </div>
+        </div>
+
+        <!-- PANEL PERHITUNGAN TENAGA, VOLUME & TARIF -->
+        <div class="bg-blue-50/70 p-3.5 rounded-xl border border-blue-200 space-y-3">
+          <div id="bprWrapTenaga" class="grid grid-cols-2 sm:grid-cols-6 gap-2.5">
+            <div>
+              <label class="block font-bold text-blue-950 mb-1">Jml ASN</label>
+              <input type="number" id="bprJmlAsn" value="2" min="0" oninput="recalcBprTotal()" class="w-full border border-slate-300 rounded-lg p-2 bg-white font-bold">
+            </div>
+            <div>
+              <label class="block font-bold text-blue-950 mb-1">Jml Non-ASN</label>
+              <input type="number" id="bprJmlNonAsn" value="0" min="0" oninput="recalcBprTotal()" class="w-full border border-slate-300 rounded-lg p-2 bg-white font-bold">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Satuan Org</label>
+              <input type="text" id="bprSatOrg" value="org" class="w-full border border-slate-300 rounded-lg p-2 bg-white">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Tarif ASN (Rp)</label>
+              <input type="number" id="bprTarifAsn" value="150000" min="0" step="any" oninput="recalcBprTotal()" class="w-full border border-slate-300 rounded-lg p-2 bg-white">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Tarif Non-ASN</label>
+              <input type="number" id="bprTarifNonAsn" value="120000" min="0" step="any" oninput="recalcBprTotal()" class="w-full border border-slate-300 rounded-lg p-2 bg-white">
+            </div>
+            <div>
+              <label class="block font-bold text-emerald-900 mb-1">Transport Desa</label>
+              <input type="number" id="bprTransport" value="0" min="0" step="any" oninput="recalcBprTotal()" class="w-full border border-emerald-400 rounded-lg p-2 bg-white font-bold text-emerald-900">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Volume 1 (Lokasi/Org/Pkt)</label>
+              <input type="number" id="bprVol1" value="1" min="0" step="any" oninput="recalcBprTotal()" class="w-full border border-slate-300 rounded-lg p-2 bg-white font-bold">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Satuan 1</label>
+              <input type="text" id="bprSat1" value="Desa" class="w-full border border-slate-300 rounded-lg p-2 bg-white">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Volume 2 (Frekuensi/Hari)</label>
+              <input type="number" id="bprVol2" value="1" min="0" step="any" oninput="recalcBprTotal()" class="w-full border border-slate-300 rounded-lg p-2 bg-white font-bold">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Satuan 2</label>
+              <input type="text" id="bprSat2" value="kali" class="w-full border border-slate-300 rounded-lg p-2 bg-white">
+            </div>
+          </div>
+        </div>
+
+        <!-- PEMILIH PETUGAS PELAKSANA DARI DATABASE PEGAWAI -->
+        <div class="space-y-1.5">
+          <div class="flex flex-wrap justify-between items-center gap-2">
+            <label class="font-bold text-slate-700">Nama Petugas Pelaksana Kegiatan</label>
+            <div class="flex items-center gap-1.5">
+              <select id="bprStaffPicker" class="border border-blue-300 rounded-lg px-2 py-1 bg-blue-50 text-xs max-w-[230px]">
+                <option value="">+ Pilih Staf dari Database...</option>
+              </select>
+              <button type="button" onclick="appendStaffToBpr()" class="px-2.5 py-1 bg-blue-700 hover:bg-blue-800 text-white rounded-lg font-bold">+ Tambah</button>
+            </div>
+          </div>
+          <textarea id="bprPetugas" rows="2" placeholder="Nama-nama petugas dipisahkan koma (contoh: dr. EDY, TRI PIRAWATI, SKM)" class="w-full border border-slate-300 rounded-lg p-2"></textarea>
+        </div>
+
+        <!-- TOTAL BIAYA OTOMATIS / MANUAL -->
+        <div class="bg-emerald-50 p-3.5 rounded-xl border border-emerald-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+          <label class="inline-flex items-center gap-2 font-bold text-slate-700 cursor-pointer">
+            <input type="checkbox" id="bprManualTotal" onchange="recalcBprTotal()" class="rounded border-slate-400">
+            <span>Isi / Kunci Total Biaya Manual (Tanpa Rumus Otomatis)</span>
+          </label>
+          <div class="flex items-center gap-2 w-full sm:w-auto">
+            <span class="font-extrabold text-emerald-950">TOTAL (Rp):</span>
+            <input type="number" id="bprTotalBiaya" value="0" min="0" step="any" class="w-full sm:w-48 text-sm font-black font-mono text-right border border-emerald-400 rounded-lg p-2 bg-white text-emerald-950">
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2 border-t">
+          <button type="button" onclick="closeBokPoaRowModal()" class="px-4 py-2 border rounded-xl font-semibold text-slate-600 hover:bg-slate-100">Batal</button>
+          <button type="submit" id="btnSaveBokPoaRow" class="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold shadow">
+            <i class="fa-solid fa-floppy-disk mr-1"></i> Simpan Baris POA
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 2: TAMBAH BANYAK BARIS SEKALIGUS / GENERATOR 11 DESA -->
+  <div id="modalBokMultiRow" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-3 sm:p-4 no-print overflow-y-auto">
+    <div class="bg-white rounded-2xl w-full max-w-6xl shadow-2xl p-5 sm:p-6 space-y-4 my-6 max-h-[94vh] flex flex-col">
+      <div class="flex justify-between items-center border-b pb-3">
+        <div>
+          <h3 class="font-extrabold text-slate-800 text-base flex items-center">
+            <i class="fa-solid fa-layer-group text-blue-700 mr-2"></i> Tambah Banyak Baris POA Sekaligus (Multi-Row / Multi-Desa)
+          </h3>
+          <p class="text-xs text-slate-500">Cocok saat kegiatan di bulan tersebut sangat banyak: klik <b>Isi 11 Desa Wilayah Kerja</b> atau tambah/hapus baris sebanyak yang dibutuhkan.</p>
+        </div>
+        <button type="button" onclick="closeBokMultiRowModal()" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-end bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs">
+        <div class="lg:col-span-6">
+          <label class="block font-bold text-slate-700 mb-1">Pilih Rincian Kegiatan BOK Tujuan <span class="text-red-500">*</span></label>
+          <select id="bmrKodeRincian" class="w-full border border-slate-300 rounded-lg p-2 bg-white font-bold"></select>
+        </div>
+        <div class="lg:col-span-2">
+          <label class="block font-bold text-slate-700 mb-1">Default Jml ASN</label>
+          <input type="number" id="bmrDefAsn" value="2" min="0" class="w-full border border-slate-300 rounded-lg p-2 bg-white font-bold">
+        </div>
+        <div class="lg:col-span-4 flex flex-wrap gap-1.5">
+          <button type="button" onclick="fillBokMulti11Desa()" class="px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-bold shadow">
+            <i class="fa-solid fa-map-location-dot mr-1"></i> Isi 11 Desa Otomatis
+          </button>
+          <button type="button" onclick="addBokMultiEmptyRows(1)" class="px-3 py-2 bg-blue-700 hover:bg-blue-800 text-white rounded-lg font-bold">
+            + 1 Baris
+          </button>
+          <button type="button" onclick="addBokMultiEmptyRows(5)" class="px-3 py-2 bg-indigo-700 hover:bg-indigo-800 text-white rounded-lg font-bold">
+            + 5 Baris
+          </button>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto overflow-y-auto flex-1 border border-slate-300 rounded-xl max-h-[54vh]">
+        <table class="w-full text-xs border-collapse">
+          <thead class="bg-slate-800 text-white sticky top-0 z-10 text-[11px]">
+            <tr>
+              <th class="p-2 border border-slate-600 w-9 text-center">#</th>
+              <th class="p-2 border border-slate-600 min-w-[175px]">LOKASI / DESA</th>
+              <th class="p-2 border border-slate-600 w-16 text-center">ASN</th>
+              <th class="p-2 border border-slate-600 w-16 text-center">NON</th>
+              <th class="p-2 border border-slate-600 w-16 text-center">VOL 1</th>
+              <th class="p-2 border border-slate-600 w-20 text-center">SAT 1</th>
+              <th class="p-2 border border-slate-600 w-16 text-center">KALI</th>
+              <th class="p-2 border border-slate-600 w-24 text-right">TARIF ASN</th>
+              <th class="p-2 border border-slate-600 w-24 text-right">TRANSPORT</th>
+              <th class="p-2 border border-slate-600 min-w-[220px]">PETUGAS PELAKSANA</th>
+              <th class="p-2 border border-slate-600 w-28 text-right bg-emerald-900">SUBTOTAL (Rp)</th>
+              <th class="p-2 border border-slate-600 w-16 text-center">AKSI</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyBokMultiRows" class="divide-y divide-slate-200"></tbody>
+        </table>
+      </div>
+
+      <div class="flex flex-wrap justify-between items-center gap-3 pt-2 border-t text-xs">
+        <div class="font-bold text-slate-700">
+          Jumlah Baris Baru: <span id="bmrRowCount" class="text-blue-700 font-black">0</span> baris &bull;
+          Total Nilai: <span id="bmrGrandTotal" class="text-emerald-700 font-black font-mono text-sm">Rp 0</span>
+        </div>
+        <div class="flex gap-2">
+          <button type="button" onclick="closeBokMultiRowModal()" class="px-4 py-2 border rounded-xl font-semibold text-slate-600">Batal</button>
+          <button type="button" id="btnSaveBokMultiRow" onclick="submitBokMultiRowForm()" class="px-5 py-2 bg-blue-700 hover:bg-blue-800 text-white rounded-xl font-bold shadow">
+            <i class="fa-solid fa-floppy-disk mr-1"></i> Simpan Semua Baris ke D1
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: SALIN POA DARI BULAN LAIN -->
+  <div id="modalBokCopyMonth" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl w-full max-w-md shadow-2xl p-6 space-y-4 text-xs">
+      <div class="flex justify-between items-center border-b pb-3">
+        <h3 class="font-extrabold text-slate-800 text-base flex items-center">
+          <i class="fa-solid fa-copy text-indigo-600 mr-2"></i> Salin Baris POA dari Bulan Lain
+        </h3>
+        <button type="button" onclick="closeBokCopyMonthModal()" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Salin Dari Bulan Sumber</label>
+          <select id="bcmFromBulan" class="w-full border border-slate-300 rounded-lg p-2 bg-white font-bold"></select>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Ke Bulan Tujuan (Bulan Aktif)</label>
+          <input type="text" id="bcmToBulanLabel" readonly class="w-full border border-slate-200 rounded-lg p-2 bg-slate-100 font-extrabold text-emerald-900">
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Filter Kegiatan (Opsional)</label>
+          <select id="bcmKodeRincian" class="w-full border border-slate-300 rounded-lg p-2 bg-white"></select>
+        </div>
+        <p class="text-[11px] text-slate-500 bg-indigo-50 p-2.5 rounded-lg border border-indigo-100">
+          Baris yang disalin akan ditambahkan ke bulan tujuan dengan jadwal bulan tujuan. Setelah tersalin, Anda bebas menambah atau mengurangi barisnya.
+        </p>
+      </div>
+      <div class="flex justify-end gap-2 pt-2 border-t">
+        <button type="button" onclick="closeBokCopyMonthModal()" class="px-4 py-2 border rounded-xl font-semibold text-slate-600">Batal</button>
+        <button type="button" id="btnExecBokCopyMonth" onclick="executeBokCopyMonth()" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold shadow">Salin Sekarang</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 4: KELOLA PAGU 27 RINCIAN KEGIATAN & SALIN TAHUN BARU -->
+  <div id="modalBokMenuManager" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-3 sm:p-4 no-print overflow-y-auto">
+    <div class="bg-white rounded-2xl w-full max-w-5xl shadow-2xl p-5 sm:p-6 space-y-4 my-6 max-h-[92vh] flex flex-col text-xs">
+      <div class="flex flex-wrap justify-between items-center gap-2 border-b pb-3">
+        <div>
+          <h3 class="font-extrabold text-slate-800 text-base flex items-center">
+            <i class="fa-solid fa-sliders text-blue-700 mr-2"></i> Master Pagu Rincian Kegiatan BOK (<span id="bmmYearLabel">2026</span>)
+          </h3>
+          <p class="text-slate-500">Ubah nilai Pagu Tahunan apabila terjadi revisi/pergeseran DPA, tambah rincian menu baru, atau salin struktur ke tahun anggaran berikutnya.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="copyBokMenusToNextYear()" class="px-3 py-1.5 bg-indigo-100 hover:bg-indigo-200 text-indigo-900 rounded-lg font-bold">
+            <i class="fa-solid fa-calendar-plus mr-1"></i> Salin Struktur ke Tahun Baru
+          </button>
+          <button type="button" onclick="closeBokMenuManagerModal()" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark text-lg"></i></button>
+        </div>
+      </div>
+
+      <form id="formBokMenuEdit" onsubmit="submitBokMenuEdit(event)" class="bg-blue-50/60 p-3.5 rounded-xl border border-blue-200 grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
+        <input type="hidden" id="bmmId">
+        <div class="sm:col-span-2">
+          <label class="block font-bold text-slate-700 mb-1">Kode Menu</label>
+          <select id="bmmKodeMenu" onchange="onBmmMenuSelect()" class="w-full border border-slate-300 rounded-lg p-2 bg-white font-bold">
+            <option value="01">01 - Siklus Hidup</option>
+            <option value="02">02 - Surveilans</option>
+            <option value="03">03 - PMT Lokal</option>
+            <option value="04">04 - Manajemen</option>
+            <option value="05">05 - Insentif UKM</option>
+          </select>
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block font-bold text-slate-700 mb-1">Kode Rincian</label>
+          <input type="text" id="bmmKodeRincian" required placeholder="Misal: 01.09" class="w-full border border-slate-300 rounded-lg p-2 bg-white font-mono font-bold">
+        </div>
+        <div class="sm:col-span-4">
+          <label class="block font-bold text-slate-700 mb-1">Nama Rincian Kegiatan</label>
+          <input type="text" id="bmmNamaRincian" required placeholder="Nama rincian kegiatan BOK..." class="w-full border border-slate-300 rounded-lg p-2 bg-white">
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block font-bold text-slate-700 mb-1">Total Pagu (Rp)</label>
+          <input type="number" id="bmmTotalPagu" required min="0" step="any" value="0" class="w-full border border-slate-300 rounded-lg p-2 bg-white font-bold font-mono text-right">
+        </div>
+        <div class="sm:col-span-2 flex gap-1.5">
+          <button type="submit" class="flex-1 py-2 px-3 bg-blue-700 hover:bg-blue-800 text-white rounded-lg font-bold shadow">Simpan</button>
+          <button type="button" onclick="resetBokMenuEditForm()" class="py-2 px-2.5 bg-white border border-slate-300 rounded-lg font-semibold">Reset</button>
+        </div>
+      </form>
+
+      <div class="overflow-y-auto flex-1 border border-slate-200 rounded-xl max-h-[52vh]">
+        <table class="w-full text-xs border-collapse">
+          <thead class="bg-slate-800 text-white sticky top-0">
+            <tr>
+              <th class="p-2 border border-slate-700 w-16 text-center">KODE</th>
+              <th class="p-2 border border-slate-700">MENU UPAYA KESEHATAN</th>
+              <th class="p-2 border border-slate-700">RINCIAN KEGIATAN</th>
+              <th class="p-2 border border-slate-700 w-24 text-center">JENIS DPA</th>
+              <th class="p-2 border border-slate-700 w-32 text-right">PAGU (Rp)</th>
+              <th class="p-2 border border-slate-700 w-24 text-center">AKSI</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyBokMenuManager" class="divide-y divide-slate-200"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =====================================================================
+    // CONTROLLER MODUL POA BULANAN (P), REALISASI (R), SPTJM & REKAP BOK
+    // =====================================================================
+    let BOK_STATE = {
+      loaded: false,
+      loading: false,
+      tahun: 2026,
+      bulan: 1,
+      activeSubView: 'bokPoa',
+      availableYears: [2026, 2027],
+      menus: [],
+      poaItems: [],
+      sptjmList: [],
+      selectedIds: new Set(),
+      lastExportHandler: null
+    };
+
+    const BOK_MENU_NAMES = {
+      '01': 'Peningkatan Layanan Kesehatan Sesuai Siklus Hidup',
+      '02': 'Surveilans, respons penyakit dan kesehatan lingkungan',
+      '03': 'Pemberian Makanan Tambahan (PMT) Berbahan Pangan Lokal',
+      '04': 'Manajemen Puskesmas',
+      '05': 'Insentif UKM'
+    };
+
+    // Standar Tarif Transport BOK Puskesmas Mensiku (11 Desa Wilayah Kerja)
+    const BOK_DESA_STANDAR = [
+      { nama: 'Desa Binjai Hulu', transport: 0 },
+      { nama: 'Desa Binjai Hilir', transport: 25000 },
+      { nama: 'Desa Mensiku', transport: 25000 },
+      { nama: 'Desa Dak Jaya', transport: 25000 },
+      { nama: 'Desa Sungai Risap', transport: 30000 },
+      { nama: 'Desa Sungai Risap Mensiku Bersatu', transport: 45000 },
+      { nama: 'Desa Telaga Satu', transport: 30000 },
+      { nama: 'Desa Telaga Dua', transport: 35000 },
+      { nama: 'Desa Ampar Bedang', transport: 45000 },
+      { nama: 'Desa Empaka Kebiau Raya', transport: 45000 },
+      { nama: 'Desa Simba Raya', transport: 30000 }
+    ];
+
+    function detectBokTransportByLokasi(lokasiStr) {
+      const s = String(lokasiStr || '').toLowerCase();
+      if (!s) return 0;
+      if (s.includes('sungai risap mensiku bersatu')) return 45000;
+      if (s.includes('ampar bedang') || s.includes('empaka')) return 45000;
+      if (s.includes('telaga dua') || s.includes('telaga ii') || s.includes('smpn 02 telaga')) return 35000;
+      if (s.includes('sungai risap') || s.includes('telaga satu') || s.includes('telaga i') || s.includes('simba raya')) return 30000;
+      if (s.includes('binjai hilir') || s.includes('dak jaya') || s.includes('desa mensiku')) return 25000;
+      if (s.includes('binjai hulu') || s.includes('puskesmas mensiku')) return 0;
+      return 0;
+    }
+
+    function terbilangBok(angka) {
+      const bil = Math.abs(Math.floor(Number(angka) || 0));
+      if (bil === 0) return 'Nol';
+      const sat = ['', 'Satu', 'Dua', 'Tiga', 'Empat', 'Lima', 'Enam', 'Tujuh', 'Delapan', 'Sembilan', 'Sepuluh', 'Sebelas'];
+      function baca(n) {
+        if (n < 12) return sat[n];
+        if (n < 20) return baca(n - 10) + ' Belas';
+        if (n < 100) return baca(Math.floor(n / 10)) + ' Puluh' + (n % 10 !== 0 ? ' ' + baca(n % 10) : '');
+        if (n < 200) return 'Seratus' + (n - 100 !== 0 ? ' ' + baca(n - 100) : '');
+        if (n < 1000) return baca(Math.floor(n / 100)) + ' Ratus' + (n % 100 !== 0 ? ' ' + baca(n % 100) : '');
+        if (n < 2000) return 'Seribu' + (n - 1000 !== 0 ? ' ' + baca(n - 1000) : '');
+        if (n < 1000000) return baca(Math.floor(n / 1000)) + ' Ribu' + (n % 1000 !== 0 ? ' ' + baca(n % 1000) : '');
+        if (n < 1000000000) return baca(Math.floor(n / 1000000)) + ' Juta' + (n % 1000000 !== 0 ? ' ' + baca(n % 1000000) : '');
+        if (n < 1000000000000) return baca(Math.floor(n / 1000000000)) + ' Miliar' + (n % 1000000000 !== 0 ? ' ' + baca(n % 1000000000) : '');
+        return baca(Math.floor(n / 1000000000000)) + ' Triliun' + (n % 1000000000000 !== 0 ? ' ' + baca(n % 1000000000000) : '');
+      }
+      return baca(bil).replace(/\s+/g, ' ').trim();
+    }
+
+    function escBokHtml(v) {
+      return String(v ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function fmtBokRp(n, dashIfZero = true) {
+      const val = Math.round(Number(n) || 0);
+      if (val === 0 && dashIfZero) return '-';
+      return val.toLocaleString('id-ID');
+    }
+
+    async function loadBokDataFromServer(force = false) {
+      if (BOK_STATE.loading) return;
+      if (BOK_STATE.loaded && !force) {
+        renderAllBokViews();
+        return;
+      }
+      BOK_STATE.loading = true;
+      const spin = document.getElementById('bokSyncSpinner');
+      if (spin) spin.classList.add('fa-spin');
+      try {
+        const resp = await fetch(`${API_BASE_URL}/api/bok/data?tahun=${BOK_STATE.tahun}`);
+        const res = await resp.json();
+        if (res && res.success) {
+          BOK_STATE.menus = Array.isArray(res.menus) ? res.menus : [];
+          BOK_STATE.poaItems = Array.isArray(res.poaItems) ? res.poaItems : [];
+          BOK_STATE.sptjmList = Array.isArray(res.sptjmList) ? res.sptjmList : [];
+          if (Array.isArray(res.availableYears) && res.availableYears.length) {
+            BOK_STATE.availableYears = res.availableYears;
+          }
+          BOK_STATE.loaded = true;
+          populateBokYearDropdown();
+          populateBokDatalists();
+          renderAllBokViews();
+        }
+      } catch (err) {
+        console.error('Gagal memuat data BOK dari D1:', err);
+      } finally {
+        BOK_STATE.loading = false;
+        if (spin) spin.classList.remove('fa-spin');
+      }
+    }
+
+    function populateBokYearDropdown() {
+      const sel = document.getElementById('bokFilterTahun');
+      if (!sel) return;
+      sel.innerHTML = '';
+      BOK_STATE.availableYears.forEach(yr => {
+        const opt = document.createElement('option');
+        opt.value = String(yr);
+        opt.textContent = String(yr);
+        if (Number(yr) === Number(BOK_STATE.tahun)) opt.selected = true;
+        sel.appendChild(opt);
+      });
+    }
+
+    function populateBokDatalists() {
+      const dl = document.getElementById('bokLokasiDatalist');
+      if (dl) {
+        const setLok = new Set(BOK_DESA_STANDAR.map(d => d.nama));
+        setLok.add('Puskesmas Mensiku');
+        setLok.add('SMPN 01 Binjai Hulu');
+        setLok.add('SMPN 02 Telaga Dua');
+        (BOK_STATE.poaItems || []).forEach(it => { if (it.lokasi) setLok.add(it.lokasi); });
+        dl.innerHTML = Array.from(setLok).map(l => `<option value="${escBokHtml(l)}"></option>`).join('');
+      }
+      const sp = document.getElementById('bprStaffPicker');
+      if (sp) {
+        let htmlOpts = '<option value="">+ Pilih Staf dari Database...</option>';
+        (APP_DATA.pegawai || []).forEach(p => {
+          htmlOpts += `<option value="${escBokHtml(p.nama)}">${escBokHtml(p.nama)} (${escBokHtml(p.jabatan)})</option>`;
+        });
+        sp.innerHTML = htmlOpts;
+      }
+    }
+
+    function openBokSubView(subTab) {
+      BOK_STATE.activeSubView = subTab;
+      const mapView = {
+        bokPoa: 'bokViewPoa',
+        bokRealisasi: 'bokViewRealisasi',
+        bokSptjm: 'bokViewSptjm',
+        bokRekap: 'bokViewRekap'
+      };
+      const mapSubBtn = {
+        bokPoa: 'subBtnBokPoa',
+        bokRealisasi: 'subBtnBokRealisasi',
+        bokSptjm: 'subBtnBokSptjm',
+        bokRekap: 'subBtnBokRekap'
+      };
+      Object.values(mapView).forEach(id => document.getElementById(id)?.classList.add('hidden'));
+      Object.values(mapSubBtn).forEach(id => {
+        const b = document.getElementById(id);
+        if (b) b.className = 'px-3.5 py-2 rounded-lg text-xs font-bold transition text-slate-700 hover:bg-white flex items-center gap-1.5';
+      });
+      document.getElementById(mapView[subTab])?.classList.remove('hidden');
+      const activeB = document.getElementById(mapSubBtn[subTab]);
+      if (activeB) activeB.className = 'px-3.5 py-2 rounded-lg text-xs font-bold transition bg-blue-700 text-white shadow flex items-center gap-1.5';
+
+      if (!BOK_STATE.loaded) {
+        loadBokDataFromServer(true);
+      } else {
+        populateBokDatalists();
+        renderAllBokViews();
+      }
+    }
+
+    function onBokYearChange() {
+      const yr = Number(document.getElementById('bokFilterTahun')?.value || 2026);
+      BOK_STATE.tahun = yr;
+      BOK_STATE.selectedIds.clear();
+      loadBokDataFromServer(true);
+    }
+
+    function onBokMonthChange(blnVal) {
+      const bln = Math.max(1, Math.min(12, Number(blnVal) || 1));
+      BOK_STATE.bulan = bln;
+      BOK_STATE.selectedIds.clear();
+      const sel = document.getElementById('bokFilterBulan');
+      if (sel && Number(sel.value) !== bln) sel.value = String(bln);
+      const chkAll = document.getElementById('bokCheckAllMonth');
+      if (chkAll) chkAll.checked = false;
+      renderAllBokViews();
+    }
+
+    function getBokComputedMetrics() {
+      const blnAktif = BOK_STATE.bulan;
+      // Map kode_rincian -> { monthSums[12], monthRows[12] }
+      const byCode = {};
+      (BOK_STATE.menus || []).forEach(m => {
+        byCode[m.kode_rincian] = {
+          menu: m,
+          monthSums: new Array(12).fill(0),
+          monthRows: Array.from({ length: 12 }, () => [])
+        };
+      });
+      (BOK_STATE.poaItems || []).forEach(it => {
+        const mIdx = Math.max(0, Math.min(11, (Number(it.bulan) || 1) - 1));
+        if (!byCode[it.kode_rincian]) {
+          const prefix = String(it.kode_rincian || '01.01').split('.')[0] || '01';
+          byCode[it.kode_rincian] = {
+            menu: {
+              id: 'AUTO-' + it.kode_rincian,
+              kode_menu: prefix,
+              nama_menu: BOK_MENU_NAMES[prefix] || 'Menu BOK',
+              kode_rincian: it.kode_rincian,
+              nama_rincian: it.kode_rincian,
+              total_pagu: 0
+            },
+            monthSums: new Array(12).fill(0),
+            monthRows: Array.from({ length: 12 }, () => [])
+          };
+        }
+        byCode[it.kode_rincian].monthSums[mIdx] += Number(it.total_biaya) || 0;
+        byCode[it.kode_rincian].monthRows[mIdx].push(it);
+      });
+
+      let totalPagu = 0;
+      let totalLalu = 0;
+      let totalIni = 0;
+      let totalRowsIni = 0;
+      const monthTotals = new Array(12).fill(0);
+      const monthRowCounts = new Array(12).fill(0);
+
+      Object.values(byCode).forEach(entry => {
+        totalPagu += Number(entry.menu.total_pagu) || 0;
+        for (let m = 0; m < 12; m++) {
+          monthTotals[m] += entry.monthSums[m];
+          monthRowCounts[m] += entry.monthRows[m].length;
+          if (m < blnAktif - 1) totalLalu += entry.monthSums[m];
+          if (m === blnAktif - 1) {
+            totalIni += entry.monthSums[m];
+            totalRowsIni += entry.monthRows[m].length;
+          }
+        }
+      });
+
+      const totalSd = totalLalu + totalIni;
+      const sisaSd = totalPagu - totalSd;
+      const persenSd = totalPagu > 0 ? (totalSd / totalPagu) * 100 : 0;
+
+      return {
+        byCode,
+        totalPagu,
+        totalLalu,
+        totalIni,
+        totalSd,
+        sisaSd,
+        persenSd,
+        totalRowsIni,
+        monthTotals,
+        monthRowCounts
+      };
+    }
+
+    function renderAllBokViews() {
+      const metrics = getBokComputedMetrics();
+      const namaBulan = BULAN_INDO[BOK_STATE.bulan - 1] || '';
+
+      // Update 12 month pills
+      const pillsBar = document.getElementById('bokMonthPillsBar');
+      if (pillsBar) {
+        const shortMonths = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+        pillsBar.innerHTML = shortMonths.map((lbl, idx) => {
+          const mNum = idx + 1;
+          const isAct = mNum === BOK_STATE.bulan;
+          const cnt = metrics.monthRowCounts[idx];
+          const cls = isAct
+            ? 'bg-emerald-600 text-white border-emerald-700 shadow ring-2 ring-emerald-300'
+            : (cnt > 0 ? 'bg-slate-50 hover:bg-emerald-50 text-slate-700 border-slate-200' : 'bg-white hover:bg-slate-50 text-slate-400 border-slate-200');
+          return `
+            <button type="button" onclick="onBokMonthChange(${mNum})" class="px-2 py-1.5 rounded-xl border text-center transition ${cls}">
+              <div class="text-[11px] font-extrabold">${mNum}. ${lbl}</div>
+              <div class="text-[10px] ${isAct ? 'text-emerald-100' : 'text-slate-500'} font-semibold">${cnt} baris</div>
+            </button>
+          `;
+        }).join('');
+      }
+
+      // Update 4 cards
+      document.getElementById('bokCardPagu').innerText = 'Rp ' + fmtBokRp(metrics.totalPagu, false);
+      document.getElementById('bokCardPaguSub').innerText = `${BOK_STATE.menus.length} Rincian Kegiatan (TA ${BOK_STATE.tahun})`;
+      document.getElementById('bokCardBulanIniLabel').innerText = `POA / Realisasi ${namaBulan} ${BOK_STATE.tahun}`;
+      document.getElementById('bokCardBulanIni').innerText = 'Rp ' + fmtBokRp(metrics.totalIni, false);
+      document.getElementById('bokCardBulanIniRows').innerText = `${metrics.totalRowsIni} Baris Kegiatan Aktif`;
+      document.getElementById('bokCardKumulatifLabel').innerText = `Realisasi s.d. ${namaBulan} ${BOK_STATE.tahun}`;
+      document.getElementById('bokCardKumulatif').innerText = 'Rp ' + fmtBokRp(metrics.totalSd, false);
+      document.getElementById('bokCardLaluSub').innerText = `Bulan Lalu: Rp ${fmtBokRp(metrics.totalLalu, false)}`;
+      document.getElementById('bokCardSisa').innerText = 'Rp ' + fmtBokRp(metrics.sisaSd, false);
+      document.getElementById('bokCardPersen').innerText = `Serapan s.d. ${namaBulan}: ${metrics.persenSd.toFixed(2)}%`;
+
+      renderBokPoaTable(metrics);
+      renderBokRealisasiTable(metrics);
+      loadBokSptjmFormForActiveMonth();
+      renderBokSptjmPreview(metrics);
+      renderBokRekap12Table(metrics);
+      updateBokSelectedButtonUI();
+    }
+
+    function updateBokSelectedButtonUI() {
+      const btn = document.getElementById('btnBokDeleteSelected');
+      const lbl = document.getElementById('lblBokSelectedCount');
+      const cnt = BOK_STATE.selectedIds.size;
+      if (lbl) lbl.innerText = String(cnt);
+      if (btn) btn.classList.toggle('hidden', cnt === 0);
+    }
+
+    function toggleSelectBokRow(id, checked) {
+      if (checked) BOK_STATE.selectedIds.add(id);
+      else BOK_STATE.selectedIds.delete(id);
+      updateBokSelectedButtonUI();
+    }
+
+    function toggleSelectAllBokMonth(checked) {
+      const bln = BOK_STATE.bulan;
+      (BOK_STATE.poaItems || []).forEach(it => {
+        if (Number(it.bulan) === bln) {
+          if (checked) BOK_STATE.selectedIds.add(it.id);
+          else BOK_STATE.selectedIds.delete(it.id);
+        }
+      });
+      renderBokPoaTable();
+      updateBokSelectedButtonUI();
+    }
+
+    function renderBokPoaTable(preMetrics = null) {
+      const tbody = document.getElementById('tbodyBokPoa');
+      const tfoot = document.getElementById('tfootBokPoa');
+      if (!tbody || !tfoot) return;
+      const metrics = preMetrics || getBokComputedMetrics();
+      const blnIdx = BOK_STATE.bulan - 1;
+      const namaBulan = BULAN_INDO[blnIdx] || '';
+      const menuFilter = document.getElementById('bokPoaFilterMenu')?.value || '';
+      const q = (document.getElementById('bokPoaSearch')?.value || '').trim().toLowerCase();
+      const hideZero = Boolean(document.getElementById('bokPoaHideZero')?.checked);
+
+      const menusSorted = [...(BOK_STATE.menus || [])].sort((a, b) => (Number(a.urutan) || 0) - (Number(b.urutan) || 0));
+      let htmlRows = '';
+      let lastMenuCode = '';
+      let grandShown = 0;
+      let shownRowCount = 0;
+
+      menusSorted.forEach(m => {
+        if (menuFilter && m.kode_menu !== menuFilter) return;
+        const entry = metrics.byCode[m.kode_rincian];
+        const allActRows = entry ? entry.monthRows[blnIdx] : [];
+        const filteredRows = allActRows.filter(it => {
+          if (!q) return true;
+          const hay = `${m.kode_rincian} ${m.nama_rincian} ${it.label_komponen} ${it.lokasi} ${it.petugas} ${it.jadwal}`.toLowerCase();
+          return hay.includes(q);
+        });
+        const actMatchTitle = q && `${m.kode_rincian} ${m.nama_rincian}`.toLowerCase().includes(q);
+        if (hideZero && filteredRows.length === 0) return;
+        if (q && filteredRows.length === 0 && !actMatchTitle) return;
+
+        // Render Green Menu Group Header once per kode_menu
+        if (m.kode_menu !== lastMenuCode) {
+          lastMenuCode = m.kode_menu;
+          const menuMonthSum = menusSorted
+            .filter(x => x.kode_menu === m.kode_menu)
+            .reduce((acc, x) => acc + (metrics.byCode[x.kode_rincian]?.monthSums[blnIdx] || 0), 0);
+          htmlRows += `
+            <tr class="bg-emerald-200/80 border-t-2 border-emerald-500">
+              <td class="px-2 py-2 border border-slate-300"></td>
+              <td class="px-2 py-2 border border-slate-300 text-center font-black text-emerald-950">${escBokHtml(m.kode_menu)}</td>
+              <td colspan="10" class="px-3 py-2 border border-slate-300 font-black text-emerald-950 uppercase tracking-wide text-xs">${escBokHtml(m.kode_menu)} - ${escBokHtml(m.nama_menu)}</td>
+              <td class="px-2.5 py-2 border border-slate-300 text-right font-mono font-black text-emerald-950 bg-emerald-300/60">${fmtBokRp(menuMonthSum)}</td>
+              <td class="px-2 py-2 border border-slate-300"></td>
+            </tr>
+          `;
+        }
+
+        const subNum = String(m.kode_rincian || '').split('.')[1] || m.kode_rincian;
+        const actMonthSum = entry ? entry.monthSums[blnIdx] : 0;
+        const actSdSum = entry ? entry.monthSums.slice(0, BOK_STATE.bulan).reduce((a, b) => a + b, 0) : 0;
+        const actSisa = (Number(m.total_pagu) || 0) - actSdSum;
+        const sisaBadgeCls = actSisa < 0 ? 'bg-red-100 text-red-800 border-red-300' : 'bg-white text-slate-700 border-amber-300';
+
+        // Yellow Submenu / Activity Header with quick +Row and +Multi-Row buttons
+        htmlRows += `
+          <tr class="bg-amber-100/85 border-t border-amber-300">
+            <td class="px-2 py-2 border border-slate-300 text-center"></td>
+            <td class="px-2 py-2 border border-slate-300 text-center font-extrabold text-amber-950">${escBokHtml(m.kode_rincian)}</td>
+            <td colspan="10" class="px-3 py-2 border border-slate-300">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="font-bold text-slate-900">${escBokHtml(subNum)} - ${escBokHtml(m.nama_rincian)}</span>
+                <div class="flex flex-wrap items-center gap-1.5 text-[10.5px]">
+                  <span class="px-2 py-0.5 rounded border bg-white/90 border-amber-300 font-semibold">Pagu: <b class="font-mono">Rp ${fmtBokRp(m.total_pagu, false)}</b></span>
+                  <span class="px-2 py-0.5 rounded border ${sisaBadgeCls} font-semibold">Sisa s.d. ${escBokHtml(namaBulan)}: <b class="font-mono">Rp ${fmtBokRp(actSisa, false)}</b></span>
+                  <span class="px-2 py-0.5 rounded bg-amber-200/80 text-amber-950 font-bold">${allActRows.length} row</span>
+                </div>
+              </div>
+            </td>
+            <td class="px-2.5 py-2 border border-slate-300 text-right font-mono font-extrabold text-amber-950 bg-amber-200/70">${fmtBokRp(actMonthSum)}</td>
+            <td class="px-2 py-1.5 border border-slate-300 text-center whitespace-nowrap space-x-1">
+              <button type="button" onclick="openBokPoaRowModal('', '${escBokHtml(m.kode_rincian)}')" class="px-2 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded text-[10.5px] font-bold" title="Tambah 1 baris di kegiatan ini">
+                + Row
+              </button>
+              <button type="button" onclick="openBokMultiRowModal('${escBokHtml(m.kode_rincian)}')" class="px-2 py-1 bg-blue-700 hover:bg-blue-800 text-white rounded text-[10.5px] font-bold" title="Tambah banyak baris / 11 desa sekaligus">
+                + Banyak
+              </button>
+            </td>
+          </tr>
+        `;
+
+        filteredRows.forEach((it, rIdx) => {
+          grandShown += Number(it.total_biaya) || 0;
+          shownRowCount++;
+          const isChecked = BOK_STATE.selectedIds.has(it.id);
+          const volLabel = `${Number(it.vol_1) || 1} ${escBokHtml(it.satuan_1 || 'Ds')} &times; ${Number(it.vol_2) || 1} ${escBokHtml(it.satuan_2 || 'kali')}`;
+          const kompInfo = it.label_komponen
+            ? `<span class="px-1.5 py-0.5 rounded bg-blue-50 text-blue-800 border border-blue-200 font-semibold text-[10.5px] mr-1">${escBokHtml(it.label_komponen)}</span>`
+            : `<span class="text-slate-400 text-[10.5px]">${escBokHtml(it.jenis_komponen || 'PERJADIN')}</span>`;
+          htmlRows += `
+            <tr class="hover:bg-sky-50/50 transition ${isChecked ? 'bg-rose-50/60' : 'bg-white'}">
+              <td class="px-2 py-1.5 border border-slate-300 text-center">
+                <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleSelectBokRow('${escBokHtml(it.id)}', this.checked)">
+              </td>
+              <td class="px-2 py-1.5 border border-slate-300 text-center text-slate-400 font-mono text-[11px]">${rIdx + 1}</td>
+              <td class="px-3 py-1.5 border border-slate-300 pl-6">${kompInfo}</td>
+              <td class="px-2 py-1.5 border border-slate-300 text-center font-bold">${it.jml_asn || '-'}</td>
+              <td class="px-2 py-1.5 border border-slate-300 text-center font-bold">${it.jml_non_asn || '-'}</td>
+              <td class="px-2 py-1.5 border border-slate-300 text-center whitespace-nowrap text-[11px]">${volLabel}</td>
+              <td class="px-2 py-1.5 border border-slate-300 text-right font-mono text-[11px]">${fmtBokRp(it.tarif_asn)}</td>
+              <td class="px-2 py-1.5 border border-slate-300 text-right font-mono text-[11px]">${fmtBokRp(it.tarif_non_asn)}</td>
+              <td class="px-2 py-1.5 border border-slate-300 text-right font-mono text-[11px] text-emerald-800 font-semibold">${fmtBokRp(it.tarif_transport, false)}</td>
+              <td class="px-2.5 py-1.5 border border-slate-300 font-semibold text-slate-800">${escBokHtml(it.lokasi || '-')}</td>
+              <td class="px-2.5 py-1.5 border border-slate-300 text-[11px] text-slate-700 leading-snug">${escBokHtml(it.petugas || '-')}</td>
+              <td class="px-2 py-1.5 border border-slate-300 text-center text-[10.5px] font-semibold whitespace-nowrap">${escBokHtml(it.jadwal || '')}</td>
+              <td class="px-2.5 py-1.5 border border-slate-300 text-right font-mono font-bold text-slate-900">${fmtBokRp(it.total_biaya, false)}</td>
+              <td class="px-2 py-1.5 border border-slate-300 text-center whitespace-nowrap space-x-0.5">
+                <button type="button" onclick="duplicateBokPoaRow('${escBokHtml(it.id)}')" class="px-1.5 py-1 bg-sky-100 hover:bg-sky-200 text-sky-900 rounded text-[10.5px] font-bold" title="Gandakan baris ini (+1 row di bawahnya)">
+                  <i class="fa-solid fa-clone"></i>
+                </button>
+                <button type="button" onclick="openBokPoaRowModal('${escBokHtml(it.id)}')" class="px-1.5 py-1 bg-amber-500 hover:bg-amber-600 text-white rounded text-[10.5px] font-bold" title="Edit baris">
+                  <i class="fa-solid fa-pen"></i>
+                </button>
+                <button type="button" onclick="deleteSingleBokPoaRow('${escBokHtml(it.id)}')" class="px-1.5 py-1 bg-red-600 hover:bg-red-700 text-white rounded text-[10.5px] font-bold" title="Kurangi / hapus baris ini">
+                  <i class="fa-solid fa-minus"></i>
+                </button>
+              </td>
+            </tr>
+          `;
+        });
+      });
+
+      if (!htmlRows) {
+        tbody.innerHTML = `<tr><td colspan="14" class="px-4 py-10 text-center text-slate-400">Tidak ada baris kegiatan POA yang cocok dengan filter bulan/pencarian ini. Klik <b>+ Tambah 1 Baris POA</b> atau <b>+ Tambah Banyak Baris</b> untuk mulai mengisi.</td></tr>`;
+      } else {
+        tbody.innerHTML = htmlRows;
+      }
+
+      tfoot.innerHTML = `
+        <tr>
+          <td colspan="12" class="px-3 py-2.5 border border-slate-400 text-right uppercase text-slate-900">
+            JUMLAH TOTAL POA BULAN ${escBokHtml(namaBulan.toUpperCase())} ${BOK_STATE.tahun} (${shownRowCount} BARIS DITAMPILKAN) :
+          </td>
+          <td class="px-2.5 py-2.5 border border-slate-400 text-right font-mono text-sm text-emerald-950 bg-emerald-100">
+            Rp ${fmtBokRp(grandShown, false)}
+          </td>
+          <td class="border border-slate-400"></td>
+        </tr>
+      `;
+    }
+
+    function renderBokRealisasiTable(preMetrics = null) {
+      const tbody = document.getElementById('tbodyBokRealisasi');
+      const tfoot = document.getElementById('tfootBokRealisasi');
+      const head = document.getElementById('bokRealisasiHeading');
+      if (!tbody || !tfoot) return;
+      const metrics = preMetrics || getBokComputedMetrics();
+      const bln = BOK_STATE.bulan;
+      const namaBulan = BULAN_INDO[bln - 1] || '';
+      if (head) {
+        head.innerHTML = `<i class="fa-solid fa-table-list text-blue-700 mr-1.5"></i> Laporan Realisasi BOK DAK Non Fisik — Bulan ${escBokHtml(namaBulan)} ${BOK_STATE.tahun}`;
+      }
+
+      const menusSorted = [...(BOK_STATE.menus || [])].sort((a, b) => (Number(a.urutan) || 0) - (Number(b.urutan) || 0));
+      let lastMenu = '';
+      let htmlRows = '';
+
+      menusSorted.forEach(m => {
+        if (m.kode_menu !== lastMenu) {
+          lastMenu = m.kode_menu;
+          const grpMenus = menusSorted.filter(x => x.kode_menu === m.kode_menu);
+          let gPagu = 0, gLalu = 0, gIni = 0;
+          grpMenus.forEach(gm => {
+            const e = metrics.byCode[gm.kode_rincian];
+            gPagu += Number(gm.total_pagu) || 0;
+            if (e) {
+              for (let i = 0; i < bln - 1; i++) gLalu += e.monthSums[i];
+              gIni += e.monthSums[bln - 1];
+            }
+          });
+          const gSd = gLalu + gIni;
+          const gSisa = gPagu - gSd;
+          const gPct = gPagu > 0 ? (gSd / gPagu) * 100 : 0;
+          htmlRows += `
+            <tr class="bg-emerald-200/80 font-black text-emerald-950 border-t-2 border-emerald-500">
+              <td class="px-2.5 py-2 border border-slate-300 text-center">${escBokHtml(m.kode_menu)}</td>
+              <td class="px-3 py-2 border border-slate-300 uppercase">${escBokHtml(m.kode_menu)} - ${escBokHtml(m.nama_menu)}</td>
+              <td class="px-2.5 py-2 border border-slate-300 text-right font-mono">${fmtBokRp(gPagu)}</td>
+              <td class="px-2.5 py-2 border border-slate-300 text-right font-mono">${fmtBokRp(gLalu)}</td>
+              <td class="px-2.5 py-2 border border-slate-300 text-right font-mono bg-emerald-300/60">${fmtBokRp(gIni)}</td>
+              <td class="px-2.5 py-2 border border-slate-300 text-right font-mono">${fmtBokRp(gSd)}</td>
+              <td class="px-2.5 py-2 border border-slate-300 text-right font-mono">${fmtBokRp(gSisa)}</td>
+              <td class="px-2 py-2 border border-slate-300 text-center font-mono">${gPct > 0 ? gPct.toFixed(2) + '%' : '-'}</td>
+              <td class="px-2.5 py-2 border border-slate-300"></td>
+            </tr>
+          `;
+        }
+
+        const e = metrics.byCode[m.kode_rincian];
+        const pagu = Number(m.total_pagu) || 0;
+        let lalu = 0;
+        if (e) { for (let i = 0; i < bln - 1; i++) lalu += e.monthSums[i]; }
+        const ini = e ? e.monthSums[bln - 1] : 0;
+        const rowCnt = e ? e.monthRows[bln - 1].length : 0;
+        const sd = lalu + ini;
+        const sisa = pagu - sd;
+        const pct = pagu > 0 ? (sd / pagu) * 100 : 0;
+        const subNum = String(m.kode_rincian || '').split('.')[1] || m.kode_rincian;
+
+        htmlRows += `
+          <tr class="hover:bg-amber-50/50">
+            <td class="px-2.5 py-1.5 border border-slate-300 text-center font-mono font-semibold">${escBokHtml(m.kode_rincian)}</td>
+            <td class="px-3 py-1.5 border border-slate-300 font-semibold text-slate-800 pl-5">${escBokHtml(subNum)} - ${escBokHtml(m.nama_rincian)}</td>
+            <td class="px-2.5 py-1.5 border border-slate-300 text-right font-mono">${fmtBokRp(pagu)}</td>
+            <td class="px-2.5 py-1.5 border border-slate-300 text-right font-mono text-slate-600">${fmtBokRp(lalu)}</td>
+            <td class="px-2.5 py-1.5 border border-slate-300 text-right font-mono font-bold ${ini > 0 ? 'bg-amber-50 text-blue-950' : ''}">${fmtBokRp(ini)}</td>
+            <td class="px-2.5 py-1.5 border border-slate-300 text-right font-mono font-semibold">${fmtBokRp(sd)}</td>
+            <td class="px-2.5 py-1.5 border border-slate-300 text-right font-mono font-semibold ${sisa < 0 ? 'text-red-700' : 'text-emerald-800'}">${fmtBokRp(sisa)}</td>
+            <td class="px-2 py-1.5 border border-slate-300 text-center font-mono text-[11px]">${pct > 0 ? pct.toFixed(2) + '%' : '-'}</td>
+            <td class="px-2 py-1.5 border border-slate-300 text-center whitespace-nowrap">
+              <button type="button" onclick="jumpToPoaActivity('${escBokHtml(m.kode_rincian)}')" class="px-2 py-0.5 rounded bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 text-[10.5px] font-bold">
+                ${rowCnt} row &bull; Edit
+              </button>
+            </td>
+          </tr>
+        `;
+      });
+
+      tbody.innerHTML = htmlRows;
+      tfoot.innerHTML = `
+        <tr>
+          <td colspan="2" class="px-3 py-2.5 border border-slate-400 text-right uppercase">JUMLAH TOTAL :</td>
+          <td class="px-2.5 py-2.5 border border-slate-400 text-right font-mono">${fmtBokRp(metrics.totalPagu, false)}</td>
+          <td class="px-2.5 py-2.5 border border-slate-400 text-right font-mono">${fmtBokRp(metrics.totalLalu, false)}</td>
+          <td class="px-2.5 py-2.5 border border-slate-400 text-right font-mono bg-amber-100 text-blue-950">${fmtBokRp(metrics.totalIni, false)}</td>
+          <td class="px-2.5 py-2.5 border border-slate-400 text-right font-mono">${fmtBokRp(metrics.totalSd, false)}</td>
+          <td class="px-2.5 py-2.5 border border-slate-400 text-right font-mono text-emerald-900">${fmtBokRp(metrics.sisaSd, false)}</td>
+          <td class="px-2 py-2.5 border border-slate-400 text-center font-mono">${metrics.persenSd.toFixed(2)}%</td>
+          <td class="border border-slate-400"></td>
+        </tr>
+      `;
+    }
+
+    function jumpToPoaActivity(kodeRincian) {
+      switchTab('bokPoa');
+      const searchEl = document.getElementById('bokPoaSearch');
+      if (searchEl) searchEl.value = kodeRincian;
+      const menuSel = document.getElementById('bokPoaFilterMenu');
+      if (menuSel) menuSel.value = '';
+      renderBokPoaTable();
+    }
+
+    // =====================================================================
+    // SPTJM BULANAN: FORM & PRATINJAU SURAT RESMI
+    // =====================================================================
+    function getActiveMonthSptjmMeta() {
+      const cfg = getCfg();
+      const namaBulan = BULAN_INDO[BOK_STATE.bulan - 1] || 'Januari';
+      const found = (BOK_STATE.sptjmList || []).find(s => Number(s.bulan) === Number(BOK_STATE.bulan));
+      return {
+        tempat_ttd: found?.tempat_ttd || 'Binjai Hulu',
+        tanggal_sptjm: found?.tanggal_sptjm || `28 ${namaBulan} ${BOK_STATE.tahun}`,
+        tanggal_ttd_poa: found?.tanggal_ttd_poa || `${namaBulan} ${BOK_STATE.tahun}`,
+        nama_kpa: found?.nama_kpa || cfg.namaPimpinan || 'MARYONO, SKM',
+        nip_kpa: found?.nip_kpa || (cfg.nipPimpinan || '198211152006041009').replace(/\s+/g, ''),
+        pangkat_kpa: found?.pangkat_kpa || cfg.pangkatPimpinan || 'Penata Tk I / IIId',
+        jabatan_kpa: found?.jabatan_kpa || 'Kuasa Pengguna Anggaran',
+        nama_pengelola: found?.nama_pengelola || 'YOHANES, S. Tr. Kes',
+        nip_pengelola: found?.nip_pengelola || cfg.nipBendahara || '19900903 201501 1 001',
+        pangkat_pengelola: found?.pangkat_pengelola || cfg.pangkatBendahara || 'Penata Muda Tk I / IIIb',
+        jabatan_pengelola: found?.jabatan_pengelola || 'Pengelola BOK Puskesmas'
+      };
+    }
+
+    function loadBokSptjmFormForActiveMonth() {
+      const m = getActiveMonthSptjmMeta();
+      const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ''; };
+      setVal('sptjmTempat', m.tempat_ttd);
+      setVal('sptjmTanggal', m.tanggal_sptjm);
+      setVal('sptjmTanggalPoa', m.tanggal_ttd_poa);
+      setVal('sptjmNamaKpa', m.nama_kpa);
+      setVal('sptjmNipKpa', m.nip_kpa);
+      setVal('sptjmPangkatKpa', m.pangkat_kpa);
+      setVal('sptjmJabatanKpa', m.jabatan_kpa);
+      setVal('sptjmNamaPengelola', m.nama_pengelola);
+      setVal('sptjmNipPengelola', m.nip_pengelola);
+      setVal('sptjmPangkatPengelola', m.pangkat_pengelola);
+      setVal('sptjmJabatanPengelola', m.jabatan_pengelola);
+    }
+
+    function buildBokSptjmDocumentHtml(preMetrics = null) {
+      const cfg = getCfg();
+      const metrics = preMetrics || getBokComputedMetrics();
+      const nominal = Math.round(metrics.totalIni || 0);
+      const terbilangUpper = (terbilangBok(nominal) + ' RUPIAH').toUpperCase();
+      const tempat = document.getElementById('sptjmTempat')?.value || 'Binjai Hulu';
+      const tglSptjm = document.getElementById('sptjmTanggal')?.value || '';
+      const namaKpa = document.getElementById('sptjmNamaKpa')?.value || 'MARYONO, SKM';
+      const nipKpa = document.getElementById('sptjmNipKpa')?.value || '198211152006041009';
+      const pangkatKpa = document.getElementById('sptjmPangkatKpa')?.value || 'Penata Tk I / IIId';
+      const jabKpa = document.getElementById('sptjmJabatanKpa')?.value || 'Kuasa Pengguna Anggaran';
+      const namaBulan = BULAN_INDO[BOK_STATE.bulan - 1] || '';
+
+      return `
+        <div class="bok-sptjm-doc" style="font-family: 'Times New Roman', Times, serif; font-size: 11.5pt; line-height: 1.45; color: #000;">
+          ${getKopSuratHtml()}
+          <div style="text-align: center; margin: 16px 0 18px 0;">
+            <h3 style="margin: 0; font-size: 13pt; font-weight: bold; text-decoration: underline; letter-spacing: 0.4px;">
+              SURAT PERNYATAAN TANGGUNG JAWAB MUTLAK
+            </h3>
+            <div style="font-size: 10pt; margin-top: 2px;">Bulan : ${escBokHtml(namaBulan)} ${BOK_STATE.tahun}</div>
+          </div>
+
+          <p style="margin: 0 0 10px 0;">Yang bertanda tangan di bawah ini:</p>
+          <table style="width: 100%; border-collapse: collapse; margin-bottom: 14px; font-size: 11.5pt;">
+            <tr>
+              <td style="width: 24%; padding: 2px 0;">Nama</td>
+              <td style="width: 3%; padding: 2px 0;">:</td>
+              <td style="padding: 2px 0; font-weight: bold;">${escBokHtml(namaKpa)}</td>
+            </tr>
+            <tr>
+              <td style="padding: 2px 0;">NIP</td>
+              <td style="padding: 2px 0;">:</td>
+              <td style="padding: 2px 0;">${escBokHtml(nipKpa)}</td>
+            </tr>
+            <tr>
+              <td style="padding: 2px 0;">Jabatan</td>
+              <td style="padding: 2px 0;">:</td>
+              <td style="padding: 2px 0;">${escBokHtml(jabKpa)}</td>
+            </tr>
+            <tr>
+              <td style="padding: 2px 0;">Satuan Kerja</td>
+              <td style="padding: 2px 0;">:</td>
+              <td style="padding: 2px 0;">${escBokHtml(cfg.namaUnit || 'UPTD Puskesmas Mensiku')}</td>
+            </tr>
+          </table>
+
+          <p style="margin: 0 0 8px 0;">Menyatakan dengan sesungguhnya bahwa:</p>
+          <table style="width: 100%; border-collapse: collapse; font-size: 11.5pt; margin-bottom: 14px;">
+            <tr>
+              <td style="width: 5%; vertical-align: top; padding: 3px 0;">1.</td>
+              <td style="vertical-align: top; padding: 3px 0;">
+                Kelengkapan Administrasi sebagai berikut:
+                <table style="width: 100%; border-collapse: collapse; margin-top: 4px;">
+                  <tr><td style="width: 4%; vertical-align: top;">-</td><td>POA Rincian Kegiatan sesuai Berita Acara Rencana Kegiatan.</td></tr>
+                  <tr><td style="vertical-align: top;">-</td><td>Realisasi Berdasarkan Berita Acara Rencana Kegiatan.</td></tr>
+                  <tr><td style="vertical-align: top;">-</td><td>Rekapan Rencana Penarikan Dana Yang Sudah Di Validasi di Aplikasi Bok Salur</td></tr>
+                </table>
+                <div style="margin-top: 6px;">
+                  Sebesar : <b>Rp ${nominal.toLocaleString('id-ID')},00</b>
+                  <span style="font-style: italic; font-weight: bold;">(${escBokHtml(terbilangUpper)})</span>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td style="vertical-align: top; padding: 6px 0 3px 0;">2.</td>
+              <td style="vertical-align: top; padding: 6px 0 3px 0; text-align: justify;">
+                Semua Kelengkapan Administrasi serta bukti-bukti pengeluaran yang sah disimpan dan diarsipkan pada UPTD Puskesmas.
+              </td>
+            </tr>
+            <tr>
+              <td style="vertical-align: top; padding: 6px 0 3px 0;">3.</td>
+              <td style="vertical-align: top; padding: 6px 0 3px 0; text-align: justify;">
+                Kami Menjamin atas kebenaran bukti-bukti kelengkapan Administrasi yang kami ajukan.
+              </td>
+            </tr>
+          </table>
+
+          <p style="margin: 10px 0 22px 0;">Demikian Surat Pernyataan ini kami buat dengan sebenar-benarnya.</p>
+
+          <table style="width: 100%; border-collapse: collapse; margin-top: 16px;">
+            <tr>
+              <td style="width: 52%;"></td>
+              <td style="width: 48%; text-align: center; vertical-align: top;">
+                <div>${escBokHtml(tempat)}, ${escBokHtml(tglSptjm)}</div>
+                <div style="font-weight: bold;">${escBokHtml(jabKpa)}</div>
+                <div style="height: 22px;"></div>
+                <div style="display: inline-block; border: 1px dashed #94a3b8; padding: 4px 10px; font-size: 8.5pt; color: #64748b; margin-bottom: 18px;">
+                  Materai 10.000
+                </div>
+                <div style="font-weight: bold; text-decoration: underline;">${escBokHtml(namaKpa)}</div>
+                <div style="font-size: 10.5pt;">${escBokHtml(pangkatKpa)}</div>
+                <div style="font-size: 10.5pt;">NIP. ${escBokHtml(nipKpa)}</div>
+              </td>
+            </tr>
+          </table>
+        </div>
+      `;
+    }
+
+    function renderBokSptjmPreview(preMetrics = null) {
+      const box = document.getElementById('bokSptjmLivePaper');
+      if (!box) return;
+      box.innerHTML = buildBokSptjmDocumentHtml(preMetrics);
+    }
+
+    async function saveBokSptjmConfig(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btnSaveBokSptjm');
+      if (btn) btn.disabled = true;
+      const item = {
+        tahun: BOK_STATE.tahun,
+        bulan: BOK_STATE.bulan,
+        tempat_ttd: document.getElementById('sptjmTempat').value.trim(),
+        tanggal_sptjm: document.getElementById('sptjmTanggal').value.trim(),
+        tanggal_ttd_poa: document.getElementById('sptjmTanggalPoa').value.trim(),
+        nama_kpa: document.getElementById('sptjmNamaKpa').value.trim(),
+        nip_kpa: document.getElementById('sptjmNipKpa').value.trim(),
+        pangkat_kpa: document.getElementById('sptjmPangkatKpa').value.trim(),
+        jabatan_kpa: document.getElementById('sptjmJabatanKpa').value.trim(),
+        nama_pengelola: document.getElementById('sptjmNamaPengelola').value.trim(),
+        nip_pengelola: document.getElementById('sptjmNipPengelola').value.trim(),
+        pangkat_pengelola: document.getElementById('sptjmPangkatPengelola').value.trim(),
+        jabatan_pengelola: document.getElementById('sptjmJabatanPengelola').value.trim()
+      };
+      try {
+        const resp = await fetch(`${API_BASE_URL}/api/bok/sptjm/upsert`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ item })
+        });
+        const res = await resp.json();
+        if (res && res.success) {
+          await loadBokDataFromServer(true);
+          alert(res.message || 'Pengaturan SPTJM tersimpan!');
+        } else {
+          alert(res?.message || 'Gagal menyimpan pengaturan SPTJM.');
+        }
+      } catch (err) {
+        alert('Gagal menyimpan ke Worker: ' + err);
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    // =====================================================================
+    // REKAP 12 BULAN & PAJAK MAKAN MINUM (PHR 10% + PPh 22 1,5%)
+    // =====================================================================
+    function renderBokRekap12Table(preMetrics = null) {
+      const tbody = document.getElementById('tbodyBokRekap12');
+      const tfoot = document.getElementById('tfootBokRekap12');
+      if (!tbody || !tfoot) return;
+      const metrics = preMetrics || getBokComputedMetrics();
+      const menusSorted = [...(BOK_STATE.menus || [])].sort((a, b) => (Number(a.urutan) || 0) - (Number(b.urutan) || 0));
+
+      let htmlRows = '';
+      let lastMenu = '';
+      menusSorted.forEach(m => {
+        if (m.kode_menu !== lastMenu) {
+          lastMenu = m.kode_menu;
+          const grp = menusSorted.filter(x => x.kode_menu === m.kode_menu);
+          const gPagu = grp.reduce((a, x) => a + (Number(x.total_pagu) || 0), 0);
+          const gMonths = new Array(12).fill(0);
+          grp.forEach(x => {
+            const e = metrics.byCode[x.kode_rincian];
+            if (e) for (let i = 0; i < 12; i++) gMonths[i] += e.monthSums[i];
+          });
+          const gReal = gMonths.reduce((a, b) => a + b, 0);
+          const gSisa = gPagu - gReal;
+          const gPct = gPagu > 0 ? (gReal / gPagu) * 100 : 0;
+          const mCells = gMonths.map(v => `<td class="px-2 py-1.5 border border-slate-300 text-right font-mono">${fmtBokRp(v)}</td>`).join('');
+          htmlRows += `
+            <tr class="bg-sky-100 font-black text-blue-950 border-t-2 border-blue-400">
+              <td class="px-2 py-2 border border-slate-300 text-center">${escBokHtml(m.kode_menu)}</td>
+              <td colspan="2" class="px-3 py-2 border border-slate-300 uppercase">${escBokHtml(m.kode_menu)} - ${escBokHtml(m.nama_menu)}</td>
+              <td class="px-2.5 py-2 border border-slate-300 text-right font-mono">${fmtBokRp(gPagu)}</td>
+              ${mCells}
+              <td class="px-2.5 py-2 border border-slate-300 text-right font-mono">${fmtBokRp(gReal)}</td>
+              <td class="px-2.5 py-2 border border-slate-300 text-right font-mono">${fmtBokRp(gSisa)}</td>
+              <td class="px-2 py-2 border border-slate-300 text-center font-mono">${gPct.toFixed(1)}%</td>
+            </tr>
+          `;
+        }
+
+        const e = metrics.byCode[m.kode_rincian];
+        const pagu = Number(m.total_pagu) || 0;
+        const mSums = e ? e.monthSums : new Array(12).fill(0);
+        const totReal = mSums.reduce((a, b) => a + b, 0);
+        const sisa = pagu - totReal;
+        const pct = pagu > 0 ? (totReal / pagu) * 100 : 0;
+        const subNum = String(m.kode_rincian || '').split('.')[1] || m.kode_rincian;
+
+        const mCells = mSums.map((v, idx) => `
+          <td onclick="onBokMonthChange(${idx + 1}); jumpToPoaActivity('${escBokHtml(m.kode_rincian)}');" title="Klik untuk kelola baris POA Bulan ${BULAN_INDO[idx]}" class="px-2 py-1.5 border border-slate-300 text-right font-mono cursor-pointer hover:bg-amber-100 ${v > 0 ? 'text-slate-900 font-semibold' : 'text-slate-400'}">${fmtBokRp(v)}</td>
+        `).join('');
+
+        htmlRows += `
+          <tr class="hover:bg-slate-50">
+            <td class="px-2 py-1.5 border border-slate-300 text-center font-mono text-[11px]">${escBokHtml(m.kode_rincian)}</td>
+            <td class="px-3 py-1.5 border border-slate-300 font-semibold pl-4">${escBokHtml(subNum)} - ${escBokHtml(m.nama_rincian)}</td>
+            <td class="px-2 py-1.5 border border-slate-300 text-center text-[10px] font-bold text-slate-600">${escBokHtml(m.jenis_dpa || '-')}</td>
+            <td class="px-2.5 py-1.5 border border-slate-300 text-right font-mono font-bold bg-blue-50/40">${fmtBokRp(pagu)}</td>
+            ${mCells}
+            <td class="px-2.5 py-1.5 border border-slate-300 text-right font-mono font-bold text-emerald-900 bg-emerald-50/40">${fmtBokRp(totReal)}</td>
+            <td class="px-2.5 py-1.5 border border-slate-300 text-right font-mono font-bold ${sisa < 0 ? 'text-red-700' : 'text-amber-900'}">${fmtBokRp(sisa)}</td>
+            <td class="px-2 py-1.5 border border-slate-300 text-center font-mono text-[11px]">${pct > 0 ? pct.toFixed(1) + '%' : '-'}</td>
+          </tr>
+        `;
+      });
+
+      tbody.innerHTML = htmlRows;
+      const totRealAll = metrics.monthTotals.reduce((a, b) => a + b, 0);
+      const totSisaAll = metrics.totalPagu - totRealAll;
+      const totPctAll = metrics.totalPagu > 0 ? (totRealAll / metrics.totalPagu) * 100 : 0;
+      const footMonths = metrics.monthTotals.map(v => `<td class="px-2 py-2 border border-slate-400 text-right font-mono">${fmtBokRp(v)}</td>`).join('');
+
+      tfoot.innerHTML = `
+        <tr>
+          <td colspan="3" class="px-3 py-2 border border-slate-400 text-right uppercase">TOTAL KESELURUHAN :</td>
+          <td class="px-2.5 py-2 border border-slate-400 text-right font-mono text-blue-950">${fmtBokRp(metrics.totalPagu, false)}</td>
+          ${footMonths}
+          <td class="px-2.5 py-2 border border-slate-400 text-right font-mono text-emerald-950">${fmtBokRp(totRealAll, false)}</td>
+          <td class="px-2.5 py-2 border border-slate-400 text-right font-mono text-amber-950">${fmtBokRp(totSisaAll, false)}</td>
+          <td class="px-2 py-2 border border-slate-400 text-center font-mono">${totPctAll.toFixed(2)}%</td>
+        </tr>
+      `;
+
+      // Render Rekap Pajak Mami
+      const tbMami = document.getElementById('tbodyBokPajakMami');
+      const tfMami = document.getElementById('tfootBokPajakMami');
+      if (tbMami && tfMami) {
+        const mamiItems = (BOK_STATE.poaItems || []).filter(it => {
+          const jk = String(it.jenis_komponen || '').toUpperCase();
+          const lb = String(it.label_komponen || '').toUpperCase();
+          return jk === 'MAMI' || lb.includes('KONSUMSI') || lb.includes('SNACK') || lb.includes('MAKAN');
+        });
+        if (!mamiItems.length) {
+          tbMami.innerHTML = `<tr><td colspan="8" class="px-3 py-6 text-center text-slate-400">Belum ada baris POA berkomponen Makan &amp; Minum (MAMI) pada tahun ini.</td></tr>`;
+          tfMami.innerHTML = '';
+        } else {
+          let sumBruto = 0, sumDpp = 0, sumPhr = 0, sumPph22 = 0;
+          tbMami.innerHTML = mamiItems.map((it, idx) => {
+            const bruto = Number(it.total_biaya) || 0;
+            const dpp = (100 / 110) * bruto;
+            const phr = dpp * 0.10;
+            const pph22 = dpp * 0.015;
+            sumBruto += bruto; sumDpp += dpp; sumPhr += phr; sumPph22 += pph22;
+            const menuObj = (BOK_STATE.menus || []).find(m => m.kode_rincian === it.kode_rincian);
+            return `
+              <tr class="hover:bg-amber-50/40">
+                <td class="px-3 py-1.5 border border-slate-300 text-center font-semibold">${idx + 1}</td>
+                <td class="px-3 py-1.5 border border-slate-300 font-semibold">${BULAN_INDO[(Number(it.bulan) || 1) - 1] || ''} ${BOK_STATE.tahun}</td>
+                <td class="px-3 py-1.5 border border-slate-300"><b>${escBokHtml(it.kode_rincian)}</b> - ${escBokHtml(menuObj?.nama_rincian || '')} <span class="text-amber-800 font-semibold">(${escBokHtml(it.label_komponen || 'Makan Minum')})</span></td>
+                <td class="px-3 py-1.5 border border-slate-300 text-right font-mono font-bold">${Math.round(bruto).toLocaleString('id-ID')}</td>
+                <td class="px-3 py-1.5 border border-slate-300 text-right font-mono">${Math.round(dpp).toLocaleString('id-ID')}</td>
+                <td class="px-3 py-1.5 border border-slate-300 text-right font-mono text-amber-900 font-bold">${Math.round(phr).toLocaleString('id-ID')}</td>
+                <td class="px-3 py-1.5 border border-slate-300 text-right font-mono text-indigo-900 font-bold">${Math.round(pph22).toLocaleString('id-ID')}</td>
+                <td class="px-3 py-1.5 border border-slate-300 text-right font-mono font-extrabold text-emerald-900">${Math.round(phr + pph22).toLocaleString('id-ID')}</td>
+              </tr>
+            `;
+          }).join('');
+          tfMami.innerHTML = `
+            <tr>
+              <td colspan="3" class="px-3 py-2 border border-slate-400 text-right uppercase">TOTAL PAJAK MAKAN MINUM :</td>
+              <td class="px-3 py-2 border border-slate-400 text-right font-mono">Rp ${Math.round(sumBruto).toLocaleString('id-ID')}</td>
+              <td class="px-3 py-2 border border-slate-400 text-right font-mono">Rp ${Math.round(sumDpp).toLocaleString('id-ID')}</td>
+              <td class="px-3 py-2 border border-slate-400 text-right font-mono text-amber-950">Rp ${Math.round(sumPhr).toLocaleString('id-ID')}</td>
+              <td class="px-3 py-2 border border-slate-400 text-right font-mono text-indigo-950">Rp ${Math.round(sumPph22).toLocaleString('id-ID')}</td>
+              <td class="px-3 py-2 border border-slate-400 text-right font-mono text-emerald-950">Rp ${Math.round(sumPhr + sumPph22).toLocaleString('id-ID')}</td>
+            </tr>
+          `;
+        }
+      }
+    }
+
+    // =====================================================================
+    // CRUD BARIS POA: TAMBAH 1 BARIS, GANDAKAN, EDIT, HAPUS BANYAK & MULTI-ROW
+    // =====================================================================
+    function buildBokActivityOptionsHtml(selectedCode = '') {
+      const menusSorted = [...(BOK_STATE.menus || [])].sort((a, b) => (Number(a.urutan) || 0) - (Number(b.urutan) || 0));
+      return menusSorted.map(m => {
+        const sel = m.kode_rincian === selectedCode ? 'selected' : '';
+        return `<option value="${escBokHtml(m.kode_rincian)}" ${sel}>${escBokHtml(m.kode_rincian)} — ${escBokHtml(m.nama_rincian)}</option>`;
+      }).join('');
+    }
+
+    function openBokPoaRowModal(editId = '', presetKode = '') {
+      populateBokDatalists();
+      const form = document.getElementById('formBokPoaRow');
+      form.reset();
+      const namaBulanUpper = (BULAN_INDO[BOK_STATE.bulan - 1] || 'JANUARI').toUpperCase();
+      const selAct = document.getElementById('bprKodeRincian');
+      selAct.innerHTML = buildBokActivityOptionsHtml(presetKode);
+
+      if (editId) {
+        const found = (BOK_STATE.poaItems || []).find(x => x.id === editId);
+        if (!found) return;
+        document.getElementById('modalBokPoaRowTitle').innerHTML = '<i class="fa-solid fa-pen-to-square text-amber-600 mr-2"></i> Edit Baris Rincian POA';
+        document.getElementById('bprId').value = found.id;
+        document.getElementById('bprUrutan').value = found.urutan || 1;
+        selAct.value = found.kode_rincian;
+        document.getElementById('bprJenisKomponen').value = found.jenis_komponen || 'PERJADIN';
+        document.getElementById('bprLabelKomponen').value = found.label_komponen || '';
+        document.getElementById('bprLokasi').value = found.lokasi || '';
+        document.getElementById('bprJadwal').value = found.jadwal || `${namaBulanUpper} ${BOK_STATE.tahun}`;
+        document.getElementById('bprJmlAsn').value = Number(found.jml_asn) || 0;
+        document.getElementById('bprJmlNonAsn').value = Number(found.jml_non_asn) || 0;
+        document.getElementById('bprSatOrg').value = found.satuan_org || 'org';
+        document.getElementById('bprTarifAsn').value = Number(found.tarif_asn) || 0;
+        document.getElementById('bprTarifNonAsn').value = Number(found.tarif_non_asn) || 0;
+        document.getElementById('bprTransport').value = Number(found.tarif_transport) || 0;
+        document.getElementById('bprVol1').value = Number(found.vol_1) || 1;
+        document.getElementById('bprSat1').value = found.satuan_1 || 'Desa';
+        document.getElementById('bprVol2').value = Number(found.vol_2) || 1;
+        document.getElementById('bprSat2').value = found.satuan_2 || 'kali';
+        document.getElementById('bprPetugas').value = found.petugas || '';
+        document.getElementById('bprTotalBiaya').value = Number(found.total_biaya) || 0;
+
+        // Check if existing row matches standard perjadin formula
+        const calcTest = ((Number(found.jml_asn) || 0) * (Number(found.vol_1) || 1) * (Number(found.vol_2) || 1) * (Number(found.tarif_asn) || 0))
+          + ((Number(found.jml_asn) || 0) * (Number(found.tarif_transport) || 0))
+          + ((Number(found.jml_non_asn) || 0) * (Number(found.vol_1) || 1) * (Number(found.vol_2) || 1) * (Number(found.tarif_non_asn) || 0))
+          + ((Number(found.jml_non_asn) || 0) * (Number(found.tarif_transport) || 0));
+        document.getElementById('bprManualTotal').checked = (found.jenis_komponen !== 'PERJADIN' || Math.round(calcTest) !== Math.round(Number(found.total_biaya) || 0));
+      } else {
+        document.getElementById('modalBokPoaRowTitle').innerHTML = `<i class="fa-solid fa-plus-circle text-emerald-600 mr-2"></i> Tambah Baris POA — ${BULAN_INDO[BOK_STATE.bulan - 1]} ${BOK_STATE.tahun}`;
+        document.getElementById('bprId').value = '';
+        if (presetKode) selAct.value = presetKode;
+        document.getElementById('bprJenisKomponen').value = 'PERJADIN';
+        document.getElementById('bprJadwal').value = `${namaBulanUpper} ${BOK_STATE.tahun}`;
+        document.getElementById('bprJmlAsn').value = 2;
+        document.getElementById('bprJmlNonAsn').value = 0;
+        document.getElementById('bprSatOrg').value = 'org';
+        document.getElementById('bprTarifAsn').value = 150000;
+        document.getElementById('bprTarifNonAsn').value = 120000;
+        document.getElementById('bprTransport').value = 0;
+        document.getElementById('bprVol1').value = 1;
+        document.getElementById('bprSat1').value = 'Desa';
+        document.getElementById('bprVol2').value = 1;
+        document.getElementById('bprSat2').value = 'kali';
+        document.getElementById('bprManualTotal').checked = false;
+        recalcBprTotal();
+      }
+      onBprActivityChange();
+      document.getElementById('modalBokPoaRow').classList.remove('hidden');
+    }
+
+    function closeBokPoaRowModal() {
+      document.getElementById('modalBokPoaRow').classList.add('hidden');
+    }
+
+    function onBprActivityChange() {
+      const code = document.getElementById('bprKodeRincian')?.value || '';
+      const infoEl = document.getElementById('bprSisaInfo');
+      if (!infoEl || !code) return;
+      const metrics = getBokComputedMetrics();
+      const e = metrics.byCode[code];
+      if (!e) { infoEl.innerText = ''; return; }
+      const pagu = Number(e.menu.total_pagu) || 0;
+      const usedSd = e.monthSums.slice(0, BOK_STATE.bulan).reduce((a, b) => a + b, 0);
+      const sisa = pagu - usedSd;
+      infoEl.innerText = `Pagu Tahunan: Rp ${fmtBokRp(pagu, false)} | Terpakai s.d. Bulan Ini: Rp ${fmtBokRp(usedSd, false)} | Sisa Pagu: Rp ${fmtBokRp(sisa, false)}`;
+      infoEl.className = sisa < 0 ? 'text-[11px] text-red-600 font-bold mt-1' : 'text-[11px] text-emerald-700 font-semibold mt-1';
+    }
+
+    function onBprJenisChange() {
+      const jenis = document.getElementById('bprJenisKomponen').value;
+      if (jenis === 'MAMI') {
+        document.getElementById('bprJmlAsn').value = 0;
+        document.getElementById('bprJmlNonAsn').value = 0;
+        document.getElementById('bprTarifAsn').value = 35000;
+        document.getElementById('bprTarifNonAsn').value = 0;
+        document.getElementById('bprTransport').value = 0;
+        document.getElementById('bprSat1').value = 'org';
+        document.getElementById('bprLokasi').value = document.getElementById('bprLokasi').value || 'Puskesmas Mensiku';
+        if (!document.getElementById('bprLabelKomponen').value) document.getElementById('bprLabelKomponen').value = 'Konsumsi';
+      } else if (jenis === 'INSENTIF' || jenis === 'OPERASIONAL' || jenis === 'PMT' || jenis === 'PAKET') {
+        document.getElementById('bprManualTotal').checked = true;
+      } else {
+        document.getElementById('bprManualTotal').checked = false;
+        if (Number(document.getElementById('bprTarifAsn').value) === 0 || Number(document.getElementById('bprTarifAsn').value) === 35000) {
+          document.getElementById('bprTarifAsn').value = 150000;
+          document.getElementById('bprTarifNonAsn').value = 120000;
+        }
+      }
+      recalcBprTotal();
+    }
+
+    function onBprLokasiInput(val) {
+      const jenis = document.getElementById('bprJenisKomponen').value;
+      if (jenis === 'PERJADIN') {
+        document.getElementById('bprTransport').value = detectBokTransportByLokasi(val);
+        recalcBprTotal();
+      }
+    }
+
+    function appendStaffToBpr() {
+      const sel = document.getElementById('bprStaffPicker');
+      const ta = document.getElementById('bprPetugas');
+      if (!sel || !sel.value || !ta) return;
+      const cur = ta.value.split(',').map(s => s.trim()).filter(Boolean);
+      if (!cur.includes(sel.value)) cur.push(sel.value);
+      ta.value = cur.join(', ');
+      sel.value = '';
+    }
+
+    function recalcBprTotal() {
+      const isManual = document.getElementById('bprManualTotal').checked;
+      const totInput = document.getElementById('bprTotalBiaya');
+      totInput.readOnly = !isManual;
+      totInput.classList.toggle('bg-emerald-100/70', !isManual);
+      if (isManual) return;
+
+      const jenis = document.getElementById('bprJenisKomponen').value;
+      const asn = Number(document.getElementById('bprJmlAsn').value) || 0;
+      const non = Number(document.getElementById('bprJmlNonAsn').value) || 0;
+      const v1 = Number(document.getElementById('bprVol1').value) || 0;
+      const v2 = Number(document.getElementById('bprVol2').value) || 0;
+      const tAsn = Number(document.getElementById('bprTarifAsn').value) || 0;
+      const tNon = Number(document.getElementById('bprTarifNonAsn').value) || 0;
+      const trs = Number(document.getElementById('bprTransport').value) || 0;
+
+      let total = 0;
+      if (jenis === 'PERJADIN') {
+        total = (asn * v1 * v2 * tAsn) + (asn * trs) + (non * v1 * v2 * tNon) + (non * trs);
+      } else {
+        total = v1 * v2 * tAsn;
+      }
+      totInput.value = Math.round(total);
+    }
+
+    async function submitBokPoaRowForm(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btnSaveBokPoaRow');
+      if (btn) btn.disabled = true;
+      const editId = document.getElementById('bprId').value.trim();
+      const kodeRincian = document.getElementById('bprKodeRincian').value;
+      const existingActRows = (BOK_STATE.poaItems || []).filter(x => Number(x.bulan) === BOK_STATE.bulan && x.kode_rincian === kodeRincian);
+      const nextUrutan = editId ? (Number(document.getElementById('bprUrutan').value) || 1) : (existingActRows.length + 1);
+
+      const item = {
+        id: editId,
+        tahun: BOK_STATE.tahun,
+        bulan: BOK_STATE.bulan,
+        urutan: nextUrutan,
+        kode_rincian: kodeRincian,
+        jenis_komponen: document.getElementById('bprJenisKomponen').value,
+        label_komponen: document.getElementById('bprLabelKomponen').value.trim(),
+        jml_asn: Number(document.getElementById('bprJmlAsn').value) || 0,
+        jml_non_asn: Number(document.getElementById('bprJmlNonAsn').value) || 0,
+        satuan_org: document.getElementById('bprSatOrg').value.trim() || 'org',
+        vol_1: Number(document.getElementById('bprVol1').value) || 1,
+        satuan_1: document.getElementById('bprSat1').value.trim() || 'Desa',
+        vol_2: Number(document.getElementById('bprVol2').value) || 1,
+        satuan_2: document.getElementById('bprSat2').value.trim() || 'kali',
+        tarif_asn: Number(document.getElementById('bprTarifAsn').value) || 0,
+        tarif_non_asn: Number(document.getElementById('bprTarifNonAsn').value) || 0,
+        tarif_transport: Number(document.getElementById('bprTransport').value) || 0,
+        lokasi: document.getElementById('bprLokasi').value.trim(),
+        petugas: document.getElementById('bprPetugas').value.trim(),
+        jadwal: document.getElementById('bprJadwal').value.trim(),
+        total_biaya: Math.round(Number(document.getElementById('bprTotalBiaya').value) || 0),
+        manual_total: true
+      };
+
+      try {
+        const resp = await fetch(`${API_BASE_URL}/api/bok/poa/upsert`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ item })
+        });
+        const res = await resp.json();
+        if (res && res.success) {
+          closeBokPoaRowModal();
+          await loadBokDataFromServer(true);
+        } else {
+          alert(res?.message || 'Gagal menyimpan baris POA.');
+        }
+      } catch (err) {
+        alert('Gagal menghubungi server: ' + err);
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    async function duplicateBokPoaRow(id) {
+      const src = (BOK_STATE.poaItems || []).find(x => x.id === id);
+      if (!src) return;
+      const copyItem = Object.assign({}, src, {
+        id: '',
+        urutan: (Number(src.urutan) || 1) + 1,
+        manual_total: true
+      });
+      try {
+        const resp = await fetch(`${API_BASE_URL}/api/bok/poa/upsert`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ item: copyItem })
+        });
+        const res = await resp.json();
+        if (res && res.success) {
+          await loadBokDataFromServer(true);
+        }
+      } catch (err) {
+        alert('Gagal menggandakan baris: ' + err);
+      }
+    }
+
+    async function deleteSingleBokPoaRow(id) {
+      if (!confirm('Hapus / kurangi 1 baris kegiatan POA ini?')) return;
+      try {
+        const resp = await fetch(`${API_BASE_URL}/api/bok/poa/delete`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id })
+        });
+        const res = await resp.json();
+        if (res && res.success) {
+          BOK_STATE.selectedIds.delete(id);
+          await loadBokDataFromServer(true);
+        }
+      } catch (err) {
+        alert('Gagal menghapus baris: ' + err);
+      }
+    }
+
+    async function deleteSelectedBokPoaRows() {
+      const ids = Array.from(BOK_STATE.selectedIds);
+      if (!ids.length) return;
+      if (!confirm(`Hapus / kurangi ${ids.length} baris kegiatan POA yang dipilih pada bulan ini?`)) return;
+      try {
+        const resp = await fetch(`${API_BASE_URL}/api/bok/poa/delete`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ids })
+        });
+        const res = await resp.json();
+        if (res && res.success) {
+          BOK_STATE.selectedIds.clear();
+          const chkAll = document.getElementById('bokCheckAllMonth');
+          if (chkAll) chkAll.checked = false;
+          await loadBokDataFromServer(true);
+        }
+      } catch (err) {
+        alert('Gagal menghapus baris terpilih: ' + err);
+      }
+    }
+
+    // =====================================================================
+    // MULTI-ROW MODAL (TAMBAH BANYAK BARIS / 11 DESA SEKALIGUS)
+    // =====================================================================
+    function openBokMultiRowModal(presetKode = '') {
+      populateBokDatalists();
+      const sel = document.getElementById('bmrKodeRincian');
+      sel.innerHTML = buildBokActivityOptionsHtml(presetKode);
+      if (presetKode) sel.value = presetKode;
+      document.getElementById('tbodyBokMultiRows').innerHTML = '';
+      addBokMultiEmptyRows(3);
+      document.getElementById('modalBokMultiRow').classList.remove('hidden');
+    }
+
+    function closeBokMultiRowModal() {
+      document.getElementById('modalBokMultiRow').classList.add('hidden');
+    }
+
+    function appendBokMultiRowTr(data = {}) {
+      const tbody = document.getElementById('tbodyBokMultiRows');
+      const defAsn = Number(document.getElementById('bmrDefAsn')?.value) || 2;
+      const tr = document.createElement('tr');
+      tr.className = 'hover:bg-slate-50';
+      const lokasi = data.lokasi ?? '';
+      const asn = data.asn ?? defAsn;
+      const non = data.non ?? 0;
+      const vol1 = data.vol1 ?? 1;
+      const sat1 = data.sat1 ?? 'Desa';
+      const vol2 = data.vol2 ?? 1;
+      const tAsn = data.tarifAsn ?? 150000;
+      const trs = data.transport ?? detectBokTransportByLokasi(lokasi);
+      const petugas = data.petugas ?? '';
+
+      tr.innerHTML = `
+        <td class="p-1.5 border border-slate-200 text-center font-bold text-slate-400 bmr-idx"></td>
+        <td class="p-1.5 border border-slate-200">
+          <input type="text" list="bokLokasiDatalist" value="${escBokHtml(lokasi)}" oninput="onBmrRowLokasiChange(this)" placeholder="Nama Desa / Posyandu / Sekolah" class="bmr-lokasi w-full border border-slate-300 rounded p-1.5 font-semibold">
+        </td>
+        <td class="p-1.5 border border-slate-200"><input type="number" value="${asn}" min="0" oninput="recalcBmrTable()" class="bmr-asn w-full border border-slate-300 rounded p-1.5 text-center font-bold"></td>
+        <td class="p-1.5 border border-slate-200"><input type="number" value="${non}" min="0" oninput="recalcBmrTable()" class="bmr-non w-full border border-slate-300 rounded p-1.5 text-center"></td>
+        <td class="p-1.5 border border-slate-200"><input type="number" value="${vol1}" min="0" step="any" oninput="recalcBmrTable()" class="bmr-vol1 w-full border border-slate-300 rounded p-1.5 text-center"></td>
+        <td class="p-1.5 border border-slate-200"><input type="text" value="${escBokHtml(sat1)}" class="bmr-sat1 w-full border border-slate-300 rounded p-1.5 text-center"></td>
+        <td class="p-1.5 border border-slate-200"><input type="number" value="${vol2}" min="0" step="any" oninput="recalcBmrTable()" class="bmr-vol2 w-full border border-slate-300 rounded p-1.5 text-center"></td>
+        <td class="p-1.5 border border-slate-200"><input type="number" value="${tAsn}" min="0" step="any" oninput="recalcBmrTable()" class="bmr-tasn w-full border border-slate-300 rounded p-1.5 text-right font-mono"></td>
+        <td class="p-1.5 border border-slate-200"><input type="number" value="${trs}" min="0" step="any" oninput="recalcBmrTable()" class="bmr-trs w-full border border-emerald-400 rounded p-1.5 text-right font-mono font-bold text-emerald-900"></td>
+        <td class="p-1.5 border border-slate-200"><input type="text" value="${escBokHtml(petugas)}" placeholder="Nama petugas (pisahkan koma)" class="bmr-petugas w-full border border-slate-300 rounded p-1.5"></td>
+        <td class="p-1.5 border border-slate-200 text-right font-mono font-bold text-emerald-950 bg-emerald-50/50 bmr-sub">0</td>
+        <td class="p-1.5 border border-slate-200 text-center whitespace-nowrap space-x-1">
+          <button type="button" onclick="cloneBmrTr(this)" class="px-1.5 py-1 bg-sky-100 hover:bg-sky-200 text-sky-900 rounded font-bold" title="Duplikat baris">+</button>
+          <button type="button" onclick="this.closest('tr').remove(); recalcBmrTable();" class="px-1.5 py-1 bg-red-100 hover:bg-red-200 text-red-700 rounded font-bold" title="Hapus baris">&times;</button>
+        </td>
+      `;
+      tbody.appendChild(tr);
+      recalcBmrTable();
+    }
+
+    function onBmrRowLokasiChange(inputEl) {
+      const tr = inputEl.closest('tr');
+      if (!tr) return;
+      const trsInput = tr.querySelector('.bmr-trs');
+      if (trsInput) trsInput.value = detectBokTransportByLokasi(inputEl.value);
+      recalcBmrTable();
+    }
+
+    function cloneBmrTr(btnEl) {
+      const tr = btnEl.closest('tr');
+      if (!tr) return;
+      appendBokMultiRowTr({
+        lokasi: tr.querySelector('.bmr-lokasi').value,
+        asn: Number(tr.querySelector('.bmr-asn').value) || 0,
+        non: Number(tr.querySelector('.bmr-non').value) || 0,
+        vol1: Number(tr.querySelector('.bmr-vol1').value) || 1,
+        sat1: tr.querySelector('.bmr-sat1').value || 'Desa',
+        vol2: Number(tr.querySelector('.bmr-vol2').value) || 1,
+        tarifAsn: Number(tr.querySelector('.bmr-tasn').value) || 150000,
+        transport: Number(tr.querySelector('.bmr-trs').value) || 0,
+        petugas: tr.querySelector('.bmr-petugas').value
+      });
+    }
+
+    function addBokMultiEmptyRows(count = 1) {
+      for (let i = 0; i < count; i++) appendBokMultiRowTr({});
+    }
+
+    function fillBokMulti11Desa() {
+      const tbody = document.getElementById('tbodyBokMultiRows');
+      // Remove empty rows first
+      Array.from(tbody.querySelectorAll('tr')).forEach(tr => {
+        if (!tr.querySelector('.bmr-lokasi')?.value.trim()) tr.remove();
+      });
+      const defAsn = Number(document.getElementById('bmrDefAsn')?.value) || 2;
+      BOK_DESA_STANDAR.forEach(d => {
+        appendBokMultiRowTr({ lokasi: d.nama, asn: defAsn, non: 0, vol1: 1, sat1: 'Desa', vol2: 1, tarifAsn: 150000, transport: d.transport });
+      });
+    }
+
+    function recalcBmrTable() {
+      const trs = Array.from(document.querySelectorAll('#tbodyBokMultiRows tr'));
+      let grand = 0;
+      trs.forEach((tr, idx) => {
+        tr.querySelector('.bmr-idx').innerText = String(idx + 1);
+        const asn = Number(tr.querySelector('.bmr-asn').value) || 0;
+        const non = Number(tr.querySelector('.bmr-non').value) || 0;
+        const v1 = Number(tr.querySelector('.bmr-vol1').value) || 0;
+        const v2 = Number(tr.querySelector('.bmr-vol2').value) || 0;
+        const tAsn = Number(tr.querySelector('.bmr-tasn').value) || 0;
+        const trans = Number(tr.querySelector('.bmr-trs').value) || 0;
+        const sub = Math.round((asn * v1 * v2 * tAsn) + (asn * trans) + (non * v1 * v2 * 120000) + (non * trans));
+        tr.querySelector('.bmr-sub').innerText = sub.toLocaleString('id-ID');
+        tr.dataset.subtotal = String(sub);
+        grand += sub;
+      });
+      document.getElementById('bmrRowCount').innerText = String(trs.length);
+      document.getElementById('bmrGrandTotal').innerText = 'Rp ' + grand.toLocaleString('id-ID');
+    }
+
+    async function submitBokMultiRowForm() {
+      const kode = document.getElementById('bmrKodeRincian').value;
+      const trs = Array.from(document.querySelectorAll('#tbodyBokMultiRows tr'));
+      const jadwal = `${(BULAN_INDO[BOK_STATE.bulan - 1] || 'JANUARI').toUpperCase()} ${BOK_STATE.tahun}`;
+      const baseSeq = (BOK_STATE.poaItems || []).filter(x => Number(x.bulan) === BOK_STATE.bulan && x.kode_rincian === kode).length;
+
+      const items = trs.map((tr, i) => ({
+        tahun: BOK_STATE.tahun,
+        bulan: BOK_STATE.bulan,
+        urutan: baseSeq + i + 1,
+        kode_rincian: kode,
+        jenis_komponen: 'PERJADIN',
+        label_komponen: '',
+        jml_asn: Number(tr.querySelector('.bmr-asn').value) || 0,
+        jml_non_asn: Number(tr.querySelector('.bmr-non').value) || 0,
+        satuan_org: 'org',
+        vol_1: Number(tr.querySelector('.bmr-vol1').value) || 1,
+        satuan_1: tr.querySelector('.bmr-sat1').value.trim() || 'Desa',
+        vol_2: Number(tr.querySelector('.bmr-vol2').value) || 1,
+        satuan_2: 'kali',
+        tarif_asn: Number(tr.querySelector('.bmr-tasn').value) || 150000,
+        tarif_non_asn: 120000,
+        tarif_transport: Number(tr.querySelector('.bmr-trs').value) || 0,
+        lokasi: tr.querySelector('.bmr-lokasi').value.trim(),
+        petugas: tr.querySelector('.bmr-petugas').value.trim(),
+        jadwal,
+        total_biaya: Number(tr.dataset.subtotal) || 0,
+        manual_total: true
+      })).filter(it => it.total_biaya > 0 || it.lokasi);
+
+      if (!items.length) {
+        alert('Isi minimal 1 baris kegiatan terlebih dahulu.');
+        return;
+      }
+
+      const btn = document.getElementById('btnSaveBokMultiRow');
+      if (btn) btn.disabled = true;
+      try {
+        const resp = await fetch(`${API_BASE_URL}/api/bok/poa/upsert`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ items })
+        });
+        const res = await resp.json();
+        if (res && res.success) {
+          closeBokMultiRowModal();
+          await loadBokDataFromServer(true);
+        } else {
+          alert(res?.message || 'Gagal menyimpan baris.');
+        }
+      } catch (err) {
+        alert('Gagal menyimpan ke server: ' + err);
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    // =====================================================================
+    // SALIN POA DARI BULAN LAIN & KELOLA PAGU 27 MENU
+    // =====================================================================
+    function openBokCopyMonthModal() {
+      const selFrom = document.getElementById('bcmFromBulan');
+      const prevBln = BOK_STATE.bulan > 1 ? BOK_STATE.bulan - 1 : 1;
+      selFrom.innerHTML = BULAN_INDO.map((nm, idx) => {
+        const mNum = idx + 1;
+        const cnt = (BOK_STATE.poaItems || []).filter(x => Number(x.bulan) === mNum).length;
+        return `<option value="${mNum}" ${mNum === prevBln ? 'selected' : ''}>${mNum} - ${nm} (${cnt} baris)</option>`;
+      }).join('');
+      document.getElementById('bcmToBulanLabel').value = `${BOK_STATE.bulan} - ${BULAN_INDO[BOK_STATE.bulan - 1]} ${BOK_STATE.tahun}`;
+      const selKeg = document.getElementById('bcmKodeRincian');
+      selKeg.innerHTML = '<option value="">-- Salin Semua Kegiatan di Bulan Sumber --</option>' + buildBokActivityOptionsHtml();
+      document.getElementById('modalBokCopyMonth').classList.remove('hidden');
+    }
+
+    function closeBokCopyMonthModal() {
+      document.getElementById('modalBokCopyMonth').classList.add('hidden');
+    }
+
+    async function executeBokCopyMonth() {
+      const fromBulan = Number(document.getElementById('bcmFromBulan').value) || 1;
+      const kode = document.getElementById('bcmKodeRincian').value;
+      const jadwalBaru = `${(BULAN_INDO[BOK_STATE.bulan - 1] || '').toUpperCase()} ${BOK_STATE.tahun}`;
+      const btn = document.getElementById('btnExecBokCopyMonth');
+      if (btn) btn.disabled = true;
+      try {
+        const resp = await fetch(`${API_BASE_URL}/api/bok/poa/copy-month`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            tahun: BOK_STATE.tahun,
+            fromTahun: BOK_STATE.tahun,
+            fromBulan,
+            toBulan: BOK_STATE.bulan,
+            kode_rincian: kode,
+            jadwalBaru
+          })
+        });
+        const res = await resp.json();
+        if (res && res.success) {
+          closeBokCopyMonthModal();
+          await loadBokDataFromServer(true);
+          alert(res.message);
+        } else {
+          alert(res?.message || 'Gagal menyalin POA.');
+        }
+      } catch (err) {
+        alert('Gagal menyalin: ' + err);
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    function openBokMenuManagerModal() {
+      document.getElementById('bmmYearLabel').innerText = String(BOK_STATE.tahun);
+      resetBokMenuEditForm();
+      renderBokMenuManagerList();
+      document.getElementById('modalBokMenuManager').classList.remove('hidden');
+    }
+
+    function closeBokMenuManagerModal() {
+      document.getElementById('modalBokMenuManager').classList.add('hidden');
+    }
+
+    function resetBokMenuEditForm() {
+      document.getElementById('bmmId').value = '';
+      document.getElementById('bmmKodeMenu').value = '01';
+      document.getElementById('bmmKodeRincian').value = '';
+      document.getElementById('bmmNamaRincian').value = '';
+      document.getElementById('bmmTotalPagu').value = 0;
+    }
+
+    function onBmmMenuSelect() {
+      const km = document.getElementById('bmmKodeMenu').value;
+      const existing = (BOK_STATE.menus || []).filter(m => m.kode_menu === km);
+      if (!document.getElementById('bmmId').value) {
+        document.getElementById('bmmKodeRincian').value = `${km}.${String(existing.length + 1).padStart(2, '0')}`;
+      }
+    }
+
+    function editBokMenuRow(id) {
+      const m = (BOK_STATE.menus || []).find(x => x.id === id);
+      if (!m) return;
+      document.getElementById('bmmId').value = m.id;
+      document.getElementById('bmmKodeMenu').value = m.kode_menu;
+      document.getElementById('bmmKodeRincian').value = m.kode_rincian;
+      document.getElementById('bmmNamaRincian').value = m.nama_rincian;
+      document.getElementById('bmmTotalPagu').value = Number(m.total_pagu) || 0;
+    }
+
+    function renderBokMenuManagerList() {
+      const tb = document.getElementById('tbodyBokMenuManager');
+      if (!tb) return;
+      const sorted = [...(BOK_STATE.menus || [])].sort((a, b) => (Number(a.urutan) || 0) - (Number(b.urutan) || 0));
+      tb.innerHTML = sorted.map(m => `
+        <tr class="hover:bg-slate-50">
+          <td class="p-2 border border-slate-200 text-center font-mono font-bold">${escBokHtml(m.kode_rincian)}</td>
+          <td class="p-2 border border-slate-200 text-slate-600">${escBokHtml(m.kode_menu)} - ${escBokHtml(m.nama_menu)}</td>
+          <td class="p-2 border border-slate-200 font-semibold text-slate-900">${escBokHtml(m.nama_rincian)}</td>
+          <td class="p-2 border border-slate-200 text-center">${escBokHtml(m.jenis_dpa || '-')}</td>
+          <td class="p-2 border border-slate-200 text-right font-mono font-bold">${fmtBokRp(m.total_pagu, false)}</td>
+          <td class="p-2 border border-slate-200 text-center whitespace-nowrap space-x-1">
+            <button type="button" onclick="editBokMenuRow('${escBokHtml(m.id)}')" class="px-2 py-1 bg-amber-500 text-white rounded font-bold">Edit</button>
+            <button type="button" onclick="deleteBokMenuRow('${escBokHtml(m.id)}')" class="px-2 py-1 bg-red-600 text-white rounded font-bold">Hapus</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    async function submitBokMenuEdit(e) {
+      e.preventDefault();
+      const km = document.getElementById('bmmKodeMenu').value;
+      const item = {
+        id: document.getElementById('bmmId').value.trim(),
+        tahun: BOK_STATE.tahun,
+        kode_menu: km,
+        nama_menu: BOK_MENU_NAMES[km] || 'Menu BOK',
+        kode_rincian: document.getElementById('bmmKodeRincian').value.trim(),
+        nama_rincian: document.getElementById('bmmNamaRincian').value.trim(),
+        total_pagu: Math.round(Number(document.getElementById('bmmTotalPagu').value) || 0)
+      };
+      const resp = await fetch(`${API_BASE_URL}/api/bok/menu/upsert`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ item })
+      });
+      const res = await resp.json();
+      if (res && res.success) {
+        resetBokMenuEditForm();
+        await loadBokDataFromServer(true);
+        renderBokMenuManagerList();
+      } else {
+        alert(res?.message || 'Gagal menyimpan pagu kegiatan.');
+      }
+    }
+
+    async function deleteBokMenuRow(id) {
+      if (!confirm('Hapus rincian kegiatan ini dari daftar Pagu BOK?')) return;
+      const resp = await fetch(`${API_BASE_URL}/api/bok/menu/delete`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id })
+      });
+      const res = await resp.json();
+      if (res && res.success) {
+        await loadBokDataFromServer(true);
+        renderBokMenuManagerList();
+      }
+    }
+
+    async function copyBokMenusToNextYear() {
+      const nextYr = Number(prompt('Masukkan Tahun Anggaran tujuan (misal 2027):', String(BOK_STATE.tahun + 1)));
+      if (!nextYr || nextYr < 2024) return;
+      const resp = await fetch(`${API_BASE_URL}/api/bok/init-year`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ fromTahun: BOK_STATE.tahun, toTahun: nextYr })
+      });
+      const res = await resp.json();
+      if (res && res.success) {
+        BOK_STATE.tahun = nextYr;
+        await loadBokDataFromServer(true);
+        document.getElementById('bmmYearLabel').innerText = String(nextYr);
+        renderBokMenuManagerList();
+        alert(res.message);
+      } else {
+        alert(res?.message || 'Gagal menyalin tahun.');
+      }
+    }
+
+    // =====================================================================
+    // CETAK PDF & EKSPOR EXCEL (.XLS) MULTI-HALAMAN (ANTI TERPOTONG)
+    // =====================================================================
+    function downloadExcelHtmlBlob(filename, htmlTableContent) {
+      const fullHtml = `
+        <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+        <head><meta charset="UTF-8"></head>
+        <body>${htmlTableContent}</body>
+        </html>
+      `;
+      const blob = new Blob([fullHtml], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(a.href); }, 250);
+    }
+
+    function buildBokPoaFormalHtml() {
+      const cfg = getCfg();
+      const metrics = getBokComputedMetrics();
+      const sptjm = getActiveMonthSptjmMeta();
+      const blnIdx = BOK_STATE.bulan - 1;
+      const namaBulan = (BULAN_INDO[blnIdx] || 'JANUARI').toUpperCase();
+      const hideZero = Boolean(document.getElementById('bokPoaHideZero')?.checked);
+      const menusSorted = [...(BOK_STATE.menus || [])].sort((a, b) => (Number(a.urutan) || 0) - (Number(b.urutan) || 0));
+
+      let rowsHtml = '';
+      let lastMenu = '';
+
+      menusSorted.forEach(m => {
+        const e = metrics.byCode[m.kode_rincian];
+        const actRows = e ? e.monthRows[blnIdx] : [];
+        if (hideZero && actRows.length === 0) return;
+
+        if (m.kode_menu !== lastMenu) {
+          lastMenu = m.kode_menu;
+          const menuSum = menusSorted
+            .filter(x => x.kode_menu === m.kode_menu)
+            .reduce((acc, x) => acc + (metrics.byCode[x.kode_rincian]?.monthSums[blnIdx] || 0), 0);
+          rowsHtml += `
+            <tr style="background:#92d050;font-weight:bold;page-break-inside:avoid;">
+              <td colspan="10" style="border:1px solid #000;padding:4px 6px;">${escBokHtml(m.kode_menu)} - ${escBokHtml(m.nama_menu)}</td>
+              <td style="border:1px solid #000;padding:4px 6px;text-align:right;">${fmtBokRp(menuSum)}</td>
+              <td style="border:1px solid #000;padding:4px 6px;text-align:center;">BOK DAK NF</td>
+            </tr>
+          `;
+        }
+
+        const actSum = e ? e.monthSums[blnIdx] : 0;
+        const subNum = String(m.kode_rincian || '').split('.')[1] || m.kode_rincian;
+        rowsHtml += `
+          <tr style="background:#ffff99;font-weight:bold;page-break-inside:avoid;">
+            <td style="border:1px solid #000;padding:3px 5px;text-align:center;">${escBokHtml(m.kode_rincian)}</td>
+            <td colspan="9" style="border:1px solid #000;padding:3px 6px;">${escBokHtml(subNum)} - ${escBokHtml(m.nama_rincian)}</td>
+            <td style="border:1px solid #000;padding:3px 6px;text-align:right;">${fmtBokRp(actSum)}</td>
+            <td style="border:1px solid #000;padding:3px 5px;"></td>
+          </tr>
+        `;
+
+        actRows.forEach((it, idx) => {
+          const volStr = `${it.jml_asn + it.jml_non_asn > 0 ? (it.jml_asn + it.jml_non_asn) + ' ' + (it.satuan_org || 'org') + ' x ' : ''}${Number(it.vol_1) || 1} ${escBokHtml(it.satuan_1 || 'Ds')} x ${Number(it.vol_2) || 1} ${escBokHtml(it.satuan_2 || 'kali')}`;
+          rowsHtml += `
+            <tr style="page-break-inside:avoid;break-inside:avoid;">
+              <td style="border:1px solid #000;padding:3px 4px;text-align:center;">${idx + 1}</td>
+              <td style="border:1px solid #000;padding:3px 6px;">${escBokHtml(it.label_komponen || it.jenis_komponen || 'Perjalanan Dinas')}</td>
+              <td style="border:1px solid #000;padding:3px 4px;text-align:center;">${it.jml_asn || '-'}</td>
+              <td style="border:1px solid #000;padding:3px 4px;text-align:center;">${it.jml_non_asn || '-'}</td>
+              <td style="border:1px solid #000;padding:3px 5px;text-align:center;white-space:nowrap;">${volStr}</td>
+              <td style="border:1px solid #000;padding:3px 5px;text-align:right;">${fmtBokRp(it.tarif_asn)}</td>
+              <td style="border:1px solid #000;padding:3px 5px;text-align:right;">${fmtBokRp(it.tarif_non_asn)}</td>
+              <td style="border:1px solid #000;padding:3px 5px;text-align:right;">${fmtBokRp(it.tarif_transport, false)}</td>
+              <td style="border:1px solid #000;padding:3px 6px;">${escBokHtml(it.lokasi || '')}</td>
+              <td style="border:1px solid #000;padding:3px 6px;">${escBokHtml(it.petugas || '')}</td>
+              <td style="border:1px solid #000;padding:3px 6px;text-align:right;font-weight:bold;">${fmtBokRp(it.total_biaya, false)}</td>
+              <td style="border:1px solid #000;padding:3px 5px;text-align:center;">${escBokHtml(it.jadwal || '')}</td>
+            </tr>
+          `;
+        });
+      });
+
+      return `
+        <div class="bok-multi-page-sheet" style="font-family: Arial, sans-serif; font-size: 8.5pt; color: #000; padding: 5mm;">
+          <div style="text-align:center;font-weight:bold;margin-bottom:8px;line-height:1.3;">
+            <div style="font-size:11pt;">POA (PLAN OF ACTION)</div>
+            <div style="font-size:11pt;">${escBokHtml((cfg.namaUnit || 'UPTD PUSKESMAS MENSIKU').toUpperCase())}</div>
+            <div style="font-size:10pt;">DAK NON FISIK TAHUN ANGGARAN ${BOK_STATE.tahun}</div>
+          </div>
+          <div style="font-weight:bold;margin-bottom:6px;font-size:9pt;">BULAN : ${escBokHtml(namaBulan)} ${BOK_STATE.tahun}</div>
+
+          <table style="width:100%;border-collapse:collapse;border:1px solid #000;font-size:8pt;">
+            <thead style="display:table-header-group;background:#d9e1f2;font-weight:bold;text-align:center;">
+              <tr>
+                <th rowspan="2" style="border:1px solid #000;padding:4px;width:28px;">NO</th>
+                <th rowspan="2" style="border:1px solid #000;padding:4px;width:18%;">UPAYA KESEHATAN / MENU / SUBMENU / KOMPONEN</th>
+                <th colspan="2" style="border:1px solid #000;padding:4px;">JML TENAGA</th>
+                <th rowspan="2" style="border:1px solid #000;padding:4px;width:10%;">VOLUME</th>
+                <th colspan="3" style="border:1px solid #000;padding:4px;">BIAYA (Rp)</th>
+                <th rowspan="2" style="border:1px solid #000;padding:4px;width:12%;">LOKASI</th>
+                <th rowspan="2" style="border:1px solid #000;padding:4px;width:22%;">NAMA PETUGAS PELAKSANA KEGIATAN</th>
+                <th rowspan="2" style="border:1px solid #000;padding:4px;width:9%;">TOTAL BIAYA (Rp)</th>
+                <th rowspan="2" style="border:1px solid #000;padding:4px;width:8%;">JADWAL</th>
+              </tr>
+              <tr>
+                <th style="border:1px solid #000;padding:3px;width:30px;">ASN</th>
+                <th style="border:1px solid #000;padding:3px;width:34px;">NON</th>
+                <th style="border:1px solid #000;padding:3px;width:58px;">ASN</th>
+                <th style="border:1px solid #000;padding:3px;width:58px;">NON ASN</th>
+                <th style="border:1px solid #000;padding:3px;width:58px;">TRANS</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr style="background:#fac090;font-weight:bold;">
+                <td colspan="10" style="border:1px solid #000;padding:4px 6px;">JUMLAH PAGU SERAPAN BULAN ${escBokHtml(namaBulan)} ${BOK_STATE.tahun}</td>
+                <td style="border:1px solid #000;padding:4px 6px;text-align:right;">${fmtBokRp(metrics.totalIni, false)}</td>
+                <td style="border:1px solid #000;padding:4px;"></td>
+              </tr>
+              ${rowsHtml}
+            </tbody>
+            <tfoot>
+              <tr style="background:#fac090;font-weight:bold;">
+                <td colspan="10" style="border:1px solid #000;padding:5px 8px;text-align:right;">JUMLAH TOTAL :</td>
+                <td style="border:1px solid #000;padding:5px 6px;text-align:right;">${fmtBokRp(metrics.totalIni, false)}</td>
+                <td style="border:1px solid #000;padding:5px;"></td>
+              </tr>
+            </tfoot>
+          </table>
+
+          <table style="width:100%;border-collapse:collapse;margin-top:18px;font-size:9pt;page-break-inside:avoid;break-inside:avoid;">
+            <tr>
+              <td style="width:50%;text-align:center;vertical-align:top;">
+                <div>Mengetahui,</div>
+                <div>Kepala UPTD Puskesmas Mensiku</div>
+                <div style="height:48px;"></div>
+                <div style="font-weight:bold;text-decoration:underline;">${escBokHtml(sptjm.nama_kpa)}</div>
+                <div>${escBokHtml(sptjm.pangkat_kpa)}</div>
+                <div>NIP. ${escBokHtml(sptjm.nip_kpa)}</div>
+              </td>
+              <td style="width:50%;text-align:center;vertical-align:top;">
+                <div>${escBokHtml(sptjm.tempat_ttd)}, &nbsp;&nbsp;&nbsp; ${escBokHtml(sptjm.tanggal_ttd_poa)}</div>
+                <div>${escBokHtml(sptjm.jabatan_pengelola)}</div>
+                <div style="height:48px;"></div>
+                <div style="font-weight:bold;text-decoration:underline;">${escBokHtml(sptjm.nama_pengelola)}</div>
+                <div>${escBokHtml(sptjm.pangkat_pengelola)}</div>
+                <div>NIP. ${escBokHtml(sptjm.nip_pengelola)}</div>
+              </td>
+            </tr>
+          </table>
+        </div>
+      `;
+    }
+
+    function previewBokPoaPrint() {
+      setPrintOrientation('f4-landscape');
+      hideKwitansiSelector();
+      const namaBulan = BULAN_INDO[BOK_STATE.bulan - 1] || '';
+      document.getElementById('modalTitle').innerText = `Pratinjau POA Bulanan (P) — ${namaBulan} ${BOK_STATE.tahun}`;
+      document.getElementById('printArea').innerHTML = buildBokPoaFormalHtml();
+      document.getElementById('printModal').classList.remove('hidden');
+    }
+
+    function exportBokPoaExcel() {
+      const namaBulan = BULAN_INDO[BOK_STATE.bulan - 1] || 'Bulan';
+      downloadExcelHtmlBlob(`POA_BOK_${namaBulan}_${BOK_STATE.tahun}.xls`, buildBokPoaFormalHtml());
+    }
+
+    function buildBokRealisasiFormalHtml() {
+      const cfg = getCfg();
+      const metrics = getBokComputedMetrics();
+      const sptjm = getActiveMonthSptjmMeta();
+      const bln = BOK_STATE.bulan;
+      const namaBulan = (BULAN_INDO[bln - 1] || 'JANUARI').toUpperCase();
+      const menusSorted = [...(BOK_STATE.menus || [])].sort((a, b) => (Number(a.urutan) || 0) - (Number(b.urutan) || 0));
+
+      let rowsHtml = '';
+      let lastMenu = '';
+      menusSorted.forEach(m => {
+        if (m.kode_menu !== lastMenu) {
+          lastMenu = m.kode_menu;
+          const grp = menusSorted.filter(x => x.kode_menu === m.kode_menu);
+          let gPagu = 0, gLalu = 0, gIni = 0;
+          grp.forEach(gm => {
+            const e = metrics.byCode[gm.kode_rincian];
+            gPagu += Number(gm.total_pagu) || 0;
+            if (e) {
+              for (let i = 0; i < bln - 1; i++) gLalu += e.monthSums[i];
+              gIni += e.monthSums[bln - 1];
+            }
+          });
+          const gSd = gLalu + gIni;
+          const gSisa = gPagu - gSd;
+          const gPct = gPagu > 0 ? (gSd / gPagu) * 100 : 0;
+          rowsHtml += `
+            <tr style="background:#92d050;font-weight:bold;page-break-inside:avoid;">
+              <td style="border:1px solid #000;padding:4px;text-align:center;">${escBokHtml(m.kode_menu)}</td>
+              <td style="border:1px solid #000;padding:4px 6px;">${escBokHtml(m.kode_menu)} - ${escBokHtml(m.nama_menu)}</td>
+              <td style="border:1px solid #000;padding:4px 6px;text-align:right;">${fmtBokRp(gPagu)}</td>
+              <td style="border:1px solid #000;padding:4px 6px;text-align:right;">${fmtBokRp(gLalu)}</td>
+              <td style="border:1px solid #000;padding:4px 6px;text-align:right;">${fmtBokRp(gIni)}</td>
+              <td style="border:1px solid #000;padding:4px 6px;text-align:right;">${fmtBokRp(gSd)}</td>
+              <td style="border:1px solid #000;padding:4px 6px;text-align:right;">${fmtBokRp(gSisa)}</td>
+              <td style="border:1px solid #000;padding:4px;text-align:center;">${gPct > 0 ? gPct.toFixed(2) : '-'}</td>
+            </tr>
+          `;
+        }
+
+        const e = metrics.byCode[m.kode_rincian];
+        const pagu = Number(m.total_pagu) || 0;
+        let lalu = 0;
+        if (e) { for (let i = 0; i < bln - 1; i++) lalu += e.monthSums[i]; }
+        const ini = e ? e.monthSums[bln - 1] : 0;
+        const sd = lalu + ini;
+        const sisa = pagu - sd;
+        const pct = pagu > 0 ? (sd / pagu) * 100 : 0;
+        const subNum = String(m.kode_rincian || '').split('.')[1] || m.kode_rincian;
+
+        rowsHtml += `
+          <tr style="page-break-inside:avoid;">
+            <td style="border:1px solid #000;padding:3px 4px;text-align:center;">${escBokHtml(m.kode_rincian)}</td>
+            <td style="border:1px solid #000;padding:3px 6px;">${escBokHtml(subNum)} - ${escBokHtml(m.nama_rincian)}</td>
+            <td style="border:1px solid #000;padding:3px 6px;text-align:right;">${fmtBokRp(pagu)}</td>
+            <td style="border:1px solid #000;padding:3px 6px;text-align:right;">${fmtBokRp(lalu)}</td>
+            <td style="border:1px solid #000;padding:3px 6px;text-align:right;">${fmtBokRp(ini)}</td>
+            <td style="border:1px solid #000;padding:3px 6px;text-align:right;">${fmtBokRp(sd)}</td>
+            <td style="border:1px solid #000;padding:3px 6px;text-align:right;">${fmtBokRp(sisa)}</td>
+            <td style="border:1px solid #000;padding:3px 4px;text-align:center;">${pct > 0 ? pct.toFixed(2) : '-'}</td>
+          </tr>
+        `;
+      });
+
+      return `
+        <div class="bok-multi-page-sheet" style="font-family: Arial, sans-serif; font-size: 8.5pt; color: #000; padding: 6mm;">
+          <div style="text-align:center;font-weight:bold;margin-bottom:8px;line-height:1.3;">
+            <div style="font-size:10.5pt;">REALISASI BANTUAN OPERASIONAL KESEHATAN (BOK) DAK NON FISIK</div>
+            <div style="font-size:10.5pt;">${escBokHtml((cfg.namaUnit || 'UPTD PUSKESMAS MENSIKU').toUpperCase())} TAHUN ${BOK_STATE.tahun}</div>
+            <div style="font-size:10pt;">DINAS KESEHATAN KABUPATEN SINTANG PROVINSI KALIMANTAN BARAT</div>
+          </div>
+          <table style="border-collapse:collapse;font-weight:bold;font-size:8.5pt;margin-bottom:6px;">
+            <tr><td style="padding:1px 8px 1px 0;">UNIT</td><td>: ${escBokHtml((cfg.namaUnit || 'UPTD PUSKESMAS MENSIKU').toUpperCase())}</td></tr>
+            <tr><td style="padding:1px 8px 1px 0;">BULAN</td><td>: ${escBokHtml(namaBulan)} ${BOK_STATE.tahun}</td></tr>
+          </table>
+
+          <table style="width:100%;border-collapse:collapse;border:1px solid #000;font-size:8pt;">
+            <thead style="display:table-header-group;background:#e46c0a;color:#000;font-weight:bold;text-align:center;">
+              <tr>
+                <th style="border:1px solid #000;padding:5px;width:7%;">KODE</th>
+                <th style="border:1px solid #000;padding:5px;width:36%;">MENU / RINCIAN MENU / KOMPONEN / SUB KOMPONEN</th>
+                <th style="border:1px solid #000;padding:5px;width:10.5%;">TOTAL PAGU</th>
+                <th style="border:1px solid #000;padding:5px;width:10.5%;">REALISASI BULAN LALU</th>
+                <th style="border:1px solid #000;padding:5px;width:10.5%;">REALISASI BULAN INI</th>
+                <th style="border:1px solid #000;padding:5px;width:10.5%;">REALISASI S.D BULAN INI</th>
+                <th style="border:1px solid #000;padding:5px;width:10.5%;">SISA PAGU</th>
+                <th style="border:1px solid #000;padding:5px;width:4.5%;">%</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr style="background:#fde9d9;font-weight:bold;">
+                <td colspan="2" style="border:1px solid #000;padding:4px 6px;text-align:center;">TOTAL KESELURUHAN</td>
+                <td style="border:1px solid #000;padding:4px 6px;text-align:right;">${fmtBokRp(metrics.totalPagu, false)}</td>
+                <td style="border:1px solid #000;padding:4px 6px;text-align:right;">${fmtBokRp(metrics.totalLalu, false)}</td>
+                <td style="border:1px solid #000;padding:4px 6px;text-align:right;">${fmtBokRp(metrics.totalIni, false)}</td>
+                <td style="border:1px solid #000;padding:4px 6px;text-align:right;">${fmtBokRp(metrics.totalSd, false)}</td>
+                <td style="border:1px solid #000;padding:4px 6px;text-align:right;">${fmtBokRp(metrics.sisaSd, false)}</td>
+                <td style="border:1px solid #000;padding:4px;text-align:center;">${metrics.persenSd.toFixed(2)}</td>
+              </tr>
+              ${rowsHtml}
+            </tbody>
+          </table>
+
+          <table style="width:100%;border-collapse:collapse;margin-top:18px;font-size:9pt;page-break-inside:avoid;break-inside:avoid;">
+            <tr>
+              <td style="width:50%;text-align:center;vertical-align:top;">
+                <div>Mengetahui,</div>
+                <div>Kepala UPTD Puskesmas Mensiku</div>
+                <div style="height:46px;"></div>
+                <div style="font-weight:bold;text-decoration:underline;">${escBokHtml(sptjm.nama_kpa)}</div>
+                <div>${escBokHtml(sptjm.pangkat_kpa)}</div>
+                <div>NIP. ${escBokHtml(sptjm.nip_kpa)}</div>
+              </td>
+              <td style="width:50%;text-align:center;vertical-align:top;">
+                <div>${escBokHtml(sptjm.tempat_ttd)}, &nbsp;&nbsp;&nbsp; ${escBokHtml(sptjm.tanggal_ttd_poa)}</div>
+                <div>${escBokHtml(sptjm.jabatan_pengelola)}</div>
+                <div style="height:46px;"></div>
+                <div style="font-weight:bold;text-decoration:underline;">${escBokHtml(sptjm.nama_pengelola)}</div>
+                <div>${escBokHtml(sptjm.pangkat_pengelola)}</div>
+                <div>NIP. ${escBokHtml(sptjm.nip_pengelola)}</div>
+              </td>
+            </tr>
+          </table>
+        </div>
+      `;
+    }
+
+    function previewBokRealisasiPrint() {
+      setPrintOrientation('f4-landscape');
+      hideKwitansiSelector();
+      const namaBulan = BULAN_INDO[BOK_STATE.bulan - 1] || '';
+      document.getElementById('modalTitle').innerText = `Pratinjau Realisasi BOK (R) — ${namaBulan} ${BOK_STATE.tahun}`;
+      document.getElementById('printArea').innerHTML = buildBokRealisasiFormalHtml();
+      document.getElementById('printModal').classList.remove('hidden');
+    }
+
+    function exportBokRealisasiExcel() {
+      const namaBulan = BULAN_INDO[BOK_STATE.bulan - 1] || 'Bulan';
+      downloadExcelHtmlBlob(`Realisasi_BOK_${namaBulan}_${BOK_STATE.tahun}.xls`, buildBokRealisasiFormalHtml());
+    }
+
+    function previewBokSptjmPrint() {
+      setPrintOrientation('portrait');
+      hideKwitansiSelector();
+      const namaBulan = BULAN_INDO[BOK_STATE.bulan - 1] || '';
+      document.getElementById('modalTitle').innerText = `Pratinjau SPTJM BOK — ${namaBulan} ${BOK_STATE.tahun}`;
+      document.getElementById('printArea').innerHTML = `<div class="print-sheet" style="padding:10mm 14mm;">${buildBokSptjmDocumentHtml()}</div>`;
+      document.getElementById('printModal').classList.remove('hidden');
+    }
+
+    function exportBokSptjmWord() {
+      const namaBulan = BULAN_INDO[BOK_STATE.bulan - 1] || 'Bulan';
+      const docHtml = `
+        <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
+        <head><meta charset="utf-8"><title>SPTJM ${namaBulan} ${BOK_STATE.tahun}</title></head>
+        <body>${buildBokSptjmDocumentHtml()}</body>
+        </html>
+      `;
+      const blob = new Blob([docHtml], { type: 'application/msword;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `SPTJM_BOK_${namaBulan}_${BOK_STATE.tahun}.doc`;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(a.href); }, 250);
+    }
+
+    function exportBokRekap12Excel() {
+      const metrics = getBokComputedMetrics();
+      const menusSorted = [...(BOK_STATE.menus || [])].sort((a, b) => (Number(a.urutan) || 0) - (Number(b.urutan) || 0));
+      let bodyRows = '';
+      menusSorted.forEach(m => {
+        const e = metrics.byCode[m.kode_rincian];
+        const mSums = e ? e.monthSums : new Array(12).fill(0);
+        const tot = mSums.reduce((a, b) => a + b, 0);
+        const pagu = Number(m.total_pagu) || 0;
+        const sisa = pagu - tot;
+        bodyRows += `
+          <tr>
+            <td style="border:1px solid #000;text-align:center;">${escBokHtml(m.kode_rincian)}</td>
+            <td style="border:1px solid #000;">${escBokHtml(m.kode_menu)} - ${escBokHtml(m.nama_menu)}</td>
+            <td style="border:1px solid #000;">${escBokHtml(m.nama_rincian)}</td>
+            <td style="border:1px solid #000;text-align:center;">${escBokHtml(m.jenis_dpa || '')}</td>
+            <td style="border:1px solid #000;text-align:right;">${pagu}</td>
+            ${mSums.map(v => `<td style="border:1px solid #000;text-align:right;">${v}</td>`).join('')}
+            <td style="border:1px solid #000;text-align:right;font-weight:bold;">${tot}</td>
+            <td style="border:1px solid #000;text-align:right;">${sisa}</td>
+          </tr>
+        `;
+      });
+      const tableHtml = `
+        <table>
+          <tr><td colspan="19" style="font-weight:bold;font-size:12pt;text-align:center;">REKAP REALISASI DAK NF BOK TAHUN ${BOK_STATE.tahun} — UPTD PUSKESMAS MENSIKU</td></tr>
+          <thead>
+            <tr style="background:#1f3864;color:#ffffff;font-weight:bold;">
+              <th style="border:1px solid #000;">KODE</th>
+              <th style="border:1px solid #000;">UPAYA KESEHATAN / MENU</th>
+              <th style="border:1px solid #000;">RINCIAN KEGIATAN</th>
+              <th style="border:1px solid #000;">JENIS DPA</th>
+              <th style="border:1px solid #000;">TOTAL PAGU</th>
+              ${BULAN_INDO.map(b => `<th style="border:1px solid #000;">${b.toUpperCase()}</th>`).join('')}
+              <th style="border:1px solid #000;">TOTAL REALISASI</th>
+              <th style="border:1px solid #000;">SISA PAGU</th>
+            </tr>
+          </thead>
+          <tbody>${bodyRows}</tbody>
+        </table>
+      `;
+      downloadExcelHtmlBlob(`Rekap_Realisasi_12Bulan_BOK_${BOK_STATE.tahun}.xls`, tableHtml);
+    }
+  </script>
 
   <!-- Footer Brand BYOH TM (Tidak ikut tercetak) -->
   <footer class="w-full px-3 sm:px-5 lg:px-8 py-4 mt-8 border-t border-slate-200/80 text-center text-xs text-slate-500 print:hidden">
