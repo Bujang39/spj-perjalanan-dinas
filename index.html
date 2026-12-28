@@ -1085,7 +1085,7 @@
               </div>
               <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">Ketersediaan Inap</label>
-                <select id="inputAdaPenginapan" class="w-full text-xs border border-slate-300 rounded-lg p-2.5 bg-white outline-none font-semibold">
+                <select id="inputAdaPenginapan" onchange="updateBokPaguInfo(true)" class="w-full text-xs border border-slate-300 rounded-lg p-2.5 bg-white outline-none font-semibold">
                   <option value="true">Ada Penginapan (100%)</option>
                   <option value="false">Tidak Ada Penginapan (30%)</option>
                 </select>
@@ -1095,7 +1095,7 @@
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">Sumber Dana</label>
-                <select id="inputSumberDana" onchange="generateNomorPreview()" class="w-full text-sm border border-slate-300 rounded-lg p-2.5 bg-white outline-none">
+                <select id="inputSumberDana" onchange="generateNomorPreview(); toggleBokPaguPanel();" class="w-full text-sm border border-slate-300 rounded-lg p-2.5 bg-white outline-none">
                   <option value="BOK">Bantuan Operasional Kesehatan (BOK) - DAK Non Fisik</option>
                   <option value="BLUD">Badan Layanan Umum Daerah (BLUD)</option>
                 </select>
@@ -1104,6 +1104,70 @@
                 <label class="block text-xs font-bold text-slate-700 mb-1">Dasar / Pertimbangan Tugas</label>
                 <select id="inputDasar" class="w-full text-sm border border-slate-300 rounded-lg p-2.5 bg-white outline-none"></select>
               </div>
+            </div>
+            <!-- Panel Monitoring Pagu BOK (Muncul otomatis saat Sumber Dana = BOK) -->
+            <div id="bokPaguWrapper" class="mt-3 p-4 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="text-xs font-bold text-emerald-900 uppercase tracking-wide flex items-center">
+                  <i class="fa-solid fa-chart-pie text-emerald-600 mr-1.5"></i> Monitoring Pagu BOK (Upaya Kesehatan / Menu / Submenu / Komponen)
+                </div>
+                <span id="bokPaguStatusBadge" class="hidden text-[11px] font-bold px-2.5 py-0.5 rounded-full"></span>
+              </div>
+              <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+                <div class="lg:col-span-6">
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Pilih Menu / Submenu / Komponen BOK</label>
+                  <select id="inputPaguBokId" onchange="updateBokPaguInfo(true)" class="w-full text-xs border border-emerald-300 rounded-lg p-2.5 bg-white outline-none focus:ring-2 focus:ring-emerald-500">
+                    <option value="">-- Tidak Dihubungkan ke Pagu BOK (Opsional) --</option>
+                  </select>
+                </div>
+                <div class="lg:col-span-3">
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Bulan Realisasi (Kolom 1-12)</label>
+                  <select id="inputBulanRealisasiBok" onchange="updateBokPaguInfo(false)" class="w-full text-xs border border-emerald-300 rounded-lg p-2.5 bg-white outline-none focus:ring-2 focus:ring-emerald-500 font-semibold">
+                    <option value="1">1 - Januari</option>
+                    <option value="2">2 - Februari</option>
+                    <option value="3">3 - Maret</option>
+                    <option value="4">4 - April</option>
+                    <option value="5">5 - Mei</option>
+                    <option value="6">6 - Juni</option>
+                    <option value="7">7 - Juli</option>
+                    <option value="8">8 - Agustus</option>
+                    <option value="9">9 - September</option>
+                    <option value="10">10 - Oktober</option>
+                    <option value="11">11 - November</option>
+                    <option value="12">12 - Desember</option>
+                  </select>
+                </div>
+                <div class="lg:col-span-3">
+                  <div class="flex items-center justify-between mb-1">
+                    <label class="block text-xs font-bold text-slate-700">Nilai Realisasi (Rp)</label>
+                    <button type="button" onclick="resetNominalRealisasiOtomatis()" class="text-[10px] font-semibold text-blue-700 hover:underline" title="Hitung ulang otomatis dari biaya SPT">Hitung Otomatis</button>
+                  </div>
+                  <input type="number" id="inputNominalRealisasiBok" min="0" step="1000" value="0" oninput="onNominalRealisasiBokInput()" placeholder="0" class="w-full text-xs font-mono font-bold border border-emerald-300 rounded-lg p-2.5 bg-white outline-none focus:ring-2 focus:ring-emerald-500 text-right">
+                </div>
+              </div>
+              <div id="bokPaguInfoBox" class="hidden grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 pt-2 border-t border-emerald-200/80">
+                <div class="bg-white rounded-lg p-2 border border-slate-200">
+                  <div class="text-[10px] uppercase font-bold text-slate-500">Total Pagu</div>
+                  <div id="bokInfoTotalPagu" class="text-xs font-mono font-bold text-slate-800 mt-0.5">Rp 0</div>
+                </div>
+                <div class="bg-white rounded-lg p-2 border border-slate-200">
+                  <div class="text-[10px] uppercase font-bold text-slate-500">Pagu Perjadin</div>
+                  <div id="bokInfoPaguPerjadin" class="text-xs font-mono font-bold text-blue-800 mt-0.5">Rp 0</div>
+                </div>
+                <div class="bg-white rounded-lg p-2 border border-slate-200">
+                  <div class="text-[10px] uppercase font-bold text-slate-500">Realisasi Berjalan</div>
+                  <div id="bokInfoRealisasi" class="text-xs font-mono font-bold text-amber-700 mt-0.5">Rp 0</div>
+                </div>
+                <div class="bg-white rounded-lg p-2 border border-emerald-300">
+                  <div class="text-[10px] uppercase font-bold text-emerald-700">Pagu Tersedia (Sisa)</div>
+                  <div id="bokInfoSisa" class="text-xs font-mono font-black text-emerald-700 mt-0.5">Rp 0</div>
+                </div>
+                <div class="bg-white rounded-lg p-2 border border-slate-200 col-span-2 sm:col-span-1">
+                  <div class="text-[10px] uppercase font-bold text-slate-500">Sisa Setelah SPT</div>
+                  <div id="bokInfoSisaSetelah" class="text-xs font-mono font-black text-slate-800 mt-0.5">Rp 0</div>
+                </div>
+              </div>
+              <div id="bokPaguWarning" class="hidden text-xs font-semibold text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2"></div>
             </div>
           </div>
 
@@ -2762,6 +2826,8 @@
       if (validBerangkat) {
         refreshAvailableEmployees();
       }
+      if (typeof syncBulanRealisasiFromDate === 'function') syncBulanRealisasiFromDate();
+      if (typeof updateBokPaguInfo === 'function') updateBokPaguInfo(true);
     }
     function getCfg() {
       return APP_DATA.masterData || {
@@ -3432,6 +3498,12 @@
       }
       generateNomorPreview();
       refreshAvailableEmployees();
+      IS_MANUAL_NOMINAL_BOK = false;
+      EDIT_STATE.oldPaguBokId = '';
+      EDIT_STATE.oldNominalRealisasiBok = 0;
+      if (typeof populatePaguBokDropdown === 'function') populatePaguBokDropdown('');
+      if (typeof syncBulanRealisasiFromDate === 'function') syncBulanRealisasiFromDate();
+      if (typeof toggleBokPaguPanel === 'function') toggleBokPaguPanel();
     }
     function openCreateFormTab() {
       resetFormModeToCreate();
@@ -3454,7 +3526,9 @@
         isEditing: true,
         idTrans: data.idTrans,
         noSpt: data.noSpt,
-        spdStartNumber: extractedSpdStart
+        spdStartNumber: extractedSpdStart,
+        oldPaguBokId: data.laporan?.paguBokId || '',
+        oldNominalRealisasiBok: Number(data.laporan?.nominalRealisasiBok) || 0
       };
       document.getElementById('formHeadingTitle').innerText = `Edit SPT & SPD (${data.noSpt})`;
       document.getElementById('btnSubmitForm').innerText = 'Simpan Perubahan';
@@ -3519,6 +3593,24 @@
       });
       refreshAvailableEmployees();
       generateNomorPreview();
+      const savedPaguBokId = data.laporan?.paguBokId || '';
+      const savedBulanBok = Number(data.laporan?.bulanRealisasiBok) || 0;
+      const savedNominalBok = Number(data.laporan?.nominalRealisasiBok) || 0;
+      if (typeof populatePaguBokDropdown === 'function') populatePaguBokDropdown(savedPaguBokId);
+      if (savedBulanBok >= 1 && savedBulanBok <= 12) {
+        const blnEl = document.getElementById('inputBulanRealisasiBok');
+        if (blnEl) blnEl.value = String(savedBulanBok);
+      } else if (typeof syncBulanRealisasiFromDate === 'function') {
+        syncBulanRealisasiFromDate();
+      }
+      if (savedPaguBokId && savedNominalBok > 0) {
+        IS_MANUAL_NOMINAL_BOK = true;
+        const nomEl = document.getElementById('inputNominalRealisasiBok');
+        if (nomEl) nomEl.value = String(savedNominalBok);
+      } else {
+        IS_MANUAL_NOMINAL_BOK = false;
+      }
+      if (typeof toggleBokPaguPanel === 'function') toggleBokPaguPanel();
       switchTab('form');
     }
     function initFormDropdowns() {
@@ -3637,6 +3729,7 @@
       document.getElementById(`petugas_nip_${i}`).value = peg ? peg.nip : '';
       document.getElementById(`petugas_gol_${i}`).value = peg ? peg.pangkat : '';
       refreshAvailableEmployees();
+      if (typeof updateBokPaguInfo === 'function') updateBokPaguInfo(true);
     }
     function onKegiatanChange() {
       const kName = document.getElementById('inputKegiatan').value;
@@ -3671,6 +3764,7 @@
       } else {
         document.getElementById('inputPejabat').value = desaName ? `Kepala Desa ${desaName}` : '-';
       }
+      if (typeof updateBokPaguInfo === 'function') updateBokPaguInfo(true);
     }
     function getNomorRule(jenisSurat) {
       const target = String(jenisSurat || 'SPT').toUpperCase();
@@ -3769,6 +3863,13 @@
       }
       const jmlMalamOtomatis = hitungMalamOtomatis(tglBerangkat, tglKembali);
       const adaPenginapanBool = document.getElementById('inputAdaPenginapan')?.value !== 'false';
+      const paguBokIdVal = dana === 'BOK' ? (document.getElementById('inputPaguBokId')?.value || '') : '';
+      const paguBokSel = document.getElementById('inputPaguBokId');
+      const paguBokLabelVal = (paguBokIdVal && paguBokSel && paguBokSel.selectedIndex >= 0)
+        ? (paguBokSel.options[paguBokSel.selectedIndex]?.getAttribute('data-label') || '')
+        : '';
+      const bulanRealisasiBokVal = paguBokIdVal ? (Number(document.getElementById('inputBulanRealisasiBok')?.value) || 0) : 0;
+      const nominalRealisasiBokVal = paguBokIdVal ? (Math.max(0, Math.round(Number(document.getElementById('inputNominalRealisasiBok')?.value) || 0))) : 0;
       const payload = {
         idTrans: EDIT_STATE.isEditing ? EDIT_STATE.idTrans : '',
         noSpt: noSptFinal,
@@ -3783,7 +3884,11 @@
         pejabatKunjungan: document.getElementById('inputPejabat').value,
         sumberDana: dana,
         dasar: document.getElementById('inputDasar').value,
-        petugas: petugasList
+        petugas: petugasList,
+        paguBokId: paguBokIdVal,
+        paguBokLabel: paguBokLabelVal,
+        bulanRealisasiBok: bulanRealisasiBokVal,
+        nominalRealisasiBok: nominalRealisasiBokVal
       };
       try {
         const resp = await fetch(`${API_BASE_URL}/api/spt/upsert`, {
@@ -3798,6 +3903,9 @@
         alert(res.message || 'Tersimpan ke D1!');
         resetFormModeToCreate();
         await loadInitialDataFromD1();
+        if (typeof loadMonitoringDataFromServer === 'function') {
+          await loadMonitoringDataFromServer();
+        }
         switchTab('dashboard');
       } catch (err) {
         IS_SAVING_SPT = false;
@@ -5751,6 +5859,9 @@
           const res = await resp.json();
           alert(res.message || 'Data SPT dihapus!');
           await loadInitialDataFromD1();
+          if (typeof loadMonitoringDataFromServer === 'function') {
+            await loadMonitoringDataFromServer();
+          }
         } catch (err) {
           alert('Gagal menghapus: ' + err);
         }
@@ -5996,9 +6107,168 @@
           renderMonTable('MENU_BOK');
           renderMonTable('DPA_BOK');
           renderMonTable('BLUD_RBA');
+          populatePaguBokDropdown();
         }
       } catch (err) {
         console.error('Gagal memuat monitoring belanja:', err);
+      }
+    }
+    let IS_MANUAL_NOMINAL_BOK = false;
+    function toggleBokPaguPanel() {
+      const wrap = document.getElementById('bokPaguWrapper');
+      if (!wrap) return;
+      const dana = (document.getElementById('inputSumberDana')?.value || 'BOK').toUpperCase();
+      if (dana === 'BOK') {
+        wrap.classList.remove('hidden');
+        populatePaguBokDropdown();
+        updateBokPaguInfo(!IS_MANUAL_NOMINAL_BOK);
+      } else {
+        wrap.classList.add('hidden');
+      }
+    }
+    function syncBulanRealisasiFromDate() {
+      const sel = document.getElementById('inputBulanRealisasiBok');
+      if (!sel) return;
+      const refDate = document.getElementById('inputTglBerangkat')?.value || document.getElementById('inputTglSpt')?.value || '';
+      if (refDate && refDate.length >= 7) {
+        const m = parseInt(refDate.substring(5, 7), 10);
+        if (!isNaN(m) && m >= 1 && m <= 12) {
+          sel.value = String(m);
+        }
+      }
+    }
+    function populatePaguBokDropdown(forceSelectedId) {
+      const sel = document.getElementById('inputPaguBokId');
+      if (!sel) return;
+      const currentVal = forceSelectedId !== undefined ? String(forceSelectedId || '') : String(sel.value || '');
+      const list = Array.isArray(MON_DATA.MENU_BOK) ? MON_DATA.MENU_BOK : [];
+      const sorted = [...list].sort((a, b) => {
+        const ma = String(a.menu || '').trim().toLowerCase();
+        const mb = String(b.menu || '').trim().toLowerCase();
+        const na = String(a.noUrut || '');
+        const nb = String(b.noUrut || '');
+        const ga = parseFloat(na) || 999;
+        const gb = parseFloat(nb) || 999;
+        if (ga !== gb) return ga - gb;
+        if (ma !== mb) return ma.localeCompare(mb);
+        return na.localeCompare(nb, undefined, { numeric: true });
+      });
+      const groups = new Map();
+      sorted.forEach(item => {
+        const grp = String(item.menu || 'MENU BOK LAINNYA').trim() || 'MENU BOK LAINNYA';
+        if (!groups.has(grp)) groups.set(grp, []);
+        groups.get(grp).push(item);
+      });
+      let html = '<option value="">-- Tidak Dihubungkan ke Pagu BOK (Opsional) --</option>';
+      groups.forEach((items, grpName) => {
+        const safeGrp = grpName.replace(/"/g, '&quot;');
+        html += `<optgroup label="${safeGrp}">`;
+        items.forEach(item => {
+          const p = getMonPaguItem('MENU_BOK', item);
+          const blnArr = getMonBulanArray(item);
+          const real = blnArr.reduce((a, b) => a + b, 0);
+          const sisa = p.totalPagu - real;
+          const noTxt = item.noUrut ? `${item.noUrut} - ` : '';
+          const subTxt = item.submenuKomponen || item.uraian || '-';
+          const shortSub = subTxt.length > 78 ? subTxt.substring(0, 75) + '...' : subTxt;
+          const fullLabel = `${grpName} / ${noTxt}${subTxt}`;
+          const safeLabel = fullLabel.replace(/"/g, '&quot;');
+          const selectedAttr = (String(item.id) === currentVal) ? 'selected' : '';
+          html += `<option value="${item.id}" data-label="${safeLabel}" ${selectedAttr}>${noTxt}${shortSub} [Sisa: Rp ${sisa.toLocaleString('id-ID')}]</option>`;
+        });
+        html += '</optgroup>';
+      });
+      sel.innerHTML = html;
+      if (currentVal && Array.from(sel.options).some(o => o.value === currentVal)) {
+        sel.value = currentVal;
+      }
+      updateBokPaguInfo(false);
+    }
+    function getEstimasiBiayaSptForm() {
+      const tglBerangkat = document.getElementById('inputTglBerangkat')?.value || '';
+      const tglKembali = document.getElementById('inputTglKembali')?.value || tglBerangkat;
+      const desa = document.getElementById('inputDesa')?.value || '';
+      const adaPenginapan = document.getElementById('inputAdaPenginapan')?.value !== 'false';
+      const jmlMalam = hitungMalamOtomatis(tglBerangkat, tglKembali);
+      const mockData = {
+        tglBerangkat,
+        tglKembali,
+        desa,
+        laporan: { jmlMalam, adaPenginapan }
+      };
+      let total = 0;
+      for (let i = 1; i <= 6; i++) {
+        const pId = document.getElementById(`petugas_nama_${i}`)?.value || '';
+        if (!pId) continue;
+        const peg = (APP_DATA.pegawai || []).find(p => p.id === pId);
+        if (!peg) continue;
+        const b = hitungRincianBiaya(mockData, peg);
+        total += Number(b.totalSemua) || 0;
+      }
+      return Math.round(total);
+    }
+    function onNominalRealisasiBokInput() {
+      IS_MANUAL_NOMINAL_BOK = true;
+      updateBokPaguInfo(false);
+    }
+    function resetNominalRealisasiOtomatis() {
+      IS_MANUAL_NOMINAL_BOK = false;
+      updateBokPaguInfo(true);
+    }
+    function updateBokPaguInfo(recalcNominal) {
+      const sel = document.getElementById('inputPaguBokId');
+      const infoBox = document.getElementById('bokPaguInfoBox');
+      const warnBox = document.getElementById('bokPaguWarning');
+      const badge = document.getElementById('bokPaguStatusBadge');
+      const nomEl = document.getElementById('inputNominalRealisasiBok');
+      if (!sel || !infoBox || !warnBox || !badge || !nomEl) return;
+
+      if (recalcNominal && !IS_MANUAL_NOMINAL_BOK) {
+        nomEl.value = String(getEstimasiBiayaSptForm());
+      }
+
+      const selectedId = sel.value || '';
+      const item = (MON_DATA.MENU_BOK || []).find(x => String(x.id) === String(selectedId));
+      if (!item) {
+        infoBox.classList.add('hidden');
+        warnBox.classList.add('hidden');
+        badge.classList.add('hidden');
+        return;
+      }
+
+      const p = getMonPaguItem('MENU_BOK', item);
+      const blnArr = getMonBulanArray(item);
+      let realBerjalan = blnArr.reduce((a, b) => a + b, 0);
+      if (EDIT_STATE.isEditing && EDIT_STATE.oldPaguBokId === String(item.id)) {
+        realBerjalan = Math.max(0, realBerjalan - (Number(EDIT_STATE.oldNominalRealisasiBok) || 0));
+      }
+      const sisaSaatIni = p.totalPagu - realBerjalan;
+      const nominalInput = Math.max(0, Math.round(Number(nomEl.value) || 0));
+      const sisaSetelah = sisaSaatIni - nominalInput;
+      const blnDipilih = Number(document.getElementById('inputBulanRealisasiBok')?.value) || 1;
+      const namaBln = BULAN_INDO[blnDipilih - 1] || `Bulan ${blnDipilih}`;
+
+      infoBox.classList.remove('hidden');
+      document.getElementById('bokInfoTotalPagu').innerText = 'Rp ' + p.totalPagu.toLocaleString('id-ID');
+      document.getElementById('bokInfoPaguPerjadin').innerText = 'Rp ' + p.pd.toLocaleString('id-ID');
+      document.getElementById('bokInfoRealisasi').innerText = 'Rp ' + realBerjalan.toLocaleString('id-ID');
+      const sisaEl = document.getElementById('bokInfoSisa');
+      sisaEl.innerText = 'Rp ' + sisaSaatIni.toLocaleString('id-ID');
+      sisaEl.className = `text-xs font-mono font-black mt-0.5 ${sisaSaatIni < 0 ? 'text-red-700' : 'text-emerald-700'}`;
+      const sisaSetelahEl = document.getElementById('bokInfoSisaSetelah');
+      sisaSetelahEl.innerText = 'Rp ' + sisaSetelah.toLocaleString('id-ID');
+      sisaSetelahEl.className = `text-xs font-mono font-black mt-0.5 ${sisaSetelah < 0 ? 'text-red-700' : 'text-blue-800'}`;
+
+      badge.classList.remove('hidden');
+      if (sisaSetelah < 0) {
+        badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-red-100 text-red-700 border border-red-300';
+        badge.innerText = 'Melebihi Pagu Tersedia';
+        warnBox.classList.remove('hidden');
+        warnBox.innerHTML = `<i class="fa-solid fa-triangle-exclamation mr-1"></i> Peringatan: Nilai realisasi <b>Rp ${nominalInput.toLocaleString('id-ID')}</b> untuk bulan <b>${namaBln}</b> melebihi pagu tersedia (<b>Rp ${sisaSaatIni.toLocaleString('id-ID')}</b>).`;
+      } else {
+        badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300';
+        badge.innerText = `Masuk Kolom Realisasi Bulan ${blnDipilih} (${namaBln})`;
+        warnBox.classList.add('hidden');
       }
     }
     function resetMonFilter(jenis) {
