@@ -412,6 +412,9 @@
             <button onclick="previewBkuPrint()" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-bold shadow transition flex items-center whitespace-nowrap">
               <i class="fa-solid fa-print mr-1.5"></i> Cetak BKU (PDF)
             </button>
+            <button onclick="previewBkuTerimaTransfer()" class="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-lg text-xs font-bold shadow transition flex items-center whitespace-nowrap">
+              <i class="fa-solid fa-money-bill-transfer mr-1.5"></i> Data Terima Transfer
+            </button>
             <button onclick="previewBkuKwitansiInduk()" class="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-lg text-xs font-bold shadow transition flex items-center whitespace-nowrap">
               <i class="fa-solid fa-receipt mr-1.5"></i> Cetak Kwitansi Induk
             </button>
@@ -906,6 +909,7 @@
                   <th class="px-3 py-2.5 border border-slate-700 w-12 text-center">NO</th>
                   <th class="px-3 py-2.5 border border-slate-700">NAMA PEGAWAI</th>
                   <th class="px-3 py-2.5 border border-slate-700">NIP</th>
+                  <th class="px-3 py-2.5 border border-slate-700">NO. REKENING</th>
                   <th class="px-3 py-2.5 border border-slate-700">PANGKAT / GOL</th>
                   <th class="px-3 py-2.5 border border-slate-700">JABATAN</th>
                   <th class="px-3 py-2.5 border border-slate-700 text-center">DESA TRANSPORT</th>
@@ -1874,6 +1878,12 @@
             <input type="text" id="mpJabatan" placeholder="Contoh: Bidan Pelaksana" class="w-full text-sm border border-slate-300 rounded-lg p-2">
           </div>
           <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Nomor Rekening</label>
+            <input type="text" id="mpNoRekening" placeholder="Contoh: 1234-01-000123-53-0" class="w-full text-sm border border-slate-300 rounded-lg p-2 font-mono">
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">Status</label>
             <select id="mpStatus" class="w-full text-sm border border-slate-300 rounded-lg p-2 bg-white font-semibold">
               <option value="AKTIF">AKTIF</option>
@@ -2012,6 +2022,7 @@
             <tr>
               <th class="p-2 border border-slate-700">NAMA PEGAWAI *</th>
               <th class="p-2 border border-slate-700">NIP</th>
+              <th class="p-2 border border-slate-700">NO. REKENING</th>
               <th class="p-2 border border-slate-700">PANGKAT / GOL</th>
               <th class="p-2 border border-slate-700">JABATAN</th>
               <th class="p-2 border border-slate-700 w-24">STATUS</th>
@@ -2089,6 +2100,9 @@
         <h3 id="modalTitle" class="font-bold text-sm sm:text-base">Pratinjau Dokumen</h3>
         <div class="flex items-center space-x-2">
           <button id="btnExportF4ExcelModal" onclick="exportLaporanBulananF4ToExcel()" class="hidden px-3.5 py-1.5 bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold rounded-lg text-sm flex items-center shadow">
+            <i class="fa-solid fa-file-excel mr-1.5"></i> Ekspor Excel (.xls)
+          </button>
+          <button id="btnExportTransferExcelModal" onclick="exportBkuTerimaTransferToExcel()" class="hidden px-3.5 py-1.5 bg-teal-300 hover:bg-teal-200 text-slate-950 font-bold rounded-lg text-sm flex items-center shadow">
             <i class="fa-solid fa-file-excel mr-1.5"></i> Ekspor Excel (.xls)
           </button>
           <button onclick="window.print()" class="px-4 py-1.5 bg-white text-emerald-900 font-bold rounded-lg text-sm flex items-center shadow hover:bg-emerald-50">
@@ -5556,6 +5570,215 @@
       downloadLink.click();
       document.body.removeChild(downloadLink);
     }
+    function getBkuTransferSummaryData() {
+      const { rows, meta } = getBkuFilteredData();
+      const rekMapById = new Map();
+      const rekMapByName = new Map();
+      const registerPeg = (p) => {
+        if (!p) return;
+        const rek = String(p.noRekening ?? p.no_rekening ?? p.nomor_rekening ?? '').trim();
+        const pid = String(p.id ?? p._id ?? '').trim().toLowerCase();
+        const pnama = String(p.nama || '').trim().toLowerCase();
+        if (pid && rek) rekMapById.set(pid, rek);
+        if (pnama && rek) rekMapByName.set(pnama, rek);
+      };
+      (APP_DATA.pegawai || []).forEach(registerPeg);
+      (MASTER_RAW_LISTS.pegawaiRows || []).forEach(registerPeg);
+
+      const agg = new Map();
+      rows.forEach(r => {
+        const nama = String(r.nama || '').trim();
+        if (!nama) return;
+        const key = nama.toLowerCase();
+        if (!agg.has(key)) {
+          const rek = rekMapByName.get(key) || '';
+          agg.set(key, {
+            nama,
+            noRekening: rek,
+            jumlahTerima: 0,
+            jumlahSpd: 0
+          });
+        }
+        const entry = agg.get(key);
+        entry.jumlahTerima += Number(r.kredit) || 0;
+        entry.jumlahSpd += 1;
+      });
+
+      const summaryRows = Array.from(agg.values())
+        .sort((a, b) => a.nama.localeCompare(b.nama, 'id'))
+        .map((item, idx) => ({ no: idx + 1, ...item }));
+      const totalTransfer = summaryRows.reduce((s, x) => s + x.jumlahTerima, 0);
+      return { summaryRows, totalTransfer, totalSpd: rows.length, meta };
+    }
+
+    function previewBkuTerimaTransfer() {
+      const cfg = getCfg();
+      const tempatTtd = getTempatTtd();
+      const { summaryRows, totalTransfer, meta } = getBkuTransferSummaryData();
+      if (!summaryRows || summaryRows.length === 0) {
+        alert('Tidak ada data BKU pada periode/filter yang dipilih untuk ditampilkan Data Terima Transfer.');
+        return;
+      }
+      const danaHeader = meta.danaFilter ? ` (${meta.danaFilter})` : ' (BOK & BLUD)';
+      setPrintOrientation('portrait');
+      hideKwitansiSelector();
+      document.getElementById('btnExportF4ExcelModal')?.classList.add('hidden');
+      document.getElementById('btnExportTransferExcelModal')?.classList.remove('hidden');
+
+      let rowsHtml = '';
+      summaryRows.forEach(r => {
+        rowsHtml += `
+          <tr>
+            <td style="border: 1px solid #000; padding: 6px 8px; vertical-align: middle;"><b>${r.nama}</b></td>
+            <td style="border: 1px solid #000; padding: 6px 8px; text-align: center; vertical-align: middle; font-family: monospace; font-size: 9.5pt;">${r.noRekening || '-'}</td>
+            <td style="border: 1px solid #000; padding: 6px 8px; text-align: right; vertical-align: middle; font-family: monospace; font-size: 9.5pt;">Rp. ${r.jumlahTerima.toLocaleString('id-ID')}</td>
+          </tr>
+        `;
+      });
+
+      const printHtml = `
+        <div class="print-sheet" style="font-family: 'Times New Roman', Times, serif; font-size: 10pt; line-height: 1.35; color: #000; padding: 8mm 10mm; box-sizing: border-box;">
+          ${getKopSuratHtml()}
+          <div style="text-align: center; margin: 16px 0 14px 0;">
+            <h3 style="margin: 0; font-size: 12pt; font-weight: bold; text-decoration: underline;">DATA TERIMA TRANSFER PERJALANAN DINAS${danaHeader}</h3>
+            <p style="margin: 3px 0 0 0; font-size: 10pt;">PERIODE: ${meta.periodeLabel}</p>
+          </div>
+          <table style="width: 100%; border-collapse: collapse; border: 1px solid #000; margin-bottom: 18px; font-size: 9.5pt;">
+            <thead>
+              <tr style="background: #f2f2f2; text-align: center; font-weight: bold;">
+                <th style="border: 1px solid #000; padding: 7px 8px; width: 46%;">NAMA</th>
+                <th style="border: 1px solid #000; padding: 7px 8px; width: 30%;">NOMOR REKENING</th>
+                <th style="border: 1px solid #000; padding: 7px 8px; width: 24%;">JUMLAH TERIMA</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+            <tfoot>
+              <tr style="font-weight: bold; background: #fafafa;">
+                <td colspan="2" style="border: 1px solid #000; padding: 7px 8px; text-align: right;">JUMLAH TOTAL :</td>
+                <td style="border: 1px solid #000; padding: 7px 8px; text-align: right; font-family: monospace;">Rp. ${totalTransfer.toLocaleString('id-ID')}</td>
+              </tr>
+            </tfoot>
+          </table>
+          <table style="width: 100%; border-collapse: collapse; margin-top: 28px; font-size: 10pt;">
+            <tr>
+              <td style="width: 50%; vertical-align: top; text-align: center;">
+                <p style="margin: 0;">Mengetahui,</p>
+                <p style="margin: 0 0 48px 0;">${cfg.pimpinan1}</p>
+                <p style="font-weight: bold; text-decoration: underline; margin: 0;">${cfg.namaPimpinan}</p>
+                <p style="margin: 0; font-size: 9pt;">${cfg.pangkatPimpinan}</p>
+                <p style="margin: 0; font-size: 9pt;">NIP. ${cfg.nipPimpinan}</p>
+              </td>
+              <td style="width: 50%; vertical-align: top; text-align: center;">
+                <p style="margin: 0;">${tempatTtd}, ${meta.tglTtdBku}</p>
+                <p style="margin: 0 0 48px 0;">${cfg.bendahara}</p>
+                <p style="font-weight: bold; text-decoration: underline; margin: 0;">${cfg.namaBendahara}</p>
+                <p style="margin: 0; font-size: 9pt;">${cfg.pangkatBendahara}</p>
+                <p style="margin: 0; font-size: 9pt;">NIP. ${cfg.nipBendahara}</p>
+              </td>
+            </tr>
+          </table>
+        </div>
+      `;
+
+      document.getElementById('modalTitle').innerText = `Data Terima Transfer${danaHeader} - ${meta.periodeLabel}`;
+      document.getElementById('printArea').innerHTML = printHtml;
+      document.getElementById('printModal').classList.remove('hidden');
+    }
+
+    function exportBkuTerimaTransferToExcel() {
+      const cfg = getCfg();
+      const tempatTtd = getTempatTtd();
+      const { summaryRows, totalTransfer, meta } = getBkuTransferSummaryData();
+      if (!summaryRows || summaryRows.length === 0) {
+        alert('Tidak ada data Terima Transfer untuk diekspor.');
+        return;
+      }
+      const esc = (str) => String(str || '')
+        .split('&').join('&amp;')
+        .split('<').join('&lt;')
+        .split('>').join('&gt;')
+        .split('"').join('&quot;');
+      const danaHeader = meta.danaFilter ? ` (${meta.danaFilter})` : ' (BOK & BLUD)';
+      let bodyXml = '';
+      summaryRows.forEach(r => {
+        bodyXml += `
+          <tr>
+            <td style="border:1px solid #000;">${esc(r.nama)}</td>
+            <td style="border:1px solid #000;mso-number-format:'\\@';text-align:center;">${esc(r.noRekening || '-')}</td>
+            <td style="border:1px solid #000;text-align:right;">${Number(r.jumlahTerima) || 0}</td>
+          </tr>
+        `;
+      });
+      const excelHtml = `
+        <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+        <head><meta charset="UTF-8"></head>
+        <body>
+          <table>
+            <tr><td colspan="3" style="font-weight:bold;font-size:12pt;text-align:center;">DATA TERIMA TRANSFER PERJALANAN DINAS${esc(danaHeader)}</td></tr>
+            <tr><td colspan="3" style="text-align:center;">${esc(cfg.namaUnit)} — ${esc(cfg.instansi)}</td></tr>
+            <tr><td colspan="3" style="text-align:center;">PERIODE: ${esc(meta.periodeLabel)}</td></tr>
+            <tr><td colspan="3"></td></tr>
+            <thead>
+              <tr style="background:#f2f2f2;font-weight:bold;text-align:center;">
+                <th style="border:1px solid #000;">NAMA</th>
+                <th style="border:1px solid #000;">NOMOR REKENING</th>
+                <th style="border:1px solid #000;">JUMLAH TERIMA</th>
+              </tr>
+            </thead>
+            <tbody>${bodyXml}</tbody>
+            <tfoot>
+              <tr style="font-weight:bold;background:#fafafa;">
+                <td colspan="2" style="border:1px solid #000;text-align:right;">JUMLAH TOTAL :</td>
+                <td style="border:1px solid #000;text-align:right;">${Number(totalTransfer) || 0}</td>
+              </tr>
+            </tfoot>
+          </table>
+          <table>
+            <tr><td colspan="3"></td></tr>
+            <tr>
+              <td style="text-align:center;">Mengetahui,</td>
+              <td></td>
+              <td style="text-align:center;">${esc(tempatTtd)}, ${esc(meta.tglTtdBku)}</td>
+            </tr>
+            <tr>
+              <td style="text-align:center;">${esc(cfg.pimpinan1)}</td>
+              <td></td>
+              <td style="text-align:center;">${esc(cfg.bendahara)}</td>
+            </tr>
+            <tr><td colspan="3"></td></tr>
+            <tr><td colspan="3"></td></tr>
+            <tr><td colspan="3"></td></tr>
+            <tr>
+              <td style="text-align:center;font-weight:bold;text-decoration:underline;">${esc(cfg.namaPimpinan)}</td>
+              <td></td>
+              <td style="text-align:center;font-weight:bold;text-decoration:underline;">${esc(cfg.namaBendahara)}</td>
+            </tr>
+            <tr>
+              <td style="text-align:center;">${esc(cfg.pangkatPimpinan)}</td>
+              <td></td>
+              <td style="text-align:center;">${esc(cfg.pangkatBendahara)}</td>
+            </tr>
+            <tr>
+              <td style="text-align:center;">NIP. ${esc(cfg.nipPimpinan)}</td>
+              <td></td>
+              <td style="text-align:center;">NIP. ${esc(cfg.nipBendahara)}</td>
+            </tr>
+          </table>
+        </body>
+        </html>
+      `;
+      const blob = new Blob([excelHtml], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+      const downloadLink = document.createElement('a');
+      const danaSlug = meta.danaFilter || 'SEMUA';
+      const periodeSlug = (meta.startYm || 'AWAL') + '_sd_' + (meta.endYm || 'AKHIR');
+      downloadLink.download = `Data_Terima_Transfer_${danaSlug}_${periodeSlug}.xls`;
+      downloadLink.href = window.URL.createObjectURL(blob);
+      downloadLink.style.display = 'none';
+      document.body.appendChild(downloadLink);
+      downloadLink.click();
+      document.body.removeChild(downloadLink);
+    }
+
     function previewBkuKwitansiInduk() {
       const cfg = getCfg();
       const tempatTtd = getTempatTtd();
@@ -5566,6 +5789,8 @@
       }
       setPrintOrientation('portrait');
       hideKwitansiSelector();
+      document.getElementById('btnExportF4ExcelModal')?.classList.add('hidden');
+      document.getElementById('btnExportTransferExcelModal')?.classList.add('hidden');
 
       const danaUpper = (meta.danaFilter || 'BOK').toUpperCase();
       const isMixedDana = !meta.danaFilter;
@@ -5711,6 +5936,8 @@
       const danaHeader = meta.danaFilter ? ` (${meta.danaFilter})` : ' (BOK & BLUD)';
       setPrintOrientation('portrait');
       hideKwitansiSelector();
+      document.getElementById('btnExportF4ExcelModal')?.classList.add('hidden');
+      document.getElementById('btnExportTransferExcelModal')?.classList.add('hidden');
       let rowsHtml = '';
       rows.forEach(r => {
         rowsHtml += `
@@ -5778,6 +6005,7 @@
       setPrintOrientation('portrait');
       hideKwitansiSelector();
       document.getElementById('btnExportF4ExcelModal')?.classList.add('hidden');
+      document.getElementById('btnExportTransferExcelModal')?.classList.add('hidden');
       document.getElementById('printModal').classList.add('hidden');
     }
     function exportLaporanBulananF4ToExcel() {
@@ -7054,12 +7282,12 @@
       const q = (document.getElementById('searchMasterPegawai')?.value || '').trim().toLowerCase();
       const list = (MASTER_RAW_LISTS.pegawaiRows || []).filter(r => {
         if (!q) return true;
-        return [r._id, r.nama, r.nip, r.pangkat, r.jabatan, r.status]
+        return [r._id, r.nama, r.nip, r.no_rekening, r.pangkat, r.jabatan, r.status]
           .map(x => String(x || '').toLowerCase()).join(' ').includes(q);
       });
       tbody.innerHTML = '';
       if (list.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="8" class="px-4 py-6 text-center text-slate-400">Belum ada data master pegawai.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="9" class="px-4 py-6 text-center text-slate-400">Belum ada data master pegawai.</td></tr>`;
         return;
       }
       list.forEach((r, idx) => {
@@ -7074,6 +7302,7 @@
             <td class="px-3 py-2 border border-slate-200 text-center font-semibold">${idx + 1}</td>
             <td class="px-3 py-2 border border-slate-200 font-bold text-slate-800">${r.nama || '-'}</td>
             <td class="px-3 py-2 border border-slate-200 font-mono text-[11px]">${r.nip || '-'}</td>
+            <td class="px-3 py-2 border border-slate-200 font-mono text-[11px]">${r.no_rekening || '-'}</td>
             <td class="px-3 py-2 border border-slate-200">${r.pangkat || '-'}</td>
             <td class="px-3 py-2 border border-slate-200">${r.jabatan || '-'}</td>
             <td class="px-3 py-2 border border-slate-200 text-center"><span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-bold text-[10px]">${desaCount} desa</span></td>
@@ -7102,6 +7331,7 @@
         if (found) {
           document.getElementById('mpNama').value = found.nama || '';
           document.getElementById('mpNip').value = found.nip || '';
+          document.getElementById('mpNoRekening').value = found.no_rekening || '';
           document.getElementById('mpPangkat').value = found.pangkat || '';
           document.getElementById('mpJabatan').value = found.jabatan || '';
           document.getElementById('mpStatus').value = String(found.status || 'AKTIF').toUpperCase();
@@ -7143,6 +7373,7 @@
         originalId: origId,
         nama: document.getElementById('mpNama').value.trim(),
         nip: document.getElementById('mpNip').value.trim(),
+        no_rekening: document.getElementById('mpNoRekening')?.value.trim() || '',
         pangkat: document.getElementById('mpPangkat').value.trim(),
         jabatan: document.getElementById('mpJabatan').value.trim(),
         status: document.getElementById('mpStatus').value,
@@ -7254,6 +7485,7 @@
       tr.innerHTML = `
         <td class="p-1.5 border border-slate-200"><input type="text" class="bp-nama w-full text-xs border rounded p-1" placeholder="Nama lengkap & gelar..."></td>
         <td class="p-1.5 border border-slate-200"><input type="text" class="bp-nip w-full text-xs border rounded p-1 font-mono" placeholder="NIP / -"></td>
+        <td class="p-1.5 border border-slate-200"><input type="text" class="bp-norek w-full text-xs border rounded p-1 font-mono" placeholder="No. Rekening"></td>
         <td class="p-1.5 border border-slate-200"><input type="text" class="bp-pangkat w-full text-xs border rounded p-1" placeholder="Pangkat / Gol..."></td>
         <td class="p-1.5 border border-slate-200"><input type="text" class="bp-jabatan w-full text-xs border rounded p-1" placeholder="Jabatan..."></td>
         <td class="p-1.5 border border-slate-200">
@@ -7273,6 +7505,7 @@
       const items = rows.map(tr => ({
         nama: tr.querySelector('.bp-nama')?.value.trim(),
         nip: tr.querySelector('.bp-nip')?.value.trim() || '-',
+        no_rekening: tr.querySelector('.bp-norek')?.value.trim() || '',
         pangkat: tr.querySelector('.bp-pangkat')?.value.trim() || '-',
         jabatan: tr.querySelector('.bp-jabatan')?.value.trim() || '-',
         status: tr.querySelector('.bp-status')?.value || 'AKTIF',
@@ -7321,7 +7554,7 @@
         filename = 'export_MASTER_PEGAWAI.csv';
         const allDesa = collectAllKnownDesaKeys();
         const headers = [
-          'ID_PEGAWAI', 'NAMA', 'JABATAN', 'NIP', 'PANGKAT GOLONGAN',
+          'ID_PEGAWAI', 'NAMA', 'JABATAN', 'NIP', 'NO_REKENING', 'PANGKAT GOLONGAN',
           'UANG_PENGINAPAN', 'UANG_SAKU', 'UANG_MAKAN', 'ANGKUTAN_SETEMPAT', 'STATUS',
           ...allDesa
         ];
@@ -7329,7 +7562,7 @@
         (MASTER_RAW_LISTS.pegawaiRows || []).forEach(r => {
           const tMap = r.transport_desa || {};
           const row = [
-            r._id, r.nama, r.jabatan, r.nip, r.pangkat,
+            r._id, r.nama, r.jabatan, r.nip, r.no_rekening || '', r.pangkat,
             r.uang_penginapan ?? 150000, r.uang_saku ?? 40000, r.uang_makan ?? 35000, r.angkutan_setempat ?? 37000,
             r.status || 'AKTIF',
             ...allDesa.map(d => Number(tMap[d]) || 0)
